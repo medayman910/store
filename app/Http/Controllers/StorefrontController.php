@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Collection;
+use App\Models\Color;
+use App\Models\HomepageSection;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Review;
+use App\Models\StoreSetting;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+class StorefrontController extends Controller
+{
+    public function home()
+    {
+        $products = Product::with(['collection', 'variants.color'])
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
+
+        $collections = Collection::where('is_active', true)->orderBy('sort_order')->get();
+        $announcement = HomepageSection::getBlock('announcement');
+        $hero = HomepageSection::getBlock('hero_slides');
+        $atelier = HomepageSection::getBlock('atelier');
+        $approvedReviews = Review::where('is_approved', true)->latest()->take(6)->get();
+
+        return view('storefront.home', compact(
+            'products', 'collections', 'announcement', 'hero', 'atelier', 'approvedReviews'
+        ));
+    }
+
+    public function collection(Request $request)
+    {
+        $query = Product::with(['collection', 'variants.color'])->where('is_active', true);
+
+        if ($request->filled('line') && $request->line !== 'all') {
+            if ($request->line === 'new') {
+                $query->where('is_new', true);
+            } else {
+                $query->whereHas('collection', fn ($q) => $q->where('slug', $request->line));
+            }
+        }
+
+        if ($request->filled('color') && $request->color !== 'all') {
+            $query->whereHas('variants.color', fn ($q) => $q->where('id', $request->color));
+        }
+
+        if ($request->boolean('available')) {
+            $query->whereHas('variants', fn ($q) => $q->where('is_active', true)->where('stock_quantity', '>', 0));
+        }
+
+        if ($request->price === 'under-1450') {
+            $query->where('price', '<', 1450);
+        } elseif ($request->price === '1450-plus') {
+            $query->where('price', '>=', 1450);
+        }
+
+        if ($request->filled('q')) {
+            $term = trim((string) $request->q);
+            $query->where(function ($q) use ($term) {
+                $q->where('name_fr', 'like', "%{$term}%")
+                    ->orWhere('name_ar', 'like', "%{$term}%")
+                    ->orWhere('subtitle_fr', 'like', "%{$term}%");
+            });
+        }
+
+        match ($request->sort) {
+            'price-asc' => $query->orderBy('price', 'asc'),
+            'price-desc' => $query->orderBy('price', 'desc'),
+            default => $query->orderBy('sort_order'),
+        };
+
+        $products = $query->get();
+        $collections = Collection::where('is_active', true)->orderBy('sort_order')->get();
+        $colors = Color::orderBy('sort_order')->get();
+
+        return view('storefront.collection', compact('products', 'collections', 'colors'));
+    }
+
+    public function product(Product $product)
+    {
+        abort_unless($product->is_active, 404);
+        $product->load(['collection', 'variants.color', 'reviews']);
+
+        $related = Product::with(['collection', 'variants.color'])
+            ->where('is_active', true)
+            ->where('id', '!=', $product->id)
+            ->orderBy('sort_order')
+            ->take(3)
+            ->get();
+
+        return view('storefront.product', compact('product', 'related'));
+    }
+
+    public function orderConfirmation(string $reference)
+    {
+        $order = Order::with('items')->where('reference', $reference)->firstOrFail();
+
+        return view('storefront.order-confirmation', compact('order'));
+    }
+
+    public function tracking(Request $request)
+    {
+        $order = null;
+        $searched = trim((string) $request->query('ref', ''));
+        if ($searched !== '') {
+            $order = Order::with('items')->where('reference', strtoupper($searched))->first();
+        }
+
+        return view('storefront.tracking', compact('order', 'searched'));
+    }
+
+    public function setLocale(Request $request, string $locale)
+    {
+        if (in_array($locale, ['fr', 'ar'], true)) {
+            $request->session()->put('adrin_locale', $locale);
+        }
+
+        return back();
+    }
+
+    public function sitemap(): Response
+    {
+        $products = Product::where('is_active', true)->get();
+        $xml = view('storefront.sitemap', compact('products'))->render();
+
+        return response($xml, 200, ['Content-Type' => 'application/xml']);
+    }
+
+    public function searchApi(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        $products = Product::with('collection')
+            ->where('is_active', true)
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where('name_fr', 'like', "%{$q}%")
+                    ->orWhere('name_ar', 'like', "%{$q}%")
+                    ->orWhere('subtitle_fr', 'like', "%{$q}%");
+            })
+            ->orderBy('sort_order')
+            ->take(8)
+            ->get()
+            ->map(fn (Product $p) => [
+                'name' => $p->localized('name', app()->getLocale()),
+                'subtitle' => $p->localized('subtitle', app()->getLocale()),
+                'price' => (float) $p->price,
+                'url' => route('product.show', $p->slug),
+                'image' => $p->imageUrl($p->primary_image),
+            ]);
+
+        return response()->json(['results' => $products]);
+    }
+}

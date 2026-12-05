@@ -1,0 +1,316 @@
+/* ADRIN Atelier — Modern Luxury Filament Admin Theme */
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap');
+
+:root {
+  --adrin-espresso: #30231F;
+  --adrin-espresso-deep: #241916;
+  --adrin-ivory: #F8F4EE;
+  --adrin-sand: #E9DFD3;
+  --adrin-champagne: #B69A70;
+  --adrin-charcoal: #20201E;
+}
+
+body.fi-body {
+  font-family: 'Manrope', system-ui, sans-serif !important;
+  background-color: var(--adrin-ivory) !important;
+}
+
+/* Deep Espresso Luxury Sidebar */
+.fi-sidebar {
+  background: linear-gradient(180deg, var(--adrin-espresso) 0%, var(--adrin-espresso-deep) 100%) !important;
+  border-inline-end: 1px solid rgba(245, 240, 232, 0.08) !important;
+}
+
+.fi-sidebar-header {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(245, 240, 232, 0.1) !important;
+}
+
+.fi-logo {
+  font-family: 'Bodoni Moda', Georgia, serif !important;
+  letter-spacing: 0.2em !important;
+  color: var(--adrin-espresso) !important;
+  font-weight: 600 !important;
+}
+
+.fi-sidebar .fi-logo {
+  color: #F5F0E8 !important;
+}
+
+.fi-sidebar-group-label {
+  color: var(--adrin-champagne) !important;
+  letter-spacing: 0.14em !important;
+  font-size: 0.68rem !important;
+  text-transform: uppercase !important;
+}
+
+.fi-sidebar-item-label,
+.fi-sidebar-item-icon {
+  color: rgba(245, 240, 232, 0.85) !important;
+  transition: color 0.22s ease, transform 0.22s ease;
+}
+
+.fi-sidebar-item-btn:hover {
+  background: rgba(245, 240, 232, 0.1) !important;
+  border-radius: 10px !important;
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-btn,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+  background: #B69A70 !important;
+  border-radius: 10px !important;
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-label,
+.fi-sidebar-item-active .fi-sidebar-item-icon,
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+  color: #20201E !important;
+  font-weight: 700 !important;
+}
+
+/* Topbar & Page Headings */
+.fi-topbar {
+  background: rgba(248, 244, 238, 0.88) !important;
+  backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid rgba(48, 35, 31, 0.08) !important;
+}
+
+.fi-header-heading {
+  font-family: 'Bodoni Moda', Georgia, serif !important;
+  color: var(--adrin-espresso) !important;
+  letter-spacing: -0.015em !important;
+}
+
+/* Modern Interactive Cards & Tables */
+.fi-wi-stats-overview-stat,
+.fi-section,
+.fi-ta-ctn {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(48, 35, 31, 0.08) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 24px rgba(48, 35, 31, 0.04) !important;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease !important;
+}
+
+.fi-wi-stats-overview-stat:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(48, 35, 31, 0.08) !important;
+}
+
+/* Dedicated Analytics & Visits Page Styling */
+.adrin-analytics-wrap {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.adrin-period-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.adrin-period-btn {
+  padding: 0.48rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid rgba(48, 35, 31, 0.16);
+  background: #fff;
+  color: var(--adrin-charcoal);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.adrin-period-btn.active,
+.adrin-period-btn:hover {
+  background: var(--adrin-espresso);
+  color: #F5F0E8;
+  border-color: var(--adrin-espresso);
+}
+
+.adrin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.adrin-kpi-card {
+  background: #fff;
+  border: 1px solid rgba(48, 35, 31, 0.08);
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  box-shadow: 0 6px 24px rgba(48, 35, 31, 0.04);
+  transition: transform 0.22s ease;
+}
+
+.adrin-kpi-card:hover {
+  transform: translateY(-3px);
+}
+
+.adrin-kpi-card.accent {
+  background: var(--adrin-espresso);
+  color: #F5F0E8;
+}
+
+.kpi-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--adrin-champagne);
+  font-weight: 700;
+}
+
+.kpi-val {
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+
+.kpi-val small {
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.9rem;
+  color: #2E6F40;
+}
+
+.kpi-sub {
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.adrin-two-col {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 1.25rem;
+}
+
+.adrin-panel-card {
+  background: #fff;
+  border: 1px solid rgba(48, 35, 31, 0.08);
+  border-radius: 14px;
+  padding: 1.35rem;
+  box-shadow: 0 6px 24px rgba(48, 35, 31, 0.04);
+  overflow-x: auto;
+}
+
+.panel-title {
+  margin: 0 0 1.1rem;
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-size: 1.2rem;
+  color: var(--adrin-espresso);
+}
+
+.adrin-bar-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.75rem;
+  align-items: end;
+  height: 190px;
+  padding-top: 1rem;
+}
+
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  height: 100%;
+}
+
+.bar-track {
+  flex: 1;
+  width: 100%;
+  max-width: 36px;
+  background: var(--adrin-ivory);
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 100%;
+  background: linear-gradient(180deg, var(--adrin-champagne) 0%, var(--adrin-espresso) 100%);
+  border-radius: 8px 8px 0 0;
+  transition: height 0.5s ease;
+}
+
+.bar-num {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--adrin-espresso);
+}
+
+.bar-day {
+  font-size: 0.72rem;
+  color: #6B625A;
+}
+
+.bar-ord {
+  font-size: 0.66rem;
+  background: rgba(182, 154, 112, 0.22);
+  color: var(--adrin-espresso);
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.adrin-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.adrin-mini-table th {
+  text-align: start;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6B625A;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid rgba(48, 35, 31, 0.1);
+}
+
+.adrin-mini-table td {
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid rgba(48, 35, 31, 0.06);
+}
+
+.ev-badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--adrin-sand);
+  color: var(--adrin-espresso);
+}
+
+.ev-purchase {
+  background: #2E6F40;
+  color: #fff;
+}
+
+.ev-initiate_checkout,
+.ev-add_to_cart {
+  background: var(--adrin-champagne);
+  color: #fff;
+}
+
+@media (max-width: 1024px) {
+  .adrin-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .adrin-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .adrin-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

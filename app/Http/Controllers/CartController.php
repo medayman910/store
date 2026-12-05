@@ -1,0 +1,250 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Customer;
+use App\Models\DiscountCode;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\PageVisit;
+use App\Models\ProductVariant;
+use App\Models\ShippingZone;
+use App\Services\CartService;
+use App\Services\OrderNotificationService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class CartController extends Controller
+{
+    public function __construct(
+        private readonly CartService $cart,
+        private readonly OrderNotificationService $notifier,
+    ) {}
+
+    public function index(): JsonResponse
+    {
+        return response()->json($this->cart->summary());
+    }
+
+    public function add(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'variant_id' => ['required', 'integer', 'exists:product_variants,id'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:10'],
+        ]);
+
+        try {
+            $summary = $this->cart->add($data['variant_id'], $data['quantity'] ?? 1);
+            $variant = ProductVariant::find($data['variant_id']);
+
+            PageVisit::create([
+                'session_id' => $request->session()->getId(),
+                'path' => '/cart/add',
+                'route_name' => 'cart.add',
+                'product_id' => $variant?->product_id,
+                'event_type' => 'add_to_cart',
+                'device_type' => str_contains(strtolower((string) $request->userAgent()), 'mobile') ? 'mobile' : 'desktop',
+                'created_at' => now(),
+            ]);
+
+            return response()->json(['ok' => true, 'summary' => $summary]);
+        } catch (\RuntimeException $e) {
+            return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function update(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'variant_id' => ['required', 'integer'],
+            'quantity' => ['required', 'integer', 'min:0', 'max:20'],
+        ]);
+
+        return response()->json(['ok' => true, 'summary' => $this->cart->update($data['variant_id'], $data['quantity'])]);
+    }
+
+    public function remove(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'variant_id' => ['required', 'integer'],
+        ]);
+
+        return response()->json(['ok' => true, 'summary' => $this->cart->remove($data['variant_id'])]);
+    }
+
+    public function applyPromo(Request $request): JsonResponse
+    {
+        $result = $this->cart->applyPromo($request->input('code'));
+        return response()->json($result, $result['valid'] ? 200 : 422);
+    }
+
+    public function shippingEstimate(Request $request): JsonResponse
+    {
+        return response()->json(ShippingZone::resolveForCity($request->query('city')));
+    }
+
+    public function trackEvent(Request $request): JsonResponse
+    {
+        $type = in_array($request->input('event_type'), ['initiate_checkout', 'add_to_cart'], true)
+            ? $request->input('event_type')
+            : 'initiate_checkout';
+
+        PageVisit::create([
+            'session_id' => $request->session()->getId(),
+            'path' => '/' . ltrim((string) $request->input('path', 'checkout'), '/'),
+            'route_name' => $type,
+            'product_id' => $request->integer('product_id') ?: null,
+            'event_type' => $type,
+            'device_type' => str_contains(strtolower((string) $request->userAgent()), 'mobile') ? 'mobile' : 'desktop',
+            'created_at' => now(),
+        ]);
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function placeCodOrder(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'customer_name' => ['required', 'string', 'min:2', 'max:120'],
+            'customer_phone' => ['required', 'string', 'min:8', 'max:30'],
+            'city' => ['required', 'string', 'min:2', 'max:100'],
+            'address' => ['required', 'string', 'min:4', 'max:300'],
+            'notes' => ['nullable', 'string', 'max:500'],
+            'direct_variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'direct_quantity' => ['nullable', 'integer', 'min:1', 'max:10'],
+        ]);
+
+        $orderItemsPayload = [];
+        $isDirect = ! empty($data['direct_variant_id']);
+
+        if ($isDirect) {
+            $variant = ProductVariant::with(['product', 'color'])->findOrFail($data['direct_variant_id']);
+            $qty = max(1, (int) ($data['direct_quantity'] ?? 1));
+            if ($variant->stock_quantity < $qty) {
+                return response()->json(['ok' => false, 'message' => 'Stock insuffisant pour cette teinte.'], 422);
+            }
+            $orderItemsPayload[] = [
+                'variant' => $variant,
+                'quantity' => $qty,
+            ];
+            $subtotal = $variant->effective_price * $qty;
+            $discountCode = null;
+            $discountAmount = 0.0;
+        } else {
+            $summary = $this->cart->summary();
+            if (empty($summary['items'])) {
+                return response()->json(['ok' => false, 'message' => 'Votre panier est vide.'], 422);
+            }
+            foreach ($summary['items'] as $ci) {
+                $variant = ProductVariant::with(['product', 'color'])->find($ci['variant_id']);
+                if (! $variant || $variant->stock_quantity < $ci['quantity']) {
+                    return response()->json(['ok' => false, 'message' => "Stock insuffisant pour {$ci['name']}."], 422);
+                }
+                $orderItemsPayload[] = ['variant' => $variant, 'quantity' => $ci['quantity']];
+            }
+            $subtotal = $summary['subtotal'];
+            $discountCode = $summary['discount_code'];
+            $discountAmount = $summary['discount_amount'];
+        }
+
+        $shipping = ShippingZone::resolveForCity($data['city']);
+        $shippingFee = (float) $shipping['fee'];
+        $total = max(0, $subtotal - $discountAmount) + $shippingFee;
+
+        $order = DB::transaction(function () use (
+            $data, $orderItemsPayload, $subtotal, $shippingFee, $discountAmount, $discountCode, $total, $request
+        ) {
+            $customer = Customer::firstOrCreate(
+                ['phone' => trim($data['customer_phone'])],
+                [
+                    'full_name' => trim($data['customer_name']),
+                    'city' => trim($data['city']),
+                    'address' => trim($data['address']),
+                ]
+            );
+
+            $totalCost = 0;
+            $order = Order::create([
+                'reference' => Order::generateReference(),
+                'customer_id' => $customer->id,
+                'customer_name' => trim($data['customer_name']),
+                'customer_phone' => trim($data['customer_phone']),
+                'city' => trim($data['city']),
+                'address' => trim($data['address']),
+                'notes' => $data['notes'] ?? null,
+                'status' => 'nouvelle',
+                'payment_method' => 'cod',
+                'subtotal' => $subtotal,
+                'shipping_fee' => $shippingFee,
+                'discount_amount' => $discountAmount,
+                'discount_code' => $discountCode,
+                'total' => $total,
+                'total_cost' => 0,
+                'source_ip' => $request->ip(),
+            ]);
+
+            foreach ($orderItemsPayload as $row) {
+                /** @var ProductVariant $v */
+                $v = $row['variant'];
+                $qty = $row['quantity'];
+                $unitPrice = $v->effective_price;
+                $unitCost = $v->effective_cost;
+                $totalCost += ($unitCost * $qty);
+
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $v->product_id,
+                    'product_variant_id' => $v->id,
+                    'product_name' => $v->product->name_fr,
+                    'color_name' => $v->color?->name_fr,
+                    'sku' => $v->sku,
+                    'unit_price' => $unitPrice,
+                    'unit_cost' => $unitCost,
+                    'quantity' => $qty,
+                    'line_total' => $unitPrice * $qty,
+                ]);
+
+                $v->decrement('stock_quantity', $qty);
+            }
+
+            $order->update(['total_cost' => $totalCost]);
+
+            if ($discountCode) {
+                DiscountCode::where('code', $discountCode)->increment('uses_count');
+            }
+
+            $customer->increment('orders_count');
+            $customer->increment('total_spent', $total);
+            $customer->update([
+                'full_name' => trim($data['customer_name']),
+                'city' => trim($data['city']),
+                'address' => trim($data['address']),
+            ]);
+
+            PageVisit::create([
+                'session_id' => $request->session()->getId(),
+                'path' => '/order/' . $order->reference,
+                'route_name' => 'order.confirmation',
+                'event_type' => 'purchase',
+                'device_type' => str_contains(strtolower((string) $request->userAgent()), 'mobile') ? 'mobile' : 'desktop',
+                'created_at' => now(),
+            ]);
+
+            return $order->load('items');
+        });
+
+        if (! $isDirect) {
+            $this->cart->clear();
+        }
+
+        $this->notifier->notifyNewOrder($order);
+
+        return response()->json([
+            'ok' => true,
+            'reference' => $order->reference,
+            'total' => (float) $order->total,
+            'redirect_url' => route('order.confirmation', $order->reference),
+        ]);
+    }
+}

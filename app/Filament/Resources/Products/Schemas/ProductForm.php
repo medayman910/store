@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Filament\Resources\Products\Schemas;
+
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+
+class ProductForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make('Identité & Tarification')
+                ->columns(2)
+                ->schema([
+                    Select::make('collection_id')->relationship('collection', 'name_fr')->label('Collection')->required(),
+                    TextInput::make('slug')->required()->unique(ignoreRecord: true),
+                    TextInput::make('name_fr')->label('Nom (FR)')->required(),
+                    TextInput::make('name_ar')->label('الاسم (AR)')->required(),
+                    TextInput::make('subtitle_fr')->label('Sous-titre (FR)'),
+                    TextInput::make('subtitle_ar')->label('العنوان الفرعي (AR)'),
+                    TextInput::make('price')->label('Prix de vente (MAD)')->numeric()->required(),
+                    TextInput::make('cost_price')->label('Coût de fabrication (MAD)')->numeric()->default(0),
+                    Toggle::make('is_active')->label('Actif')->default(true),
+                    Toggle::make('is_new')->label('Nouveauté')->default(false),
+                ]),
+
+            Section::make('Variantes, Couleurs, SKUs & Stock')
+                ->schema([
+                    Repeater::make('variants')
+                        ->relationship()
+                        ->columns(4)
+                        ->schema([
+                            Select::make('color_id')->relationship('color', 'name_fr')->label('Teinte')->required(),
+                            TextInput::make('sku')->label('SKU')->required(),
+                            TextInput::make('stock_quantity')->label('Stock')->numeric()->default(0)->required(),
+                            Toggle::make('is_active')->label('Active')->default(true),
+                        ])
+                        ->addActionLabel('Ajouter une variante / teinte'),
+                ]),
+
+            Section::make('Contenu & Spécifications')
+                ->columns(2)
+                ->schema([
+                    Textarea::make('description_fr')->label('Description (FR)')->rows(3)->required(),
+                    Textarea::make('description_ar')->label('الوصف (AR)')->rows(3),
+                    TextInput::make('dimensions_fr')->label('Dimensions (FR)'),
+                    TextInput::make('dimensions_ar')->label('الأبعاد (AR)'),
+                    Textarea::make('materials_fr')->label('Matières (FR)')->rows(2),
+                    Textarea::make('interior_fr')->label('Organisation intérieure (FR)')->rows(2),
+                    Textarea::make('functional_details_fr')->label('Détails fonctionnels (FR)')->rows(2),
+                    Textarea::make('care_fr')->label('Entretien (FR)')->rows(2),
+                ]),
+
+            Section::make('Médias & SEO')
+                ->columns(2)
+                ->schema([
+                    FileUpload::make('primary_image')->label('Image principale')->image()->directory('products'),
+                    FileUpload::make('secondary_image')->label('Image secondaire (Hover)')->image()->directory('products'),
+                    TextInput::make('video_url')->label('URL Vidéo produit (optionnel)'),
+                    TextInput::make('meta_title')->label('SEO Meta Title'),
+                    Textarea::make('meta_description')->label('SEO Meta Description')->columnSpanFull(),
+                ]),
+        ]);
+    }
+}

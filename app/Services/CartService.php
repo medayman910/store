@@ -1,0 +1,135 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\DiscountCode;
+use App\Models\ProductVariant;
+use Illuminate\Support\Facades\Session;
+
+class CartService
+{
+    private const SESSION_KEY = 'adrin_cart_items';
+    private const PROMO_KEY = 'adrin_cart_promo';
+
+    public function getItems(): array
+    {
+        $raw = Session::get(self::SESSION_KEY, []);
+        $items = [];
+
+        foreach ($raw as $variantId => $qty) {
+            $variant = ProductVariant::with(['product', 'color'])->find($variantId);
+            if (! $variant || ! $variant->product || ! $variant->product->is_active) {
+                continue;
+            }
+            $clampedQty = max(1, min((int) $qty, max(1, (int) $variant->stock_quantity)));
+            $unitPrice = $variant->effective_price;
+            $items[] = [
+                'variant_id' => $variant->id,
+                'product_id' => $variant->product->id,
+                'slug' => $variant->product->slug,
+                'name' => $variant->product->localized('name', app()->getLocale()),
+                'color' => $variant->color?->getName(app()->getLocale()) ?? '',
+                'sku' => $variant->sku,
+                'image' => $variant->product->imageUrl($variant->variant_image ?: $variant->product->primary_image),
+                'unit_price' => $unitPrice,
+                'unit_cost' => $variant->effective_cost,
+                'quantity' => $clampedQty,
+                'stock' => $variant->stock_quantity,
+                'line_total' => $unitPrice * $clampedQty,
+            ];
+        }
+
+        return $items;
+    }
+
+    public function add(int $variantId, int $qty = 1): array
+    {
+        $variant = ProductVariant::with('product')->findOrFail($variantId);
+        if (! $variant->is_active || $variant->stock_quantity <= 0) {
+            throw new \RuntimeException('Cette teinte est actuellement indisponible.');
+        }
+
+        $raw = Session::get(self::SESSION_KEY, []);
+        $current = (int) ($raw[$variantId] ?? 0);
+        $next = min($variant->stock_quantity, $current + max(1, $qty));
+        $raw[$variantId] = $next;
+        Session::put(self::SESSION_KEY, $raw);
+
+        return $this->summary();
+    }
+
+    public function update(int $variantId, int $qty): array
+    {
+        $raw = Session::get(self::SESSION_KEY, []);
+        if ($qty <= 0) {
+            unset($raw[$variantId]);
+        } else {
+            $variant = ProductVariant::find($variantId);
+            if ($variant) {
+                $raw[$variantId] = min(max(1, $variant->stock_quantity), $qty);
+            }
+        }
+        Session::put(self::SESSION_KEY, $raw);
+
+        return $this->summary();
+    }
+
+    public function remove(int $variantId): array
+    {
+        $raw = Session::get(self::SESSION_KEY, []);
+        unset($raw[$variantId]);
+        Session::put(self::SESSION_KEY, $raw);
+
+        return $this->summary();
+    }
+
+    public function applyPromo(?string $code): array
+    {
+        $clean = strtoupper(trim((string) $code));
+        if ($clean === '') {
+            Session::forget(self::PROMO_KEY);
+            return ['valid' => true, 'message' => null, 'summary' => $this->summary()];
+        }
+
+        $promo = DiscountCode::where('code', $clean)->where('is_active', true)->first();
+        if (! $promo) {
+            return ['valid' => false, 'message' => 'Code promotionnel invalide.', 'summary' => $this->summary()];
+        }
+
+        $subtotal = collect($this->getItems())->sum('line_total');
+        if ($promo->calculateDiscount((float) $subtotal) <= 0) {
+            return ['valid' => false, 'message' => 'Ce code ne s’applique pas à votre panier actuel.', 'summary' => $this->summary()];
+        }
+
+        Session::put(self::PROMO_KEY, $promo->code);
+        return ['valid' => true, 'message' => "Code {$promo->code} appliqué.", 'summary' => $this->summary()];
+    }
+
+    public function clear(): void
+    {
+        Session::forget([self::SESSION_KEY, self::PROMO_KEY]);
+    }
+
+    public function summary(): array
+    {
+        $items = $this->getItems();
+        $subtotal = (float) collect($items)->sum('line_total');
+        $count = (int) collect($items)->sum('quantity');
+        $promoCode = Session::get(self::PROMO_KEY);
+        $discount = 0.0;
+
+        if ($promoCode) {
+            $promo = DiscountCode::where('code', $promoCode)->first();
+            $discount = $promo ? $promo->calculateDiscount($subtotal) : 0.0;
+        }
+
+        return [
+            'items' => $items,
+            'count' => $count,
+            'subtotal' => $subtotal,
+            'discount_code' => $discount > 0 ? $promoCode : null,
+            'discount_amount' => $discount,
+            'after_discount' => max(0, $subtotal - $discount),
+        ];
+    }
+}

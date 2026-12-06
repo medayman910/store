@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADRIN — L’élégance en volume | Designed &amp; Crafted in Morocco</title>
+  <meta name="description" content="ADRIN — Maison marocaine indépendante de sacs cabas sculpturaux. Lignes architecturales, volumes maîtrisés et savoir-faire contemporain." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="lang-fr">
+  <!-- Section 01 — Animated Top Announcement Bar -->
+  <div class="announcement-bar" id="announcementBar">
+    <div class="announcement-marquee" aria-label="Annonces ADRIN">
+      <div class="announcement-loop">
+        <span data-i18n="ann_1">Livraison partout au Maroc</span>
+        <span class="sep" aria-hidden="true">✦</span>
+        <span data-i18n="ann_2">Paiement à la livraison</span>
+        <span class="sep" aria-hidden="true">✦</span>
+        <span data-i18n="ann_3">Designed &amp; Crafted in Morocco</span>
+        <span class="sep" aria-hidden="true">✦</span>
+        <span data-i18n="ann_4">Expédition 24–72h · Atelier Marocain</span>
+        <span class="sep" aria-hidden="true">✦</span>
+      </div>
+      <div class="announcement-loop" aria-hidden="true">
+        <span data-i18n="ann_1">Livraison partout au Maroc</span>
+        <span class="sep">✦</span>
+        <span data-i18n="ann_2">Paiement à la livraison</span>
+        <span class="sep">✦</span>
+        <span data-i18n="ann_3">Designed &amp; Crafted in Morocco</span>
+        <span class="sep">✦</span>
+        <span data-i18n="ann_4">Expédition 24–72h · Atelier Marocain</span>
+        <span class="sep">✦</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 02 — Sticky Editorial Navigation -->
+  <header class="site-header transparent" id="siteHeader">
+    <div class="container header-grid">
+      <div class="header-left">
+        <button class="icon-trigger mobile-only" id="mobileNavBtn" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M3 8h18M3 16h14" stroke-linecap="square"/>
+          </svg>
+        </button>
+
+        <nav class="desktop-nav" aria-label="Navigation principale">
+          <a href="#/collection" class="nav-item" data-route="collection" data-i18n="nav_collections">Collections</a>
+          <a href="#/collection?filter=new" class="nav-item" data-route="nouveautes" data-i18n="nav_new">Nouveautés</a>
+          <a href="#/home#atelier" class="nav-item" data-scroll="atelier" data-i18n="nav_atelier">Notre Atelier</a>
+        </nav>
+      </div>
+
+      <a href="#/home" class="brand-wordmark" aria-label="ADRIN Accueil">
+        <span>ADRIN</span>
+      </a>
+
+      <div class="header-right">
+        <button class="lang-switch" id="langToggleBtn" aria-label="Changer de langue">
+          <span class="lang-pill" id="langLabel">AR</span>
+        </button>
+
+        <button class="icon-trigger" id="searchOpenBtn" aria-label="Rechercher">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+        </button>
+
+        <button class="bag-trigger" id="bagOpenBtn" aria-label="Panier">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M5 9h14l1 12H4L5 9Z"/>
+            <path d="M9 9V6.5a3 3 0 0 1 6 0V9"/>
+          </svg>
+          <span class="bag-count" id="bagCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="mobile-drawer-head">
+      <span class="brand-wordmark small">ADRIN</span>
+      <button class="icon-trigger" id="mobileDrawerClose" aria-label="Fermer">✕</button>
+    </div>
+    <nav class="mobile-drawer-links">
+      <a href="#/home" data-close-mobile data-i18n="nav_home">Accueil</a>
+      <a href="#/collection" data-close-mobile data-i18n="nav_collections">Collections</a>
+      <a href="#/collection?filter=new" data-close-mobile data-i18n="nav_new">Nouveautés</a>
+      <a href="#/home#atelier" data-scroll="atelier" data-close-mobile data-i18n="nav_atelier">Notre Atelier</a>
+      <a href="#/tracking" data-close-mobile data-i18n="nav_tracking">Suivi de commande</a>
+    </nav>
+    <div class="mobile-drawer-foot">
+      <p data-i18n="brand_origin">Designed &amp; Crafted in Morocco</p>
+      <a href="https://wa.me/212600000000" target="_blank" rel="noopener">WhatsApp Conciergerie</a>
+    </div>
+  </aside>
+
+  <!-- Main View Outlet -->
+  <main id="appRoot">
+    <!-- ==================== VIEW 1: HOMEPAGE EDITORIAL ==================== -->
+    <div id="viewHome" class="page-view active">
+      <!-- Section 03 — Modern Kinetic Multi-Slide Hero -->
+      <section class="hero-editorial" id="hero">
+        <div class="hero-slides" id="heroSlides">
+          <div class="hero-slide active" data-slide="0">
+            <img src="assets/images/adrin-hero.jpg" alt="ADRIN Classic — L’élégance en volume" class="hero-bg-img" />
+          </div>
+          <div class="hero-slide" data-slide="1">
+            <img src="assets/images/adrin-pillow.jpg" alt="ADRIN Pillow — Volumes souples" class="hero-bg-img" />
+          </div>
+          <div class="hero-slide" data-slide="2">
+            <img src="assets/images/adrin-wave.jpg" alt="ADRIN Wave — Lignes organiques" class="hero-bg-img" />
+          </div>
+          <div class="hero-scrim"></div>
+        </div>
+
+        <div class="container hero-content-wrap">
+          <div class="hero-minimal-copy" id="heroMinimalCopy">
+            <h1 class="hero-display">
+              <span data-i18n="hero_title_main">L’élégance</span> <em class="italic-serif" data-i18n="hero_title_italic">en volume.</em>
+            </h1>
+            <p class="hero-lead" data-i18n="hero_lead">
+              Cabas sculpturaux imaginés et façonnés au Maroc.
+            </p>
+            <div class="hero-actions">
+              <a href="#signature" class="btn-editorial btn-ivory" id="heroShopCta" data-i18n="hero_cta">Découvrir la collection</a>
+            </div>
+          </div>
+
+          <div class="hero-slide-controls" id="heroSlideControls" aria-label="Diapositives de campagne">
+            <button class="slide-prog active" data-go-slide="0" aria-label="Slide 1">
+              <span>01</span>
+              <div class="prog-bar"><div class="prog-fill"></div></div>
+            </button>
+            <button class="slide-prog" data-go-slide="1" aria-label="Slide 2">
+              <span>02</span>
+              <div class="prog-bar"><div class="prog-fill"></div></div>
+            </button>
+            <button class="slide-prog" data-go-slide="2" aria-label="Slide 3">
+              <span>03</span>
+              <div class="prog-bar"><div class="prog-fill"></div></div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 04 (Now Immediate!) — Signature Collection -->
+      <section class="signature-section section-ivory" id="signature">
+        <div class="container">
+          <div class="editorial-head-row reveal-block">
+            <div>
+              <span class="section-index">01 / COLLECTION FONDATRICE</span>
+              <h2 class="editorial-h2" data-i18n="sig_title">La Collection Signature</h2>
+            </div>
+            <div class="signature-quick-tabs" id="homeQuickTabs">
+              <button class="q-tab active" data-home-line="all">Toutes</button>
+              <button class="q-tab" data-home-line="Classic">Classic</button>
+              <button class="q-tab" data-home-line="Wave">Wave</button>
+              <button class="q-tab" data-home-line="Pillow">Pillow</button>
+              <button class="q-tab" data-home-line="Sculpt">Sculpt</button>
+            </div>
+            <a href="#/collection" class="link-underlined" data-i18n="view_all_pieces">Tout voir</a>
+          </div>
+
+          <div class="signature-grid" id="homeSignatureGrid">
+            <!-- Populated by JS with 4 founding silhouettes: Classic, Wave, Pillow, Sculpt -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Architectural Curved Transition: Ivory -> Espresso -->
+      <div class="curve-divider ivory-to-espresso" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none"><path d="M0,48 C480,0 960,0 1440,48 L1440,48 L0,48 Z" fill="#30231F"/></svg>
+      </div>
+
+      <!-- Compact Band 1: L'Art du Volume & Notre Atelier (Deep Espresso) -->
+      <section class="compact-atelier-band section-espresso" id="atelier">
+        <div class="container compact-atelier-grid reveal-block">
+          <div>
+            <span class="section-index light">02 / ATELIER &amp; SAVOIR-FAIRE</span>
+            <h2 class="editorial-h2 light">
+              <span data-i18n="atelier_a">Imaginé avec intention.</span><br />
+              <em class="italic-serif" data-i18n="atelier_b">Façonné au Maroc.</em>
+            </h2>
+            <p class="editorial-body light" data-i18n="atelier_p">
+              Matelassage architectural, mousse haute résilience et finitions champagne brossé : chaque création ADRIN est façonnée dans notre atelier marocain.
+            </p>
+            <div class="atelier-mini-grid">
+              <div><strong>01 · Matelassage</strong><span>Volume souple calibré au millimètre.</span></div>
+              <div><strong>02 · Ergonomie</strong><span>Anses rembourrées &amp; zip intégral.</span></div>
+              <div><strong>03 · Finitions</strong><span>Bouclerie champagne &amp; doublure coton.</span></div>
+              <div><strong>04 · Contrôle</strong><span>Inspection individuelle avant pochon.</span></div>
+            </div>
+          </div>
+
+          <div class="atelier-mosaic">
+            <div class="mosaic-large">
+              <img src="assets/images/adrin-atelier.jpg" alt="Finitions artisanales ADRIN" class="espresso-grade parallax-img" />
+            </div>
+            <div class="mosaic-side">
+              <img src="assets/images/adrin-hero.jpg" alt="Plis sculpturaux ADRIN" />
+              <img src="assets/images/adrin-classic.jpg" alt="Anses ergonomiques ADRIN" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compact Band 2: Functional Elegance Hotspots + Shop the Look (Warm Sand) -->
+      <section class="functional-section section-sand" id="functional">
+        <div class="container">
+          <div class="functional-grid compact-func reveal-block">
+            <div class="hotspot-stage compact-stage">
+              <img src="assets/images/adrin-classic.jpg" alt="Détails fonctionnels du cabas ADRIN Classic" class="hotspot-base-img" />
+              <button class="hotspot-dot active" style="top: 26%; left: 50%;" data-hotspot="handles" aria-label="Anses confortables"><span>+</span></button>
+              <button class="hotspot-dot" style="top: 39%; left: 50%;" data-hotspot="zipper" aria-label="Fermeture zippée sécurisée"><span>+</span></button>
+              <button class="hotspot-dot" style="top: 56%; left: 37%;" data-hotspot="pockets" aria-label="Poches intégrées"><span>+</span></button>
+              <button class="hotspot-dot" style="top: 68%; left: 63%;" data-hotspot="capacity" aria-label="Capacité ordinateur 14 pouces"><span>+</span></button>
+              <button class="hotspot-dot" style="top: 84%; left: 74%;" data-hotspot="hardware" aria-label="Pieds de protection et finitions"><span>+</span></button>
+            </div>
+
+            <div class="functional-copy">
+              <span class="section-index">03 / ERGONOMIE</span>
+              <h2 class="editorial-h2">
+                <span data-i18n="func_a">Belle par nature.</span> <em class="italic-serif" data-i18n="func_b">Pratique par intention.</em>
+              </h2>
+              <div class="hotspot-detail-panel" id="hotspotDetailPanel"></div>
+              <div class="hotspot-pills" id="hotspotPills"></div>
+              <a href="#/product/classic-puffy-tote" class="btn-editorial btn-espresso" data-i18n="func_cta">Découvrir la fiche Classic</a>
+            </div>
+          </div>
+
+          <!-- Compact Horizontal Look Strip -->
+          <div class="look-strip-wrap reveal-block" id="shop-the-look">
+            <div class="look-strip-head">
+              <span class="section-index">04 / SHOP THE LOOK</span>
+              <a href="#/collection" class="link-underlined">Tout voir</a>
+            </div>
+            <div class="lookbook-compact-row">
+              <button class="look-mini-card" data-open-pdp="classic-puffy-tote" type="button">
+                <img src="assets/images/adrin-hero.jpg" alt="Classic Tote — Bureau" />
+                <span>Classic · 1 490 MAD</span>
+              </button>
+              <button class="look-mini-card" data-open-pdp="wave-soft-tote" type="button">
+                <img src="assets/images/adrin-wave.jpg" alt="Wave Tote — Urbain" />
+                <span>Wave · 1 390 MAD</span>
+              </button>
+              <button class="look-mini-card" data-open-pdp="sculpt-fold-tote" type="button">
+                <img src="assets/images/adrin-sculpt.jpg" alt="Sculpt Fold — Soirée" />
+                <span>Sculpt · 1 650 MAD</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 11 — Customer Experience (Hidden until verified customer content exists) -->
+      <section class="customer-exp-section section-ivory" id="customerExperience" hidden></section>
+
+      <!-- Compact Band 3: Services & Reassurance -->
+      <section class="reassurance-section section-ivory">
+        <div class="container reassurance-grid">
+          <div class="reassurance-item">
+            <span class="r-num">01</span>
+            <h3 data-i18n="srv_1_t">Livraison partout au Maroc</h3>
+            <p data-i18n="srv_1_d">Expédition suivie 24h–72h ouvrées.</p>
+          </div>
+          <div class="reassurance-item">
+            <span class="r-num">02</span>
+            <h3 data-i18n="srv_2_t">Paiement à la livraison</h3>
+            <p data-i18n="srv_2_d">Réglez en espèces à la réception.</p>
+          </div>
+          <div class="reassurance-item">
+            <span class="r-num">03</span>
+            <h3 data-i18n="srv_3_t">Assistance WhatsApp</h3>
+            <p data-i18n="srv_3_d">Conseil personnalisé &amp; suivi rapide.</p>
+          </div>
+          <div class="reassurance-item">
+            <span class="r-num">04</span>
+            <h3 data-i18n="srv_4_t">Créations ADRIN</h3>
+            <p data-i18n="srv_4_d">Façonnées dans notre atelier au Maroc.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: COLLECTION CATALOG PAGE ==================== -->
+    <div id="viewCollection" class="page-view" hidden>
+      <section class="collection-banner section-espresso">
+        <div class="container">
+          <span class="section-index light">CATALOGUE</span>
+          <h1 class="editorial-h1 light" data-i18n="col_page_title">Collection Sculpturale</h1>
+          <p class="editorial-body light" data-i18n="col_page_sub">Quatre expressions du volume, pensées pour l’équilibre entre allure et usage quotidien.</p>
+        </div>
+      </section>
+
+      <section class="collection-workspace section-ivory">
+        <div class="container">
+          <div class="collection-toolbar">
+            <div class="filter-group">
+              <button class="filter-chip active" data-col-filter="all">Tout voir</button>
+              <button class="filter-chip" data-col-filter="Classic">Classic</button>
+              <button class="filter-chip" data-col-filter="Wave">Wave</button>
+              <button class="filter-chip" data-col-filter="Pillow">Pillow</button>
+              <button class="filter-chip" data-col-filter="Sculpt">Sculpt</button>
+            </div>
+
+            <div class="filter-controls-right">
+              <div class="swatch-filter-bar" id="colColorFilters">
+                <button class="color-pill active" data-color-filter="all">Toutes teintes</button>
+                <button class="color-dot-btn" data-color-filter="Espresso" style="--dot:#30231F" title="Espresso"></button>
+                <button class="color-dot-btn" data-color-filter="Ivoire" style="--dot:#F5F0E8" title="Ivoire"></button>
+                <button class="color-dot-btn" data-color-filter="Taupe" style="--dot:#B6A18D" title="Taupe"></button>
+                <button class="color-dot-btn" data-color-filter="Sable" style="--dot:#D8C8B7" title="Sable"></button>
+                <button class="color-dot-btn" data-color-filter="Noir Charbon" style="--dot:#20201E" title="Noir Charbon"></button>
+              </div>
+
+              <label class="avail-toggle">
+                <input type="checkbox" id="onlyAvailableToggle" />
+                <span>En stock uniquement</span>
+              </label>
+
+              <select id="colPriceFilter" class="editorial-select" aria-label="Filtrer par prix">
+                <option value="all">Tous les prix</option>
+                <option value="under-1450">Moins de 1 450 MAD</option>
+                <option value="1450-plus">1 450 MAD et plus</option>
+              </select>
+
+              <select id="colSortSelect" class="editorial-select" aria-label="Trier">
+                <option value="featured">Sélection ADRIN</option>
+                <option value="price-asc">Prix croissant</option>
+                <option value="price-desc">Prix décroissant</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="collection-count-line" id="colCountLine">4 créations</div>
+
+          <div class="collection-grid-2col-mobile" id="collectionProductsGrid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 3: PRODUCT DETAIL PAGE (PDP) ==================== -->
+    <div id="viewProduct" class="page-view" hidden>
+      <div class="container pdp-breadcrumb">
+        <a href="#/home">Accueil</a> / <a href="#/collection">Collection</a> / <span id="pdpBreadcrumbName">Modèle</span>
+      </div>
+
+      <section class="pdp-main section-ivory">
+        <div class="container pdp-grid" id="pdpContainer">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <section class="pdp-story section-sand" id="pdpStorySection">
+        <!-- Editorial story below PDP buy interface -->
+      </section>
+
+      <section class="pdp-related section-ivory">
+        <div class="container">
+          <div class="editorial-head-row">
+            <div>
+              <span class="section-index">CONTINUITÉ</span>
+              <h2 class="editorial-h2">Autres volumes ADRIN</h2>
+            </div>
+          </div>
+          <div class="signature-grid" id="pdpRelatedGrid"></div>
+        </div>
+      </section>
+
+      <!-- Mobile Sticky Purchasing Bar -->
+      <div class="pdp-mobile-sticky" id="pdpMobileSticky" hidden>
+        <div class="sticky-price-col">
+          <span id="stickyPdpName">Classic</span>
+          <strong id="stickyPdpPrice">1 490 MAD</strong>
+        </div>
+        <button class="btn-editorial btn-espresso" id="stickyPdpBuyBtn">Acheter maintenant</button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 4: ORDER TRACKING ==================== -->
+    <div id="viewTracking" class="page-view" hidden>
+      <section class="section-ivory tracking-wrap">
+        <div class="container tracking-box">
+          <span class="section-index">SUIVI DE COMMANDE</span>
+          <h1 class="editorial-h2">Suivre votre création ADRIN</h1>
+          <p class="editorial-body">Saisissez votre référence de commande (ex : ADR-2026-1042) reçue lors de la confirmation.</p>
+          <form id="trackingForm" class="tracking-form">
+            <input type="text" id="trackingInput" placeholder="ADR-2026-XXXX" required />
+            <button type="submit" class="btn-editorial btn-espresso">Vérifier le statut</button>
+          </form>
+          <div id="trackingResult" class="tracking-result" hidden></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Section 13 — Deep Espresso Luxury Footer -->
+  <footer class="site-footer section-espresso">
+    <div class="container">
+      <div class="footer-top-statement">
+        <div class="footer-wordmark">ADRIN</div>
+        <p class="footer-tagline" data-i18n="footer_stmt">
+          L’élégance en volume — Maison marocaine de maroquinerie contemporaine, dessinée et façonnée au Maroc.
+        </p>
+      </div>
+
+      <div class="footer-columns">
+        <div>
+          <h4>Collections</h4>
+          <ul>
+            <li><a href="#/product/classic-puffy-tote">Classic Tote</a></li>
+            <li><a href="#/product/wave-soft-tote">Wave Tote</a></li>
+            <li><a href="#/product/pillow-volume-tote">Pillow Tote</a></li>
+            <li><a href="#/product/sculpt-fold-tote">Sculpt Fold</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Maison &amp; Services</h4>
+          <ul>
+            <li><a href="#/home#atelier" data-scroll="atelier">Notre Atelier</a></li>
+            <li><a href="#/tracking">Suivi de commande</a></li>
+            <li><a href="#" data-policy="delivery">Livraison au Maroc</a></li>
+            <li><a href="#" data-policy="returns">Politique de retour</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact &amp; Mentions</h4>
+          <ul>
+            <li><a href="https://instagram.com" target="_blank" rel="noopener">Instagram · @adrin.maison</a></li>
+            <li><a href="https://wa.me/212600000000" target="_blank" rel="noopener">WhatsApp · +212 6 00 00 00 00</a></li>
+            <li><a href="#" data-policy="privacy">Confidentialité</a></li>
+            <li><a href="#" data-policy="terms">Conditions générales</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Langue</h4>
+          <div class="footer-lang-pills">
+            <button class="footer-lang-btn active" data-set-lang="fr">Français</button>
+            <button class="footer-lang-btn" data-set-lang="ar">العربية</button>
+          </div>
+          <p class="footer-cod-note">Paiement à la livraison (MAD) partout au Maroc.</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 ADRIN. Designed &amp; Crafted in Morocco.</span>
+        <span>Sculptural Minimalism — Soft Luxury</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Shopping Bag Drawer -->
+  <div class="backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="bag-drawer" id="bagDrawer" aria-hidden="true" aria-label="Votre sélection">
+    <div class="bag-drawer-head">
+      <div>
+        <span class="section-index">VOTRE SÉLECTION</span>
+        <h3 data-i18n="bag_title">Panier ADRIN</h3>
+      </div>
+      <button class="icon-trigger" id="bagCloseBtn" aria-label="Fermer le panier">✕</button>
+    </div>
+
+    <div class="bag-drawer-body" id="bagItemsList"></div>
+
+    <div class="bag-drawer-foot" id="bagFooter">
+      <div class="bag-summary-row">
+        <span>Sous-total</span>
+        <strong id="bagSubtotal">0 MAD</strong>
+      </div>
+      <p class="bag-shipping-note">Frais de livraison calculés selon votre ville à l’étape suivante · Paiement à la livraison.</p>
+      <button class="btn-editorial btn-espresso btn-full" id="openCodCheckoutBtn">Passer la commande</button>
+    </div>
+  </aside>
+
+  <!-- Quick View Modal -->
+  <div class="modal-overlay" id="quickViewModal" hidden>
+    <div class="modal-surface qv-surface" role="dialog" aria-modal="true">
+      <button class="modal-x" id="qvCloseBtn" aria-label="Fermer">✕</button>
+      <div class="qv-layout" id="qvBody"></div>
+    </div>
+  </div>
+
+  <!-- Moroccan Cash On Delivery (COD) Checkout Modal -->
+  <div class="modal-overlay" id="codModal" hidden>
+    <div class="modal-surface cod-surface" role="dialog" aria-modal="true" aria-labelledby="codHeading">
+      <button class="modal-x" id="codCloseBtn" aria-label="Fermer">✕</button>
+
+      <div id="codFormContainer">
+        <span class="section-index">COMMANDE SANS COMPTE · MAROC</span>
+        <h2 class="editorial-h2" id="codHeading">Paiement à la livraison</h2>
+
+        <form id="codForm" class="cod-form">
+          <div class="cod-fields-grid">
+            <label>Nom complet *
+              <input type="text" id="codName" required placeholder="Ex : Salma Bennani" />
+            </label>
+            <label>Téléphone (Maroc) *
+              <input type="tel" id="codPhone" required placeholder="06 XX XX XX XX" />
+            </label>
+          </div>
+
+          <div class="cod-fields-grid">
+            <label>Ville de livraison *
+              <input type="text" id="codCity" required placeholder="Ex : Casablanca, Rabat, Marrakech..." autocomplete="address-level2" />
+            </label>
+            <label>Adresse de livraison *
+              <input type="text" id="codAddress" required placeholder="Quartier, rue, résidence..." />
+            </label>
+          </div>
+
+          <label>Remarques (optionnel)
+            <input type="text" id="codNotes" placeholder="Créneau souhaité ou indication livreur" />
+          </label>
+
+          <!-- Livraison affichée clairement en dehors des champs de saisie -->
+          <div class="cod-shipping-notice" id="codShippingNotice">
+            <div>
+              <strong>Livraison au Maroc</strong>
+              <span id="codShippingHint">Casablanca : 25 MAD · Autres villes : 35 MAD (24–72h)</span>
+            </div>
+            <span class="cod-shipping-badge" id="codShippingBadge">35 MAD</span>
+          </div>
+
+          <div class="cod-recap-box">
+            <div class="recap-items" id="codRecapItems"></div>
+            <div class="recap-line">
+              <span>Sous-total produits</span>
+              <strong id="codSubtotal">0 MAD</strong>
+            </div>
+            <div class="recap-line">
+              <span>Livraison (<span id="codCityLabel">Casablanca</span>)</span>
+              <strong id="codShippingFee">25 MAD</strong>
+            </div>
+            <div class="recap-line">
+              <span>Méthode de paiement</span>
+              <strong>Paiement à la livraison (Espèces)</strong>
+            </div>
+            <div class="recap-line total">
+              <span>Total à payer à la réception</span>
+              <strong id="codTotal">0 MAD</strong>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-editorial btn-espresso btn-full">Confirmer ma commande</button>
+        </form>
+      </div>
+
+      <div id="codSuccessContainer" class="cod-success" hidden>
+        <span class="section-index">CONFIRMATION</span>
+        <h2 class="editorial-h2">Merci pour votre confiance.</h2>
+        <p id="codSuccessText">Votre commande ADRIN a été enregistrée. Notre atelier prépare votre pièce avant expédition.</p>
+        <div class="cod-ref-badge" id="codRefBadge">ADR-2026-0000</div>
+        <div class="cod-success-actions">
+          <button class="btn-editorial btn-espresso" id="codDoneBtn">Retour à la boutique</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Lightbox Image Zoom -->
+  <div class="lightbox-overlay" id="lightboxOverlay" hidden>
+    <button class="lightbox-close" id="lightboxCloseBtn" aria-label="Fermer le zoom">✕</button>
+    <img id="lightboxImg" src="" alt="Vue agrandie ADRIN" />
+  </div>
+
+  <!-- Search Overlay -->
+  <div class="modal-overlay" id="searchModal" hidden>
+    <div class="modal-surface search-surface" role="dialog" aria-modal="true">
+      <div class="search-head">
+        <input type="search" id="globalSearchInput" placeholder="Rechercher un modèle, une teinte, une silhouette..." />
+        <button class="modal-x inline" id="searchCloseBtn" aria-label="Fermer">✕</button>
+      </div>
+      <div class="search-results" id="globalSearchResults"></div>
+    </div>
+  </div>
+
+  <!-- Policy Info Modal -->
+  <div class="modal-overlay" id="policyModal" hidden>
+    <div class="modal-surface policy-surface" role="dialog" aria-modal="true">
+      <button class="modal-x" id="policyCloseBtn" aria-label="Fermer">✕</button>
+      <div id="policyBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

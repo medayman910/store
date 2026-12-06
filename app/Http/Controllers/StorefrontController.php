@@ -11,25 +11,27 @@ use App\Models\Review;
 use App\Models\StoreSetting;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 
 class StorefrontController extends Controller
 {
     public function home()
     {
-        $products = Product::with(['collection', 'variants.color'])
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->get();
+        $payload = Cache::remember('adrin_home_payload', 300, function () {
+            return [
+                'products' => Product::with(['collection', 'variants.color'])
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->get(),
+                'collections' => Collection::where('is_active', true)->orderBy('sort_order')->get(),
+                'announcement' => HomepageSection::getBlock('announcement'),
+                'hero' => HomepageSection::getBlock('hero_slides'),
+                'atelier' => HomepageSection::getBlock('atelier'),
+                'approvedReviews' => Review::where('is_approved', true)->latest()->take(6)->get(),
+            ];
+        });
 
-        $collections = Collection::where('is_active', true)->orderBy('sort_order')->get();
-        $announcement = HomepageSection::getBlock('announcement');
-        $hero = HomepageSection::getBlock('hero_slides');
-        $atelier = HomepageSection::getBlock('atelier');
-        $approvedReviews = Review::where('is_approved', true)->latest()->take(6)->get();
-
-        return view('storefront.home', compact(
-            'products', 'collections', 'announcement', 'hero', 'atelier', 'approvedReviews'
-        ));
+        return view('storefront.home', $payload);
     }
 
     public function collection(Request $request)
@@ -124,10 +126,15 @@ class StorefrontController extends Controller
 
     public function sitemap(): Response
     {
-        $products = Product::where('is_active', true)->get();
-        $xml = view('storefront.sitemap', compact('products'))->render();
+        $xml = Cache::remember('adrin_sitemap_xml', 3600, function () {
+            $products = Product::where('is_active', true)->get();
+            return view('storefront.sitemap', compact('products'))->render();
+        });
 
-        return response($xml, 200, ['Content-Type' => 'application/xml']);
+        return response($xml, 200, [
+            'Content-Type' => 'application/xml',
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
     }
 
     public function searchApi(Request $request)

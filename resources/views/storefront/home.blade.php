@@ -15,35 +15,147 @@
     $heroCta = $isRtl ? ($hero['cta_ar'] ?? 'اكتشفي التشكيلة') : ($hero['cta_fr'] ?? 'Découvrir la collection');
 @endphp
 
-<!-- Modern Kinetic Multi-Slide Hero -->
-<section class="hero-editorial" id="hero">
-    <div class="hero-slides" id="heroSlides">
-        @foreach($slides as $idx => $slide)
-            <div class="hero-slide {{ $idx === 0 ? 'active' : '' }}" data-slide="{{ $idx }}">
-                <img src="{{ asset($slide['image']) }}" alt="{{ $slide['alt'] ?? 'ADRIN' }}" class="hero-bg-img" />
-            </div>
+<!-- Cinematic Animated Fashion Campaign Hero -->
+@php
+    $p0 = $products->get(0);
+    $p1 = $products->get(1) ?? $p0;
+    $p2 = $products->get(2) ?? $p0;
+
+    $campaignSlides = [
+        [
+            'image' => asset('images/adrin/hero-campaign-1.jpg'),
+            'obj_pos' => '50% 28%',
+            'kicker_fr' => 'CAMPAGNE SIGNATURE · MAROC',
+            'kicker_ar' => 'الحملة التأسيسية · المغرب',
+            'title_fr' => $hero['title_fr'] ?? 'L’élégance',
+            'italic_fr' => $hero['italic_fr'] ?? 'en volume.',
+            'title_ar' => $hero['title_ar'] ?? 'الأناقةُ',
+            'italic_ar' => $hero['italic_ar'] ?? 'في الحجم.',
+            'lead_fr' => $hero['lead_fr'] ?? 'Cabas sculpturaux imaginés et façonnés au Maroc pour une allure libre et intemporelle.',
+            'lead_ar' => $hero['lead_ar'] ?? 'حقائب نحتية مصممة ومشغولة في المغرب لإطلالة راقية وخالدة.',
+            'chapter_fr' => 'Silhouette',
+            'chapter_ar' => 'الإطلالة',
+            'product' => $p0,
+        ],
+        [
+            'image' => asset('images/adrin/hero-campaign-2.jpg'),
+            'obj_pos' => '50% 45%',
+            'kicker_fr' => 'MATIÈRES & SAVOIR-FAIRE',
+            'kicker_ar' => 'الخامات والحرفية',
+            'title_fr' => 'Le toucher',
+            'italic_fr' => 'd’exception.',
+            'title_ar' => 'لمسة جلدية',
+            'italic_ar' => 'استثنائية.',
+            'lead_fr' => 'Courbes souples, cuir travaillé et finitions champagne brossé pensés pour accompagner chaque instant.',
+            'lead_ar' => 'منحنيات ناعمة، خامات متقنة وتشطيبات شامبين مطفية ترافقكِ في كل لحظة.',
+            'chapter_fr' => 'Matière',
+            'chapter_ar' => 'الخامة',
+            'product' => $p1,
+        ],
+        [
+            'image' => asset('images/adrin/hero-campaign-3.jpg'),
+            'obj_pos' => '50% 18%',
+            'kicker_fr' => 'MAISON MAROCAINE · VISION GLOBALE',
+            'kicker_ar' => 'دار مغربية · رؤية عالمية',
+            'title_fr' => 'Née au Maroc.',
+            'italic_fr' => 'Pour le monde.',
+            'title_ar' => 'من المغرب.',
+            'italic_ar' => 'إلى العالمية.',
+            'lead_fr' => 'Une maroquinerie indépendante qui réinvente les codes du luxe contemporain, de Casablanca à Paris.',
+            'lead_ar' => 'علامة مغربية مستقلة تعيد صياغة الفخامة المعاصرة، من الدار البيضاء إلى العالم.',
+            'chapter_fr' => 'Vision',
+            'chapter_ar' => 'الرؤية',
+            'product' => $p2,
+        ],
+    ];
+@endphp
+
+<section class="hero-campaign-cinema" id="hero" aria-label="Campagne ADRIN">
+    <div class="hero-cinema-slides" id="heroCinemaSlides">
+        @foreach($campaignSlides as $idx => $cs)
+            @php
+                $prod = $cs['product'];
+                $slideKicker = $isRtl ? $cs['kicker_ar'] : $cs['kicker_fr'];
+                $slideTitle = $isRtl ? $cs['title_ar'] : $cs['title_fr'];
+                $slideItalic = $isRtl ? $cs['italic_ar'] : $cs['italic_fr'];
+                $slideLead = $isRtl ? $cs['lead_ar'] : $cs['lead_fr'];
+            @endphp
+            <article class="hero-cinema-slide {{ $idx === 0 ? 'is-active' : '' }}" data-cinema-slide="{{ $idx }}" aria-hidden="{{ $idx === 0 ? 'false' : 'true' }}">
+                <!-- Animated Campaign Model Layer -->
+                <div class="hero-cinema-media">
+                    <img
+                        src="{{ $cs['image'] }}"
+                        alt="{{ $slideTitle }} {{ $slideItalic }}"
+                        style="object-position: {{ $cs['obj_pos'] }};"
+                        class="hero-model-img"
+                    />
+                    <div class="hero-cinema-scrim" aria-hidden="true"></div>
+                </div>
+
+                <!-- Animated Editorial Typography + Floating Featured Bag -->
+                <div class="container hero-cinema-content">
+                    <div class="hero-cinema-copy">
+                        <div class="hero-kicker-wrap">
+                            <span class="hero-gold-rule" aria-hidden="true"></span>
+                            <span class="hero-cinema-kicker">{{ $slideKicker }}</span>
+                        </div>
+
+                        @if($idx === 0)
+                            <h1 class="hero-cinema-title">
+                                <span class="title-mask"><span class="title-line line-1">{{ $slideTitle }}</span></span>
+                                <span class="title-mask"><em class="italic-serif title-line line-2">{{ $slideItalic }}</em></span>
+                            </h1>
+                        @else
+                            <h2 class="hero-cinema-title">
+                                <span class="title-mask"><span class="title-line line-1">{{ $slideTitle }}</span></span>
+                                <span class="title-mask"><em class="italic-serif title-line line-2">{{ $slideItalic }}</em></span>
+                            </h2>
+                        @endif
+
+                        <p class="hero-cinema-lead">{{ $slideLead }}</p>
+
+                        <div class="hero-cinema-actions">
+                            <a href="#signature" class="btn-editorial btn-ivory-solid">{{ $heroCta }}</a>
+                            <a href="#notre-histoire" class="hero-ghost-link">
+                                {{ $isRtl ? 'اكتشفي قصتنا' : 'Notre histoire' }}
+                                <span aria-hidden="true">{{ $isRtl ? '←' : '→' }}</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
         @endforeach
-        <div class="hero-scrim"></div>
     </div>
 
-    <div class="container hero-content-wrap">
-        <div class="hero-minimal-copy">
-            <h1 class="hero-display">
-                <span>{{ $heroTitle }}</span> <em class="italic-serif">{{ $heroItalic }}</em>
-            </h1>
-            <p class="hero-lead">{{ $heroLead }}</p>
-            <div class="hero-actions">
-                <a href="#signature" class="btn-editorial btn-ivory">{{ $heroCta }}</a>
+    <!-- Bottom Cinematic Chapter Progress Bar & Navigation -->
+    <div class="hero-cinema-footer">
+        <div class="container hero-cinema-controls">
+            <div class="hero-chapter-tabs" role="tablist" aria-label="Chapitres de la campagne">
+                @foreach($campaignSlides as $idx => $cs)
+                    <button
+                        type="button"
+                        class="hero-chapter-btn {{ $idx === 0 ? 'is-active' : '' }}"
+                        data-cinema-goto="{{ $idx }}"
+                        role="tab"
+                        aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"
+                    >
+                        <span class="chapter-head">
+                            <span class="chapter-num">0{{ $idx + 1 }}</span>
+                            <span class="chapter-label">{{ $isRtl ? $cs['chapter_ar'] : $cs['chapter_fr'] }}</span>
+                        </span>
+                        <span class="chapter-bar"><span class="chapter-fill"></span></span>
+                    </button>
+                @endforeach
             </div>
-        </div>
 
-        <div class="hero-slide-controls" id="heroSlideControls" aria-label="Slides">
-            @foreach($slides as $idx => $slide)
-                <button type="button" class="slide-prog {{ $idx === 0 ? 'active' : '' }}" data-go-slide="{{ $idx }}">
-                    <span>0{{ $idx + 1 }}</span>
-                    <div class="prog-bar"><div class="prog-fill"></div></div>
+            <div class="hero-arrow-group">
+                <button type="button" class="hero-nav-circle" id="heroPrevBtn" aria-label="{{ $isRtl ? 'السابق' : 'Précédent' }}">
+                    {{ $isRtl ? '→' : '←' }}
                 </button>
-            @endforeach
+                <button type="button" class="hero-nav-circle" id="heroNextBtn" aria-label="{{ $isRtl ? 'التالي' : 'Suivant' }}">
+                    {{ $isRtl ? '←' : '→' }}
+                </button>
+            </div>
         </div>
     </div>
 </section>
@@ -112,29 +224,52 @@
     </div>
 </section>
 
-<!-- Compact Band 2: Functional Elegance Hotspots + Shop the Look -->
-<section class="functional-section section-sand" id="functional">
+<!-- Compact Band 2: Notre Histoire (Une marque marocaine à ambition internationale) + Shop the Look -->
+<section class="story-global-section section-sand" id="notre-histoire">
     <div class="container">
-        <div class="functional-grid compact-func reveal-block">
-            <div class="hotspot-stage compact-stage">
-                <img src="{{ asset('images/adrin/adrin-classic.jpg') }}" alt="ADRIN Classic Fonctionnalités" class="hotspot-base-img" />
-                <button type="button" class="hotspot-dot active" style="top: 26%; left: 50%;" data-hotspot="handles" aria-label="Anses"><span>+</span></button>
-                <button type="button" class="hotspot-dot" style="top: 39%; left: 50%;" data-hotspot="zipper" aria-label="Zip"><span>+</span></button>
-                <button type="button" class="hotspot-dot" style="top: 56%; left: 37%;" data-hotspot="pockets" aria-label="Poches"><span>+</span></button>
-                <button type="button" class="hotspot-dot" style="top: 68%; left: 63%;" data-hotspot="capacity" aria-label="Capacité"><span>+</span></button>
-                <button type="button" class="hotspot-dot" style="top: 84%; left: 74%;" data-hotspot="hardware" aria-label="Finitions"><span>+</span></button>
+        <div class="story-global-grid reveal-block">
+            <div class="story-global-media">
+                <img src="{{ asset('images/adrin/adrin-hero.jpg') }}" alt="{{ $isRtl ? 'قصة دار ADRIN المغربية' : 'Notre Histoire — ADRIN Maroc' }}" class="parallax-img" />
+                <div class="story-origin-tag">
+                    <span>{{ $isRtl ? 'المغرب ← العالم' : 'MAROC → MONDE' }}</span>
+                    <strong>ATELIER ADRIN</strong>
+                </div>
             </div>
 
-            <div class="functional-copy">
-                <span class="section-index">03 / {{ $isRtl ? 'الأناقة العملية' : 'ERGONOMIE' }}</span>
+            <div class="story-global-copy">
+                <span class="section-index">03 / {{ $isRtl ? 'قصتنا' : 'NOTRE HISTOIRE' }}</span>
                 <h2 class="editorial-h2">
-                    <span>{{ $isRtl ? 'جميلة بطبعها.' : 'Belle par nature.' }}</span>
-                    <em class="italic-serif">{{ $isRtl ? 'عملية بقصد.' : 'Pratique par intention.' }}</em>
+                    @if($isRtl)
+                        <span>علامة مغربية،</span> <em class="italic-serif">تسعى إلى العالمية.</em>
+                    @else
+                        <span>Née au Maroc.</span> <em class="italic-serif">Pensée pour le monde.</em>
+                    @endif
                 </h2>
-                <div class="hotspot-detail-panel" id="hotspotDetailPanel"></div>
-                <div class="hotspot-pills" id="hotspotPills"></div>
-                <a href="{{ route('product.show', 'classic-puffy-tote') }}" class="btn-editorial btn-espresso">
-                    {{ $isRtl ? 'اكتشفي بطاقة Classic' : 'Découvrir la fiche Classic' }}
+                <p class="editorial-body">
+                    @if($isRtl)
+                        وُلدت ADRIN من قناعة راسخة بأن الإبداع والحِرفية المغربية تستحق مكانتها بين أرقى دور الموضة المعاصرة. من مشغلنا في المغرب نحو طموح عالمي، نصمّم حقائب نحتية بمعايير جودة دولية تجمع بين نقاء الخطوط، فخامة الملمس، والعملية اليومية.
+                    @else
+                        ADRIN est née d’une conviction simple : le savoir-faire marocain mérite sa place parmi les grandes maisons contemporaines. De notre atelier au Maroc vers une ambition internationale, nous façonnons des cabas sculpturaux aux standards d’exigence mondiaux — alliant pureté des lignes, douceur des volumes et élégance durable.
+                    @endif
+                </p>
+
+                <div class="story-pillars-row">
+                    <div>
+                        <strong>{{ $isRtl ? '01 · هوية مغربية معاصرة' : '01 · Identité Marocaine' }}</strong>
+                        <span>{{ $isRtl ? 'حِرفية أصيلة بأسلوب عصري هادئ.' : 'Un savoir-faire authentique, sans clichés.' }}</span>
+                    </div>
+                    <div>
+                        <strong>{{ $isRtl ? '02 · معايير جودة عالمية' : '02 · Exigence Internationale' }}</strong>
+                        <span>{{ $isRtl ? 'خامات منتقاة وتشطيب دقيق لكل تفصيل.' : 'Matières sélectionnées & finitions calibrées.' }}</span>
+                    </div>
+                    <div>
+                        <strong>{{ $isRtl ? '03 · رؤية عابرة للحدود' : '03 · Vision Globale' }}</strong>
+                        <span>{{ $isRtl ? 'نحمل الأناقة المغربية نحو العالم.' : 'Porter l’élégance marocaine au-delà des frontières.' }}</span>
+                    </div>
+                </div>
+
+                <a href="{{ route('collection.index') }}" class="btn-editorial btn-espresso">
+                    {{ $isRtl ? 'اكتشفي إبداعاتنا' : 'Découvrir nos créations' }}
                 </a>
             </div>
         </div>

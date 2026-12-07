@@ -11,7 +11,7 @@
     $whatsapp = preg_replace('/[^0-9]/', '', $settings['whatsapp_number'] ?? '212600000000');
     $metaEnabled = ($settings['meta_pixel_enabled'] ?? '0') === '1' && filled($settings['meta_pixel_id'] ?? '');
     $tiktokEnabled = ($settings['tiktok_pixel_enabled'] ?? '0') === '1' && filled($settings['tiktok_pixel_id'] ?? '');
-    $transparentHeader = request()->routeIs('home');
+    $transparentHeader = false;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">

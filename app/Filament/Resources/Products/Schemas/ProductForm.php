@@ -29,6 +29,17 @@ class ProductForm
                     TextInput::make('cost_price')->label('Coût de fabrication (MAD)')->numeric()->default(0),
                     Toggle::make('is_active')->label('Actif')->default(true),
                     Toggle::make('is_new')->label('Nouveauté')->default(false),
+                    Toggle::make('allow_preorder')
+                        ->label('Autoriser la réservation (Précommande) si rupture de stock')
+                        ->helperText('Si désactivé, le produit affiche « Rupture de stock » lorsque le stock est à 0.')
+                        ->default(false)
+                        ->columnSpanFull(),
+                    TextInput::make('preorder_note_fr')
+                        ->label('Note de réservation (FR)')
+                        ->placeholder('Ex : Confection atelier sous 5–7 jours · Paiement à la livraison'),
+                    TextInput::make('preorder_note_ar')
+                        ->label('ملاحظة الحجز المسبق (AR)')
+                        ->placeholder('مثال: يُجهّز في المشغل خلال 5–7 أيام · الدفع عند الاستلام'),
                 ]),
 
             Section::make('Variantes, Couleurs, SKUs & Stock')

@@ -5,8 +5,19 @@
     $isRtl = $locale === 'ar';
     $activeVariants = $product->variants->where('is_active', true)->values();
     $defaultVariant = $activeVariants->firstWhere('stock_quantity', '>', 0) ?? $activeVariants->first();
+    $defaultStock = (int) ($defaultVariant?->stock_quantity ?? 0);
+    $totalStock = (int) $product->total_stock;
+    $allowPreorder = (bool) $product->allow_preorder;
+    $canBuyDefault = $defaultStock > 0 || $allowPreorder;
+    $isPreorderDefault = $defaultStock <= 0 && $allowPreorder;
+    $preorderNote = $product->localized('preorder_note', $locale)
+        ?: ($isRtl ? 'يُجهّز في المشغل خلال 5–7 أيام · الدفع عند الاستلام' : 'Confection atelier sous 5–7 jours · Paiement à la livraison');
     $gallery = $product->gallery_images ?: array_values(array_filter([$product->primary_image, $product->secondary_image]));
     $whatsapp = preg_replace('/[^0-9]/', '', \App\Models\StoreSetting::getValue('whatsapp_number', '212600000000'));
+    $formattedPrice = number_format((float) $product->price, 0, ',', ' ') . ' MAD';
+    $recentViews = \App\Models\PageVisit::where('product_id', $product->id)
+        ->where('created_at', '>=', now()->subDay())
+        ->count();
 @endphp
 
 @section('title', ($product->meta_title ?: $product->localized('name', $locale)) . ' — ADRIN')
@@ -27,7 +38,9 @@
             '@type' => 'Offer',
             'priceCurrency' => 'MAD',
             'price' => number_format((float) $product->price, 2, '.', ''),
-            'availability' => $product->in_stock ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
+            'availability' => $product->in_stock
+                ? 'https://schema.org/InStock'
+                : ($allowPreorder ? 'https://schema.org/PreOrder' : 'https://schema.org/OutOfStock'),
         ],
     ];
 @endphp
@@ -41,7 +54,12 @@
     <span>{{ $product->localized('name', $locale) }}</span>
 </div>
 
-<section class="pdp-main section-ivory">
+<section class="pdp-main section-ivory" id="pdpRoot"
+    data-allow-preorder="{{ $allowPreorder ? '1' : '0' }}"
+    data-preorder-note="{{ e($preorderNote) }}"
+    data-total-stock="{{ $totalStock }}"
+    data-formatted-price="{{ $formattedPrice }}"
+>
     <div class="container pdp-grid">
         <div class="pdp-gallery">
             <div class="pdp-thumbs">
@@ -59,36 +77,151 @@
         </div>
 
         <div class="pdp-info-sticky">
-            <span class="section-index">{{ strtoupper($product->collection?->name_fr ?? 'SIGNATURE') }} · ADRIN</span>
-            <h1 class="editorial-h2">{{ $product->localized('name', $locale) }}</h1>
-
-            <div class="pdp-price-row">
-                <span class="pdp-price" id="pdpLivePrice">{{ number_format((float) $product->price, 0, ',', ' ') }} MAD</span>
-                <span class="pdp-stock-tag" id="pdpStockTag">
-                    {{ $product->in_stock ? ($isRtl ? 'متوفر · شحن خلال 24 ساعة' : 'En stock · Expédié sous 24h') : ($isRtl ? 'قريباً في المشغل' : 'Bientôt disponible') }}
+            <div class="pdp-kicker-row">
+                <span class="section-index" style="margin-bottom:0;">{{ strtoupper($product->collection?->name_fr ?? 'SIGNATURE') }} · ADRIN</span>
+                <span class="pdp-total-stock-pill">
+                    @if($totalStock > 0)
+                        {{ $isRtl ? "المخزون الإجمالي: {$totalStock} قطعة" : "Stock total : {$totalStock} pièce(s)" }}
+                    @elseif($allowPreorder)
+                        {{ $isRtl ? 'متاح للحجز المسبق' : 'Ouvert à la réservation' }}
+                    @else
+                        {{ $isRtl ? 'نفد المخزون' : 'Rupture de stock' }}
+                    @endif
                 </span>
             </div>
 
-            <p class="editorial-body">{{ $product->localized('description', $locale) }}</p>
+            <h1 class="editorial-h2 pdp-title-tight">{{ $product->localized('name', $locale) }}</h1>
 
-            <!-- Color Swatch Selector -->
-            <div class="pdp-color-block">
-                <span class="pdp-color-label">
-                    {{ $isRtl ? 'اللون المختار:' : 'Teinte sélectionnée :' }}
-                    <strong id="pdpColorName">{{ $defaultVariant?->color?->getName($locale) }}</strong>
+            <div class="pdp-price-row">
+                <span class="pdp-price" id="pdpLivePrice">{{ $formattedPrice }}</span>
+                <span class="pdp-stock-tag {{ $defaultStock <= 0 ? ($allowPreorder ? 'tag-preorder' : 'tag-out') : ($defaultStock <= 5 ? 'tag-low' : 'tag-ok') }}" id="pdpStockTag">
+                    @if($defaultStock > 0)
+                        {{ $isRtl ? "متوفر ({$defaultStock} قطعة)" : "En stock · {$defaultStock} pièce(s)" }}
+                    @elseif($allowPreorder)
+                        {{ $isRtl ? 'متاح للحجز' : 'Sur réservation' }}
+                    @else
+                        {{ $isRtl ? 'نفد المخزون' : 'Rupture de stock' }}
+                    @endif
                 </span>
-                <div class="tile-swatches">
+            </div>
+
+            <p class="editorial-body pdp-desc-tight">{{ $product->localized('description', $locale) }}</p>
+
+            <!-- Color & Per-Variant Stock Selector -->
+            <div class="pdp-color-block">
+                <div class="pdp-color-header">
+                    <span class="pdp-color-label" style="margin:0;">
+                        {{ $isRtl ? 'اختاري اللون:' : 'Teinte sélectionnée :' }}
+                        <strong id="pdpColorName">{{ $defaultVariant?->color?->getName($locale) }}</strong>
+                    </span>
+                    <span class="pdp-variant-qty-hint" id="pdpVariantQtyHint">
+                        @if($defaultStock > 0)
+                            {{ $isRtl ? "{$defaultStock} متوفرة" : "{$defaultStock} disponible(s)" }}
+                        @elseif($allowPreorder)
+                            {{ $isRtl ? 'حجز مسبق' : 'Réservation' }}
+                        @else
+                            {{ $isRtl ? 'نفدت' : 'Épuisé' }}
+                        @endif
+                    </span>
+                </div>
+
+                <div class="pdp-variant-cards">
                     @foreach($activeVariants as $variant)
+                        @php
+                            $vStock = (int) $variant->stock_quantity;
+                            $vColor = $variant->color?->getName($locale);
+                        @endphp
                         <button
                             type="button"
-                            class="swatch-dot {{ $defaultVariant && $defaultVariant->id === $variant->id ? 'active' : '' }}"
-                            style="background:{{ $variant->color?->hex_code ?? '#30231F' }};width:22px;height:22px;"
+                            class="pdp-variant-pill {{ $defaultVariant && $defaultVariant->id === $variant->id ? 'active' : '' }} {{ $vStock <= 0 && ! $allowPreorder ? 'is-out' : '' }}"
                             data-pdp-variant="{{ $variant->id }}"
-                            data-pdp-color-label="{{ $variant->color?->getName($locale) }}"
-                            data-pdp-variant-stock="{{ $variant->stock_quantity }}"
-                            title="{{ $variant->color?->getName($locale) }}"
-                        ></button>
+                            data-pdp-color-label="{{ $vColor }}"
+                            data-pdp-variant-stock="{{ $vStock }}"
+                            title="{{ $vColor }}"
+                        >
+                            <span class="v-dot" style="background:{{ $variant->color?->hex_code ?? '#30231F' }}"></span>
+                            <span class="v-name">{{ $vColor }}</span>
+                            <span class="v-stock">
+                                @if($vStock > 0)
+                                    {{ $vStock }}
+                                @elseif($allowPreorder)
+                                    {{ $isRtl ? 'حجز' : 'Rés.' }}
+                                @else
+                                    0
+                                @endif
+                            </span>
+                        </button>
                     @endforeach
+                </div>
+            </div>
+
+            <!-- Authentic Luxury FOMO & Stock Urgency Indicator -->
+            <div class="pdp-fomo-box {{ $defaultStock <= 0 ? ($allowPreorder ? 'is-preorder' : 'is-out') : ($defaultStock <= 6 ? 'is-urgent' : '') }}" id="pdpFomoBox">
+                <div class="fomo-head">
+                    <span class="pulse-dot {{ $defaultStock <= 0 && ! $allowPreorder ? 'dot-muted' : ($defaultStock <= 6 && $defaultStock > 0 ? 'dot-amber' : '') }}" id="pdpFomoDot"></span>
+                    <span id="pdpFomoText">
+                        @if($defaultStock > 0 && $defaultStock <= 6)
+                            {!! $isRtl ? "<strong>سلسلة محدودة</strong> · بقيت {$defaultStock} قطع فقط بهذا اللون" : "<strong>Série limitée atelier</strong> · Plus que <strong>{$defaultStock} pièce(s)</strong> dans cette teinte" !!}
+                        @elseif($defaultStock > 6)
+                            {!! $isRtl ? "<strong>متوفر للشحن الفوري</strong> · {$defaultStock} قطعة متاحة ({$recentViews} مشاهدة اليوم)" : "<strong>Prêt à expédier sous 24h</strong> · {$defaultStock} pièces disponibles en atelier" !!}
+                        @elseif($allowPreorder)
+                            {!! $isRtl ? "<strong>الحجز المسبق مفتوح</strong> · {$preorderNote}" : "<strong>Réservation ouverte</strong> · {$preorderNote}" !!}
+                        @else
+                            {!! $isRtl ? "<strong>نفد المخزون</strong> · هذه القطعة غير متوفرة حالياً" : "<strong>Rupture de stock</strong> · Cette teinte est momentanément épuisée" !!}
+                        @endif
+                    </span>
+                </div>
+                @if($defaultStock > 0)
+                    @php $barPct = min(100, max(14, round(($defaultStock / 20) * 100))); @endphp
+                    <div class="fomo-track" id="pdpFomoTrack">
+                        <div class="fomo-fill" id="pdpFomoFill" style="width: {{ $barPct }}%;"></div>
+                    </div>
+                @else
+                    <div class="fomo-track" id="pdpFomoTrack" hidden>
+                        <div class="fomo-fill" id="pdpFomoFill" style="width: 0%;"></div>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Upgraded High-Conversion CTA Buttons -->
+            <div class="pdp-cta-stack">
+                <button
+                    type="button"
+                    class="btn-editorial btn-espresso btn-full btn-cod-hero {{ $canBuyDefault ? 'btn-shimmer' : '' }}"
+                    id="pdpBuyNowBtn"
+                    data-selected-variant="{{ $defaultVariant?->id }}"
+                    data-product-name="{{ $product->localized('name', $locale) }}"
+                    data-product-price="{{ (float) $product->price }}"
+                    @disabled(! $canBuyDefault || ! $defaultVariant)
+                >
+                    @if($defaultStock > 0)
+                        {{ $isRtl ? "اطلبي الآن · {$formattedPrice} (الدفع عند الاستلام)" : "Commander maintenant · {$formattedPrice}" }}
+                    @elseif($allowPreorder)
+                        {{ $isRtl ? "احجزي الآن · {$formattedPrice} (الدفع عند الاستلام)" : "Réserver maintenant · {$formattedPrice}" }}
+                    @else
+                        {{ $isRtl ? 'نفد المخزون' : 'Rupture de stock' }}
+                    @endif
+                </button>
+
+                <div class="pdp-secondary-row">
+                    <button
+                        type="button"
+                        class="btn-editorial btn-outline-dark btn-bag-secondary"
+                        id="pdpAddBagBtn"
+                        data-selected-variant="{{ $defaultVariant?->id }}"
+                        @disabled(! $canBuyDefault || ! $defaultVariant)
+                    >
+                        {{ $isPreorderDefault ? ($isRtl ? '+ إضافة للحجز' : '+ Précommander') : ($isRtl ? '+ أضيفي للسلة' : '+ Ajouter au panier') }}
+                    </button>
+                    <a
+                        class="pdp-whatsapp-link btn-wa-luxury"
+                        href="https://wa.me/{{ $whatsapp }}?text={{ urlencode('Bonjour ADRIN, je souhaite des renseignements sur ' . $product->name_fr) }}"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        <span class="wa-dot"></span>
+                        <span>{{ $isRtl ? 'استشارة واتساب' : 'WhatsApp Conciergerie' }}</span>
+                    </a>
                 </div>
             </div>
 
@@ -96,55 +229,8 @@
             <div class="pdp-benefit-pills">
                 <span>✦ {{ $isRtl ? 'حاسوب 14 بوصة' : 'Ordinateur 14"' }}</span>
                 <span>✦ {{ $isRtl ? 'سحاب آمن' : 'Zip sécurisé' }}</span>
-                <span>✦ {{ $isRtl ? 'وزن خفيف' : 'Ultra-léger' }}</span>
+                <span>✦ {{ $isRtl ? '0 MAD مقدماً' : '0 MAD à avancer' }}</span>
                 <span>✦ {{ $isRtl ? 'مشغل المغرب' : 'Atelier Maroc' }}</span>
-            </div>
-
-            <!-- Zero-Risk Dispatch Banner -->
-            <div class="pdp-dispatch-strip">
-                <span class="pulse-dot"></span>
-                <span>
-                    @if($isRtl)
-                        <strong>شحن خلال 24 ساعة</strong> · توصيل 24–72 ساعة بالمغرب · <strong>0 MAD مقدماً</strong>
-                    @else
-                        <strong>Expédié sous 24h</strong> · Livraison 24–72h au Maroc · <strong>0 MAD à avancer</strong>
-                    @endif
-                </span>
-            </div>
-
-            <!-- Primary COD CTA + Secondary Bag & WhatsApp -->
-            <div class="pdp-cta-stack">
-                <button
-                    type="button"
-                    class="btn-editorial btn-espresso btn-full btn-cod-hero"
-                    id="pdpBuyNowBtn"
-                    data-selected-variant="{{ $defaultVariant?->id }}"
-                    data-product-name="{{ $product->localized('name', $locale) }}"
-                    data-product-price="{{ (float) $product->price }}"
-                    @disabled(! $product->in_stock || ! $defaultVariant)
-                >
-                    {{ $product->in_stock ? ($isRtl ? 'اطلبي الآن · الدفع عند الاستلام' : 'Commander maintenant · Paiement à la livraison') : ($isRtl ? 'قريباً' : 'Bientôt disponible') }}
-                </button>
-
-                <div class="pdp-secondary-row">
-                    <button
-                        type="button"
-                        class="btn-editorial btn-outline-dark"
-                        id="pdpAddBagBtn"
-                        data-selected-variant="{{ $defaultVariant?->id }}"
-                        @disabled(! $product->in_stock || ! $defaultVariant)
-                    >
-                        {{ $isRtl ? 'أضيفي للسلة' : 'Ajouter au panier' }}
-                    </button>
-                    <a
-                        class="pdp-whatsapp-link"
-                        href="https://wa.me/{{ $whatsapp }}?text={{ urlencode('Bonjour ADRIN, je souhaite des renseignements sur ' . $product->name_fr) }}"
-                        target="_blank"
-                        rel="noopener"
-                    >
-                        {{ $isRtl ? 'واتساب مباشر' : 'WhatsApp Conciergerie' }}
-                    </a>
-                </div>
             </div>
 
             <!-- Buyer Psychology Risk-Reversal Trust Grid -->
@@ -212,11 +298,17 @@
 <!-- Mobile Sticky Purchase Bar -->
 <div class="pdp-mobile-sticky" id="pdpMobileSticky">
     <div class="sticky-price-col">
-        <span>{{ $product->localized('name', $locale) }}</span>
-        <strong>{{ number_format((float) $product->price, 0, ',', ' ') }} MAD</strong>
+        <span>{{ $product->localized('name', $locale) }} · <em id="stickyColorLabel">{{ $defaultVariant?->color?->getName($locale) }}</em></span>
+        <strong>{{ $formattedPrice }}</strong>
     </div>
-    <button type="button" class="btn-editorial btn-espresso" id="stickyPdpBuyBtn" @disabled(! $product->in_stock || ! $defaultVariant)>
-        {{ $isRtl ? 'اطلبي الآن' : 'Commander' }}
+    <button type="button" class="btn-editorial btn-espresso" id="stickyPdpBuyBtn" @disabled(! $canBuyDefault || ! $defaultVariant)>
+        @if($defaultStock > 0)
+            {{ $isRtl ? 'اطلبي الآن' : 'Commander' }}
+        @elseif($allowPreorder)
+            {{ $isRtl ? 'احجزي الآن' : 'Réserver' }}
+        @else
+            {{ $isRtl ? 'نفد المخزون' : 'Rupture' }}
+        @endif
     </button>
 </div>
 @endsection

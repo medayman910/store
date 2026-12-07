@@ -121,12 +121,14 @@ class CartController extends Controller
         if ($isDirect) {
             $variant = ProductVariant::with(['product', 'color'])->findOrFail($data['direct_variant_id']);
             $qty = max(1, (int) ($data['direct_quantity'] ?? 1));
-            if ($variant->stock_quantity < $qty) {
-                return response()->json(['ok' => false, 'message' => 'Stock insuffisant pour cette teinte.'], 422);
+            $canPreorder = (bool) ($variant->product?->allow_preorder);
+            if ($variant->stock_quantity < $qty && ! $canPreorder) {
+                return response()->json(['ok' => false, 'message' => 'Rupture de stock pour cette teinte.'], 422);
             }
             $orderItemsPayload[] = [
                 'variant' => $variant,
                 'quantity' => $qty,
+                'is_preorder' => $variant->stock_quantity < $qty,
             ];
             $subtotal = $variant->effective_price * $qty;
             $discountCode = null;
@@ -138,10 +140,15 @@ class CartController extends Controller
             }
             foreach ($summary['items'] as $ci) {
                 $variant = ProductVariant::with(['product', 'color'])->find($ci['variant_id']);
-                if (! $variant || $variant->stock_quantity < $ci['quantity']) {
-                    return response()->json(['ok' => false, 'message' => "Stock insuffisant pour {$ci['name']}."], 422);
+                $canPreorder = (bool) ($variant?->product?->allow_preorder);
+                if (! $variant || ($variant->stock_quantity < $ci['quantity'] && ! $canPreorder)) {
+                    return response()->json(['ok' => false, 'message' => "Rupture de stock pour {$ci['name']}."], 422);
                 }
-                $orderItemsPayload[] = ['variant' => $variant, 'quantity' => $ci['quantity']];
+                $orderItemsPayload[] = [
+                    'variant' => $variant,
+                    'quantity' => $ci['quantity'],
+                    'is_preorder' => $variant->stock_quantity < $ci['quantity'],
+                ];
             }
             $subtotal = $summary['subtotal'];
             $discountCode = $summary['discount_code'];
@@ -205,7 +212,11 @@ class CartController extends Controller
                     'line_total' => $unitPrice * $qty,
                 ]);
 
-                $v->decrement('stock_quantity', $qty);
+                if ($v->stock_quantity >= $qty) {
+                    $v->decrement('stock_quantity', $qty);
+                } elseif ($v->stock_quantity > 0) {
+                    $v->update(['stock_quantity' => 0]);
+                }
             }
 
             $order->update(['total_cost' => $totalCost]);

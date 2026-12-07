@@ -21,7 +21,9 @@ class CartService
             if (! $variant || ! $variant->product || ! $variant->product->is_active) {
                 continue;
             }
-            $clampedQty = max(1, min((int) $qty, max(1, (int) $variant->stock_quantity)));
+            $isPreorder = $variant->stock_quantity <= 0 && (bool) $variant->product->allow_preorder;
+            $maxAllowed = $isPreorder ? 5 : max(1, (int) $variant->stock_quantity);
+            $clampedQty = max(1, min((int) $qty, $maxAllowed));
             $unitPrice = $variant->effective_price;
             $items[] = [
                 'variant_id' => $variant->id,
@@ -35,6 +37,7 @@ class CartService
                 'unit_cost' => $variant->effective_cost,
                 'quantity' => $clampedQty,
                 'stock' => $variant->stock_quantity,
+                'is_preorder' => $isPreorder,
                 'line_total' => $unitPrice * $clampedQty,
             ];
         }
@@ -45,13 +48,15 @@ class CartService
     public function add(int $variantId, int $qty = 1): array
     {
         $variant = ProductVariant::with('product')->findOrFail($variantId);
-        if (! $variant->is_active || $variant->stock_quantity <= 0) {
-            throw new \RuntimeException('Cette teinte est actuellement indisponible.');
+        $canPreorder = (bool) ($variant->product?->allow_preorder);
+        if (! $variant->is_active || ($variant->stock_quantity <= 0 && ! $canPreorder)) {
+            throw new \RuntimeException('Cette teinte est actuellement en rupture de stock.');
         }
 
         $raw = Session::get(self::SESSION_KEY, []);
         $current = (int) ($raw[$variantId] ?? 0);
-        $next = min($variant->stock_quantity, $current + max(1, $qty));
+        $cap = $variant->stock_quantity > 0 ? $variant->stock_quantity : 5;
+        $next = min($cap, $current + max(1, $qty));
         $raw[$variantId] = $next;
         Session::put(self::SESSION_KEY, $raw);
 

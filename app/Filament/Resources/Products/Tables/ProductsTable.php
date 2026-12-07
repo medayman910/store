@@ -26,6 +26,7 @@ class ProductsTable
                     ->state(fn (Product $record) => $record->total_stock)
                     ->badge()
                     ->color(fn (int $state) => $state > 3 ? 'success' : ($state > 0 ? 'warning' : 'danger')),
+                IconColumn::make('allow_preorder')->label('Réservation')->boolean(),
                 IconColumn::make('is_active')->label('Actif')->boolean(),
             ])
             ->recordActions([

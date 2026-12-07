@@ -204,29 +204,91 @@
   window.addEventListener("scroll", syncHeader, { passive: true });
   syncHeader();
 
-  // Multi-Slide Hero
-  const slides = document.querySelectorAll("#heroSlides .hero-slide");
-  const slideBtns = document.querySelectorAll("#heroSlideControls [data-go-slide]");
-  if (slides.length > 1) {
-    let idx = 0;
-    let timer = null;
-    const go = (next) => {
-      idx = (next + slides.length) % slides.length;
-      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
-      slideBtns.forEach((b, i) => {
-        b.classList.remove("active");
-        if (i === idx) {
-          void b.offsetWidth;
-          b.classList.add("active");
+  // Cinematic Animated Fashion Campaign Hero Controller
+  const cinemaSlides = document.querySelectorAll("#heroCinemaSlides [data-cinema-slide]");
+  const chapterBtns = document.querySelectorAll("[data-cinema-goto]");
+  const heroEl = document.getElementById("hero");
+  if (cinemaSlides.length > 0 && heroEl) {
+    let cur = 0;
+    let cinemaTimer = null;
+    let touchStartX = 0;
+
+    const activateCinemaSlide = (nextIdx) => {
+      const target = (nextIdx + cinemaSlides.length) % cinemaSlides.length;
+      cur = target;
+
+      cinemaSlides.forEach((slide, i) => {
+        const active = i === cur;
+        slide.classList.remove("is-active");
+        slide.setAttribute("aria-hidden", active ? "false" : "true");
+        if (active) {
+          // Force reflow so Ken Burns + masked text animations replay cleanly
+          void slide.offsetWidth;
+          slide.classList.add("is-active");
+        }
+      });
+
+      chapterBtns.forEach((btn, i) => {
+        const active = i === cur;
+        btn.classList.remove("is-active");
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        if (active) {
+          void btn.offsetWidth;
+          btn.classList.add("is-active");
         }
       });
     };
-    const start = () => {
-      clearInterval(timer);
-      timer = setInterval(() => go(idx + 1), 5500);
+
+    const restartCinemaTimer = () => {
+      clearInterval(cinemaTimer);
+      cinemaTimer = setInterval(() => activateCinemaSlide(cur + 1), 6500);
     };
-    slideBtns.forEach((b) => b.addEventListener("click", () => { go(Number(b.dataset.goSlide)); start(); }));
-    start();
+
+    chapterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activateCinemaSlide(Number(btn.dataset.cinemaGoto));
+        restartCinemaTimer();
+      });
+    });
+
+    document.getElementById("heroPrevBtn")?.addEventListener("click", () => {
+      activateCinemaSlide(cur - 1);
+      restartCinemaTimer();
+    });
+    document.getElementById("heroNextBtn")?.addEventListener("click", () => {
+      activateCinemaSlide(cur + 1);
+      restartCinemaTimer();
+    });
+
+    // Subtle desktop mouse parallax on campaign model photography
+    heroEl.addEventListener("mousemove", (e) => {
+      if (window.innerWidth < 960) return;
+      const rect = heroEl.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      heroEl.style.setProperty("--px", `${(-nx * 14).toFixed(1)}px`);
+      heroEl.style.setProperty("--py", `${(-ny * 10).toFixed(1)}px`);
+    });
+    heroEl.addEventListener("mouseleave", () => {
+      heroEl.style.setProperty("--px", "0px");
+      heroEl.style.setProperty("--py", "0px");
+      restartCinemaTimer();
+    });
+    heroEl.addEventListener("mouseenter", () => clearInterval(cinemaTimer));
+
+    // Mobile swipe support
+    heroEl.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0]?.clientX || 0;
+    }, { passive: true });
+    heroEl.addEventListener("touchend", (e) => {
+      const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+      if (Math.abs(dx) > 45) {
+        activateCinemaSlide(dx < 0 ? cur + 1 : cur - 1);
+        restartCinemaTimer();
+      }
+    }, { passive: true });
+
+    restartCinemaTimer();
   }
 
   // Hotspots on Home
@@ -273,15 +335,107 @@
   });
   document.querySelectorAll("[data-pdp-variant]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      const root = document.getElementById("pdpRoot");
+      const allowPreorder = root?.dataset.allowPreorder === "1";
+      const preorderNote = root?.dataset.preorderNote || "Confection atelier · Paiement à la livraison";
+      const formattedPrice = root?.dataset.formattedPrice || "";
+      const isRtl = cfg.locale === "ar";
+
       const vid = btn.dataset.pdpVariant;
       const colorLabel = btn.dataset.pdpColorLabel;
       const stock = Number(btn.dataset.pdpVariantStock || 0);
+      const canBuy = stock > 0 || allowPreorder;
+
       document.querySelectorAll("[data-pdp-variant]").forEach((b) => b.classList.toggle("active", b === btn));
-      document.getElementById("pdpColorName").textContent = colorLabel;
+      const colorNameEl = document.getElementById("pdpColorName");
+      if (colorNameEl) colorNameEl.textContent = colorLabel;
+      const stickyColor = document.getElementById("stickyColorLabel");
+      if (stickyColor) stickyColor.textContent = colorLabel;
+
+      const qtyHint = document.getElementById("pdpVariantQtyHint");
+      const stockTag = document.getElementById("pdpStockTag");
+      const fomoBox = document.getElementById("pdpFomoBox");
+      const fomoText = document.getElementById("pdpFomoText");
+      const fomoTrack = document.getElementById("pdpFomoTrack");
+      const fomoFill = document.getElementById("pdpFomoFill");
+      const fomoDot = document.getElementById("pdpFomoDot");
+
+      if (stock > 0) {
+        if (qtyHint) qtyHint.textContent = isRtl ? `${stock} متوفرة` : `${stock} disponible(s)`;
+        if (stockTag) {
+          stockTag.textContent = isRtl ? `متوفر (${stock} قطعة)` : `En stock · ${stock} pièce(s)`;
+          stockTag.className = `pdp-stock-tag ${stock <= 5 ? "tag-low" : "tag-ok"}`;
+        }
+        if (fomoBox) fomoBox.className = `pdp-fomo-box ${stock <= 6 ? "is-urgent" : ""}`;
+        if (fomoDot) fomoDot.className = `pulse-dot ${stock <= 6 ? "dot-amber" : ""}`;
+        if (fomoText) {
+          fomoText.innerHTML = stock <= 6
+            ? (isRtl ? `<strong>سلسلة محدودة</strong> · بقيت ${stock} قطع فقط في ${colorLabel}` : `<strong>Série limitée atelier</strong> · Plus que <strong>${stock} pièce(s)</strong> en ${colorLabel}`)
+            : (isRtl ? `<strong>متوفر للشحن الفوري</strong> · ${stock} قطعة متاحة في ${colorLabel}` : `<strong>Prêt à expédier sous 24h</strong> · ${stock} pièces disponibles en ${colorLabel}`);
+        }
+        if (fomoTrack && fomoFill) {
+          fomoTrack.hidden = false;
+          fomoFill.style.width = `${Math.min(100, Math.max(14, Math.round((stock / 20) * 100)))}%`;
+        }
+      } else if (allowPreorder) {
+        if (qtyHint) qtyHint.textContent = isRtl ? "حجز مسبق" : "Réservation";
+        if (stockTag) {
+          stockTag.textContent = isRtl ? "متاح للحجز" : "Sur réservation";
+          stockTag.className = "pdp-stock-tag tag-preorder";
+        }
+        if (fomoBox) fomoBox.className = "pdp-fomo-box is-preorder";
+        if (fomoDot) fomoDot.className = "pulse-dot";
+        if (fomoText) {
+          fomoText.innerHTML = isRtl
+            ? `<strong>الحجز المسبق مفتوح</strong> · ${preorderNote}`
+            : `<strong>Réservation ouverte</strong> · ${preorderNote}`;
+        }
+        if (fomoTrack) fomoTrack.hidden = true;
+      } else {
+        if (qtyHint) qtyHint.textContent = isRtl ? "نفدت" : "Épuisé";
+        if (stockTag) {
+          stockTag.textContent = isRtl ? "نفد المخزون" : "Rupture de stock";
+          stockTag.className = "pdp-stock-tag tag-out";
+        }
+        if (fomoBox) fomoBox.className = "pdp-fomo-box is-out";
+        if (fomoDot) fomoDot.className = "pulse-dot dot-muted";
+        if (fomoText) {
+          fomoText.innerHTML = isRtl
+            ? `<strong>نفد المخزون</strong> · هذا اللون غير متوفر حالياً`
+            : `<strong>Rupture de stock</strong> · Cette teinte est momentanément épuisée`;
+        }
+        if (fomoTrack) fomoTrack.hidden = true;
+      }
+
       const buyBtn = document.getElementById("pdpBuyNowBtn");
       const addBtn = document.getElementById("pdpAddBagBtn");
-      if (buyBtn) { buyBtn.dataset.selectedVariant = vid; buyBtn.disabled = stock <= 0; }
-      if (addBtn) { addBtn.dataset.selectedVariant = vid; addBtn.disabled = stock <= 0; }
+      const stickyBtn = document.getElementById("stickyPdpBuyBtn");
+
+      if (buyBtn) {
+        buyBtn.dataset.selectedVariant = vid;
+        buyBtn.disabled = !canBuy;
+        buyBtn.classList.toggle("btn-shimmer", canBuy);
+        buyBtn.textContent = stock > 0
+          ? (isRtl ? `اطلبي الآن · ${formattedPrice} (الدفع عند الاستلام)` : `Commander maintenant · ${formattedPrice}`)
+          : allowPreorder
+            ? (isRtl ? `احجزي الآن · ${formattedPrice} (الدفع عند الاستلام)` : `Réserver maintenant · ${formattedPrice}`)
+            : (isRtl ? "نفد المخزون" : "Rupture de stock");
+      }
+      if (addBtn) {
+        addBtn.dataset.selectedVariant = vid;
+        addBtn.disabled = !canBuy;
+        addBtn.textContent = stock <= 0 && allowPreorder
+          ? (isRtl ? "+ إضافة للحجز" : "+ Précommander")
+          : (isRtl ? "+ أضيفي للسلة" : "+ Ajouter au panier");
+      }
+      if (stickyBtn) {
+        stickyBtn.disabled = !canBuy;
+        stickyBtn.textContent = stock > 0
+          ? (isRtl ? "اطلبي الآن" : "Commander")
+          : allowPreorder
+            ? (isRtl ? "احجزي الآن" : "Réserver")
+            : (isRtl ? "نفد المخزون" : "Rupture");
+      }
     });
   });
 
@@ -308,11 +462,19 @@
     const swatch = e.target.closest("[data-card-variant]");
     if (swatch) {
       const card = swatch.closest("[data-product-card]");
+      const allowPreorder = card?.dataset.allowPreorder === "1";
+      const vStock = Number(swatch.dataset.variantStock || 0);
+      const isRtl = cfg.locale === "ar";
       card.querySelectorAll("[data-card-variant]").forEach((s) => s.classList.toggle("active", s === swatch));
       const addBtn = card.querySelector("[data-add-variant]");
       if (addBtn) {
         addBtn.dataset.addVariant = swatch.dataset.cardVariant;
-        addBtn.disabled = Number(swatch.dataset.variantStock || 0) <= 0;
+        addBtn.disabled = vStock <= 0 && !allowPreorder;
+        addBtn.textContent = vStock > 0
+          ? (isRtl ? "+ أضيفي للسلة" : "+ Panier")
+          : allowPreorder
+            ? (isRtl ? "احجزي الآن" : "Réserver")
+            : (isRtl ? "نفد المخزون" : "Rupture de stock");
       }
       return;
     }

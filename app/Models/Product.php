@@ -15,7 +15,8 @@ class Product extends Model
         'materials_fr', 'materials_ar', 'interior_fr', 'interior_ar',
         'functional_details_fr', 'functional_details_ar', 'care_fr', 'care_ar',
         'primary_image', 'secondary_image', 'gallery_images', 'video_url', 'hotspots',
-        'is_featured', 'is_new', 'is_active', 'meta_title', 'meta_description', 'sort_order',
+        'is_featured', 'is_new', 'is_active', 'allow_preorder', 'preorder_note_fr', 'preorder_note_ar',
+        'meta_title', 'meta_description', 'sort_order',
     ];
 
     protected $casts = [
@@ -26,6 +27,7 @@ class Product extends Model
         'is_featured' => 'boolean',
         'is_new' => 'boolean',
         'is_active' => 'boolean',
+        'allow_preorder' => 'boolean',
     ];
 
     public function collection(): BelongsTo

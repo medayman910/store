@@ -195,6 +195,9 @@ class AdminWebPushService
                     'publicKey' => $vapid['publicKey'],
                     'privateKey' => $vapid['privateKey'],
                 ],
+            ], [
+                'TTL' => 3600,
+                'urgency' => 'high',
             ]);
             $webPush->setReuseVAPIDHeaders(true);
 

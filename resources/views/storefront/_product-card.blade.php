@@ -24,8 +24,8 @@
 <article class="product-tile" data-line="{{ $product->collection?->slug }}" data-product-card="{{ $product->id }}" data-allow-preorder="{{ $product->allow_preorder ? '1' : '0' }}">
     <div class="tile-media">
         <a href="{{ route('product.show', $product->slug) }}" aria-label="{{ $product->localized('name', $locale) }}">
-            <img src="{{ $product->imageUrl($product->primary_image) }}" alt="{{ $product->localized('name', $locale) }}" class="img-primary" loading="lazy" />
-            <img src="{{ $product->imageUrl($product->secondary_image ?: $product->primary_image) }}" alt="{{ $product->localized('name', $locale) }}" class="img-secondary" loading="lazy" />
+            <img src="{{ $product->imageUrl($product->primary_image) }}" alt="{{ $product->localized('name', $locale) }}" class="img-primary" loading="lazy" decoding="async" />
+            <img src="{{ $product->imageUrl($product->secondary_image ?: $product->primary_image) }}" alt="{{ $product->localized('name', $locale) }}" class="img-secondary" loading="lazy" decoding="async" />
         </a>
         <span class="tile-avail {{ $badgeClass }}">{{ $badgeText }}</span>
     </div>

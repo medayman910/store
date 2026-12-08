@@ -1,101 +1,133 @@
-/* ADRIN Atelier — Modern Luxury Filament Admin Theme */
-@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap');
+/* ADRIN Atelier — Operational Commerce Admin Design System (Carbon × Terracotta × Mineral) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
 
 :root {
-  --adrin-espresso: #30231F;
-  --adrin-espresso-deep: #241916;
-  --adrin-ivory: #F8F4EE;
-  --adrin-sand: #E9DFD3;
-  --adrin-champagne: #B69A70;
-  --adrin-charcoal: #20201E;
+  --adrin-carbon: #242421;
+  --adrin-carbon-deep: #1A1A18;
+  --adrin-terracotta: #B34D30;
+  --adrin-terracotta-hover: #993E24;
+  --adrin-mineral: #77796D;
+  --adrin-workspace: #F1F2F0;
+  --adrin-surface: #FFFFFF;
+  --adrin-border: rgba(36, 36, 33, 0.1);
+  /* Legacy variable aliases mapped to Carbon × Terracotta × Mineral */
+  --adrin-espresso: #242421;
+  --adrin-espresso-deep: #1A1A18;
+  --adrin-champagne: #B34D30;
+  --adrin-sand: #EFECE6;
+  --adrin-ivory: #F1F2F0;
+  --adrin-charcoal: #242421;
 }
 
 body.fi-body {
-  font-family: 'Manrope', system-ui, sans-serif !important;
-  background-color: var(--adrin-ivory) !important;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+  background-color: var(--adrin-workspace) !important;
+  color: var(--adrin-carbon) !important;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Deep Espresso Luxury Sidebar */
+/* Carbon Collapsible Operational Sidebar */
 .fi-sidebar {
-  background: linear-gradient(180deg, var(--adrin-espresso) 0%, var(--adrin-espresso-deep) 100%) !important;
-  border-inline-end: 1px solid rgba(245, 240, 232, 0.08) !important;
+  background: var(--adrin-carbon) !important;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
 
 .fi-sidebar-header {
-  background: transparent !important;
-  border-bottom: 1px solid rgba(245, 240, 232, 0.1) !important;
+  background: var(--adrin-carbon-deep) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 .fi-logo {
-  font-family: 'Bodoni Moda', Georgia, serif !important;
-  letter-spacing: 0.2em !important;
-  color: var(--adrin-espresso) !important;
-  font-weight: 600 !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+  letter-spacing: 0.18em !important;
+  color: var(--adrin-carbon) !important;
+  font-weight: 700 !important;
+  font-size: 0.92rem !important;
 }
 
 .fi-sidebar .fi-logo {
-  color: #F5F0E8 !important;
+  color: #F3F2ED !important;
 }
 
 .fi-sidebar-group-label {
-  color: var(--adrin-champagne) !important;
-  letter-spacing: 0.14em !important;
-  font-size: 0.68rem !important;
+  color: #9E9F94 !important;
+  letter-spacing: 0.12em !important;
+  font-size: 0.66rem !important;
+  font-weight: 600 !important;
   text-transform: uppercase !important;
 }
 
 .fi-sidebar-item-label,
 .fi-sidebar-item-icon {
-  color: rgba(245, 240, 232, 0.85) !important;
-  transition: color 0.22s ease, transform 0.22s ease;
+  color: rgba(243, 242, 237, 0.82) !important;
+  font-size: 0.84rem !important;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.fi-sidebar-item-btn {
+  padding-block: 0.45rem !important;
+  border-radius: 6px !important;
 }
 
 .fi-sidebar-item-btn:hover {
-  background: rgba(245, 240, 232, 0.1) !important;
-  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
 }
 
 .fi-sidebar-item-active .fi-sidebar-item-btn,
 .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-  background: #B69A70 !important;
-  border-radius: 10px !important;
+  background: var(--adrin-terracotta) !important;
 }
 
 .fi-sidebar-item-active .fi-sidebar-item-label,
 .fi-sidebar-item-active .fi-sidebar-item-icon,
 .fi-sidebar-item.fi-active .fi-sidebar-item-label,
 .fi-sidebar-item.fi-active .fi-sidebar-item-icon {
-  color: #20201E !important;
-  font-weight: 700 !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
 }
 
-/* Topbar & Page Headings */
+/* Crisp White Topbar & Operational Sans Headings */
 .fi-topbar {
-  background: rgba(248, 244, 238, 0.88) !important;
-  backdrop-filter: blur(12px) !important;
-  border-bottom: 1px solid rgba(48, 35, 31, 0.08) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid var(--adrin-border) !important;
+  box-shadow: none !important;
 }
 
 .fi-header-heading {
-  font-family: 'Bodoni Moda', Georgia, serif !important;
-  color: var(--adrin-espresso) !important;
-  letter-spacing: -0.015em !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+  color: var(--adrin-carbon) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  font-size: 1.45rem !important;
 }
 
-/* Modern Interactive Cards & Tables */
+/* Compact High-Density Cards & Tables */
 .fi-wi-stats-overview-stat,
 .fi-section,
 .fi-ta-ctn {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(48, 35, 31, 0.08) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 6px 24px rgba(48, 35, 31, 0.04) !important;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease !important;
+  background: var(--adrin-surface) !important;
+  border: 1px solid var(--adrin-border) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(36, 36, 33, 0.04) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
 .fi-wi-stats-overview-stat:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 32px rgba(48, 35, 31, 0.08) !important;
+  border-color: rgba(179, 77, 48, 0.35) !important;
+  box-shadow: 0 4px 12px rgba(36, 36, 33, 0.06) !important;
+}
+
+.fi-ta-header-cell-label {
+  font-size: 0.72rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: var(--adrin-mineral) !important;
+  font-weight: 600 !important;
+}
+
+.fi-ta-cell {
+  padding-block: 0.6rem !important;
+  font-size: 0.84rem !important;
 }
 
 /* Dedicated Analytics & Visits Page Styling */
@@ -312,5 +344,725 @@ body.fi-body {
 @media (max-width: 600px) {
   .adrin-kpi-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==================== PHASE 2: MINIMALIST FUNCTIONAL OPERATIONS UI ==================== */
+.ops-workspace {
+  display: grid;
+  gap: 1rem;
+}
+
+.ops-card {
+  background: var(--adrin-surface);
+  border: 1px solid var(--adrin-border);
+  border-radius: 8px;
+  padding: 1.15rem 1.25rem;
+}
+
+.ops-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--adrin-border);
+}
+
+.ops-card-head h3 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--adrin-carbon);
+  margin: 0;
+}
+
+.ops-meta-tag {
+  font-size: 0.74rem;
+  color: var(--adrin-mineral);
+  font-weight: 500;
+}
+
+.ops-muted {
+  font-size: 0.84rem;
+  color: var(--adrin-mineral);
+  margin: 0;
+}
+
+.ops-alert {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  border: 1px solid var(--adrin-border);
+}
+
+.ops-alert-warn {
+  background: #FEF3C7;
+  border-color: #F59E0B;
+  color: #78350F;
+}
+
+.ops-alert-muted {
+  background: #ECECE8;
+  color: var(--adrin-carbon);
+}
+
+/* 4-Pillar Operational Lifecycle Strip */
+.ops-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.ops-pillar-card {
+  background: var(--adrin-surface);
+  border: 1px solid var(--adrin-border);
+  border-top: 3px solid var(--adrin-carbon);
+  border-radius: 8px;
+  padding: 0.95rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ops-pillar-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--adrin-mineral);
+}
+
+.ops-pillar-val {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--adrin-carbon);
+}
+
+.ops-pillar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.ops-mini-btn {
+  padding: 0.28rem 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border-radius: 5px;
+  border: 1px solid var(--adrin-border);
+  background: #F6F6F4;
+  color: var(--adrin-carbon);
+  cursor: pointer;
+}
+
+.ops-mini-btn:hover {
+  border-color: var(--adrin-carbon);
+}
+
+.ops-mini-btn.primary {
+  background: var(--adrin-terracotta);
+  border-color: var(--adrin-terracotta);
+  color: #fff;
+}
+
+.ops-mini-btn.danger {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #991B1B;
+}
+
+/* Order Detail 2-Column Layout */
+.ops-main-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 0.85fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.ops-col-main,
+.ops-col-side {
+  display: grid;
+  gap: 1rem;
+}
+
+.ops-items-list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.ops-item-row {
+  display: grid;
+  grid-template-columns: 48px 1fr auto auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--adrin-border);
+}
+
+.ops-item-thumb {
+  width: 48px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 5px;
+  background: #EFECE6;
+}
+
+.ops-item-info strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--adrin-carbon);
+}
+
+.ops-item-info span {
+  font-size: 0.76rem;
+  color: var(--adrin-mineral);
+}
+
+.ops-item-qty {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--adrin-mineral);
+}
+
+.ops-item-price {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--adrin-carbon);
+}
+
+.ops-totals-box {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+}
+
+.ops-totals-box > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.ops-total-final {
+  padding-top: 0.55rem;
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--adrin-border);
+  font-size: 0.98rem;
+  color: var(--adrin-terracotta);
+}
+
+.ops-kv {
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+}
+
+.ops-kv > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px dashed rgba(36, 36, 33, 0.08);
+  padding-bottom: 0.4rem;
+}
+
+.ops-kv span {
+  color: var(--adrin-mineral);
+}
+
+.ops-kv strong {
+  text-align: end;
+  color: var(--adrin-carbon);
+}
+
+.ops-contact-btns {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.ops-btn-call,
+.ops-btn-wa,
+.ops-btn-ghost {
+  flex: 1;
+  text-align: center;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ops-btn-call {
+  background: var(--adrin-carbon);
+  color: #fff;
+}
+
+.ops-btn-wa {
+  background: #16A34A;
+  color: #fff;
+}
+
+.ops-btn-ghost {
+  background: #F1F2F0;
+  color: var(--adrin-carbon);
+  border: 1px solid var(--adrin-border);
+}
+
+/* Chronological Audit Timeline */
+.ops-timeline {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.ops-timeline-item {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.ops-timeline-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--adrin-terracotta);
+  margin-top: 0.35rem;
+}
+
+.ops-timeline-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+}
+
+.ops-pill-tag {
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  background: #ECECE8;
+  border-radius: 4px;
+  color: var(--adrin-carbon);
+}
+
+.ops-time {
+  margin-inline-start: auto;
+  font-size: 0.74rem;
+  color: var(--adrin-mineral);
+}
+
+.ops-timeline-body p {
+  font-size: 0.82rem;
+  margin: 0.2rem 0;
+  color: var(--adrin-carbon);
+}
+
+.ops-timeline-body small {
+  font-size: 0.72rem;
+  color: var(--adrin-mineral);
+}
+
+/* COD Confirmation Center */
+.ops-queue-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ops-queue-meta strong {
+  display: block;
+  font-size: 0.96rem;
+}
+
+.ops-queue-meta span {
+  font-size: 0.8rem;
+  color: var(--adrin-mineral);
+}
+
+.ops-search-input {
+  min-width: 280px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--adrin-border);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  background: #F8F8F6;
+}
+
+.ops-confirm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ops-confirm-card {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.ops-confirm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+}
+
+.ops-ref-link {
+  display: block;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--adrin-carbon);
+  text-decoration: none;
+}
+
+.ops-ref-link:hover {
+  color: var(--adrin-terracotta);
+}
+
+.ops-confirm-total {
+  font-size: 1rem;
+  color: var(--adrin-terracotta);
+}
+
+.ops-badge-warn,
+.ops-badge-danger,
+.ops-badge-ok {
+  padding: 0.3rem 0.6rem;
+  border-radius: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.ops-badge-warn { background: #FEF3C7; color: #92400E; }
+.ops-badge-danger { background: #FEE2E2; color: #991B1B; }
+.ops-badge-ok { background: #DCFCE7; color: #166534; }
+
+.ops-confirm-product {
+  display: flex;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.65rem;
+  background: #F8F8F6;
+  border-radius: 6px;
+}
+
+.ops-confirm-product strong {
+  display: block;
+  font-size: 0.84rem;
+}
+
+.ops-confirm-product span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--adrin-mineral);
+}
+
+.ops-confirm-meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--adrin-mineral);
+}
+
+.ops-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.ops-action-btn {
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+.ops-action-btn.confirm { background: var(--adrin-terracotta); color: #fff; }
+.ops-action-btn.retry { background: #ECECE8; color: var(--adrin-carbon); }
+.ops-action-btn.cancel { background: #FEE2E2; color: #991B1B; padding-inline: 0.9rem; }
+
+.ops-cancel-row {
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--adrin-border);
+}
+
+.ops-select-sm {
+  flex: 1;
+  padding: 0.42rem 0.6rem;
+  border: 1px solid var(--adrin-border);
+  border-radius: 6px;
+  font-size: 0.76rem;
+  background: #fff;
+}
+
+@media (max-width: 1024px) {
+  .ops-pillars-grid { grid-template-columns: repeat(2, 1fr); }
+  .ops-main-grid { grid-template-columns: 1fr; }
+  .ops-confirm-grid { grid-template-columns: 1fr; }
+}
+
+/* ==================== MODERN SAAS DASHBOARD BANNER & PRINT CENTER ==================== */
+.cmd-banner {
+  background: linear-gradient(135deg, #1E1E1B 0%, #2A2925 100%);
+  color: #F3F2ED;
+  border-radius: 12px;
+  padding: 1.5rem 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 12px 32px rgba(24, 24, 21, 0.14);
+}
+
+.cmd-kicker {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #E38466;
+  margin-bottom: 0.35rem;
+}
+
+.cmd-banner-left h2 {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.cmd-banner-left p {
+  font-size: 0.8rem;
+  color: rgba(243, 242, 237, 0.68);
+  margin: 0.25rem 0 0;
+}
+
+.cmd-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cmd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.52rem 0.95rem;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.09);
+  color: #F3F2ED;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.cmd-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+.cmd-btn-primary {
+  background: var(--adrin-terracotta);
+  border-color: var(--adrin-terracotta);
+  color: #FFFFFF;
+}
+
+.cmd-btn-primary:hover {
+  background: var(--adrin-terracotta-hover);
+}
+
+.cmd-btn-ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.cmd-count {
+  background: rgba(255, 255, 255, 0.24);
+  padding: 0.05rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Crisp Modern KPI Cards */
+.fi-wi-stats-overview-stat {
+  border-radius: 10px !important;
+  border-top: 2px solid var(--adrin-carbon) !important;
+  padding: 1.15rem 1.25rem !important;
+}
+
+.fi-wi-stats-overview-stat-value {
+  font-variant-numeric: tabular-nums !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+}
+
+/* Print Center & Order Detail Print Buttons */
+.ops-print-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.ops-print-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--adrin-border);
+  background: #F6F6F4;
+  color: var(--adrin-carbon);
+  transition: all 0.18s ease;
+}
+
+.ops-print-btn:hover {
+  border-color: var(--adrin-carbon);
+  background: #ECECE8;
+}
+
+.ops-print-btn.primary {
+  background: var(--adrin-terracotta);
+  border-color: var(--adrin-terracotta);
+  color: #fff;
+}
+
+.ops-print-btn.primary:hover {
+  background: var(--adrin-terracotta-hover);
+}
+
+.ops-doc-history {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--adrin-border);
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+}
+
+.ops-doc-history > div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--adrin-mineral);
+}
+
+.ops-doc-history strong {
+  color: var(--adrin-carbon);
+}
+
+.ops-print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.ops-print-table th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--adrin-mineral);
+  background: #F8F8F6;
+  border-bottom: 1px solid var(--adrin-border);
+}
+
+.ops-print-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--adrin-border);
+  vertical-align: middle;
+}
+
+/* ==================== LIVE VISITORS & ANALYTICS REPORTS ==================== */
+.live-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.9rem;
+  background: #FFFFFF;
+  border: 1px solid rgba(22, 163, 74, 0.35);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--adrin-carbon);
+}
+
+.live-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16A34A;
+  display: inline-block;
+  box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6);
+  animation: livePulse 2s infinite;
+}
+
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+}
+
+.adrin-kpi-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+
+.adrin-kpi-card.live-card {
+  border-top: 3px solid #16A34A !important;
+}
+
+.analytics-bars-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.analytics-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  margin-bottom: 0.3rem;
+}
+
+.analytics-bar-head span {
+  font-size: 0.76rem;
+  color: var(--adrin-mineral);
+}
+
+.analytics-bar-track {
+  height: 6px;
+  width: 100%;
+  background: #ECECE8;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.analytics-bar-fill {
+  height: 100%;
+  background: var(--adrin-terracotta);
+  border-radius: 999px;
+}
+
+.analytics-bar-fill.fill-carbon {
+  background: var(--adrin-carbon);
+}
+
+@media (max-width: 1200px) {
+  .adrin-kpi-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }

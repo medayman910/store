@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\OrderDocumentController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
@@ -23,4 +24,10 @@ Route::prefix('api/store')->middleware('throttle:60,1')->group(function () {
     Route::get('/shipping-estimate', [CartController::class, 'shippingEstimate'])->name('store.shipping');
     Route::post('/track', [CartController::class, 'trackEvent'])->name('store.track');
     Route::post('/checkout/cod', [CartController::class, 'placeCodOrder'])->middleware('throttle:8,1')->name('checkout.cod');
+});
+
+// Protected Admin Document & Print Center Routes (A4, A5, 100x150mm Thermal Labels, Manifest)
+Route::prefix('admin/print')->middleware(['auth'])->group(function () {
+    Route::get('/order/{order}/{type}', [OrderDocumentController::class, 'single'])->name('admin.print.order');
+    Route::get('/bulk', [OrderDocumentController::class, 'bulk'])->name('admin.print.bulk');
 });

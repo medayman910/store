@@ -2,9 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Widgets\AdminCommandBanner;
 use App\Filament\Widgets\LatestOrdersWidget;
 use App\Filament\Widgets\StoreStatsOverview;
-use App\Filament\Widgets\TrafficAndFunnelWidget;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
     {
         FilamentView::registerRenderHook(
             'panels::head.end',
-            fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="' . asset('css/adrin-admin.css') . '" />')
+            fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="' . asset('css/adrin-admin.css') . '?v=' . (@filemtime(public_path('css/adrin-admin.css')) ?: 1) . '" />')
         );
 
         return $panel
@@ -41,12 +41,13 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('15s')
             ->colors([
-                'primary' => Color::hex('#A67C52'),
-                'gray' => Color::Stone,
+                'primary' => Color::hex('#B34D30'),
+                'gray' => Color::Zinc,
             ])
             ->navigationGroups([
                 'Commerce & COD',
                 'Catalogue & Stock',
+                'Boutique & Identité',
                 'Boutique & Pixels',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
@@ -54,10 +55,9 @@ class AdminPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
+                AdminCommandBanner::class,
                 StoreStatsOverview::class,
-                TrafficAndFunnelWidget::class,
                 LatestOrdersWidget::class,
             ])
             ->middleware([

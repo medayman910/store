@@ -3309,3 +3309,536 @@ body.lang-ar .hero-cinema-title {
     gap: 0.85rem;
   }
 }
+
+/* ============================================================================
+   ADRIN CONTEMPORARY MODERN LUXURY SYSTEM (OBSIDIAN × ALABASTER × TERRACOTTA)
+   ============================================================================ */
+:root {
+  --ivory: #FAF9F7;
+  --sand: #EFECE6;
+  --espresso: #0F0F0E;
+  --espresso-soft: #595752;
+  --charcoal: #0F0F0E;
+  --champagne: #B85032;
+  --taupe: #9E9A90;
+  --border-dark: rgba(15, 15, 14, 0.11);
+  --border-light: rgba(250, 249, 247, 0.14);
+  --font-display: 'Outfit', 'IBM Plex Sans Arabic', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+}
+
+body {
+  background: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Editorial Typography Upgrade: Bold Geometric + Instrument Serif Italic */
+.editorial-h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+}
+
+.editorial-h2 .italic-serif,
+.hero-cinema-title .italic-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+body.lang-ar .editorial-h2,
+body.lang-ar .editorial-h2 .italic-serif,
+body.lang-ar .hero-cinema-title,
+body.lang-ar .hero-cinema-title .italic-serif {
+  font-family: var(--font-ar);
+  font-style: normal;
+  letter-spacing: 0;
+}
+
+.section-index {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--champagne);
+}
+
+.section-index.light {
+  color: #E38466;
+}
+
+/* Slim Obsidian Announcement Ticker */
+.announcement-bar {
+  background: var(--charcoal);
+  color: rgba(250, 249, 247, 0.88);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  padding-block: 0.45rem;
+}
+
+.announcement-bar .sep {
+  color: var(--champagne);
+}
+
+/* Floating Transparent-to-Alabaster Architectural Header */
+.site-header {
+  height: 70px;
+  transition: background 0.35s var(--ease-luxury), color 0.35s var(--ease-luxury), border-color 0.35s ease;
+}
+
+.site-header.transparent {
+  position: fixed;
+  top: 29px;
+  inset-inline: 0;
+  z-index: 60;
+  background: linear-gradient(180deg, rgba(15, 15, 14, 0.56) 0%, rgba(15, 15, 14, 0) 100%);
+  border-bottom: 1px solid rgba(250, 249, 247, 0.12);
+  color: var(--ivory);
+}
+
+.site-header.transparent .brand-wordmark,
+.site-header.transparent .nav-item,
+.site-header.transparent .icon-trigger,
+.site-header.transparent .bag-trigger {
+  color: var(--ivory);
+}
+
+.site-header.transparent .lang-pill {
+  border-color: rgba(250, 249, 247, 0.45);
+  color: var(--ivory);
+}
+
+.site-header.solid,
+.site-header.scrolled {
+  background: rgba(250, 249, 247, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-dark);
+  color: var(--charcoal);
+}
+
+.site-header.scrolled {
+  top: 0;
+}
+
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.36em;
+  font-size: 1.2rem;
+}
+
+.nav-item {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.nav-item:hover {
+  color: var(--champagne);
+}
+
+/* Full-Viewport Cinematic Hero Polish */
+.hero-campaign-cinema {
+  height: clamp(620px, 94svh, 900px);
+  background: var(--charcoal);
+}
+
+.hero-cinema-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3.15rem, 6.8vw, 6rem);
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.hero-cinema-kicker {
+  font-family: var(--font-display);
+  color: #F2A88F;
+}
+
+.hero-gold-rule {
+  background: var(--champagne);
+  height: 2px;
+}
+
+.btn-editorial {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  border-radius: 0;
+}
+
+.btn-ivory-solid {
+  background: var(--ivory);
+  color: var(--charcoal);
+  border-color: var(--ivory);
+  padding: 0.95rem 2rem;
+}
+
+.btn-ivory-solid:hover {
+  background: var(--champagne);
+  border-color: var(--champagne);
+  color: var(--ivory);
+}
+
+.btn-espresso {
+  background: var(--charcoal);
+  color: var(--ivory);
+  border-color: var(--charcoal);
+}
+
+.btn-espresso:hover {
+  background: var(--champagne);
+  border-color: var(--champagne);
+}
+
+/* Elevated Gallery Product Cards */
+.signature-section {
+  padding-block: 4.5rem 5rem;
+  background: var(--ivory);
+}
+
+.signature-quick-tabs .q-tab {
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.45rem 0.2rem;
+  margin-inline-end: 1.15rem;
+  background: transparent;
+  color: var(--espresso-soft);
+}
+
+.signature-quick-tabs .q-tab.active,
+.signature-quick-tabs .q-tab:hover {
+  background: transparent;
+  color: var(--charcoal);
+  border-bottom-color: var(--champagne);
+}
+
+.product-tile {
+  background: transparent;
+}
+
+.tile-stage {
+  background: #F1EFEA;
+  aspect-ratio: 3 / 4;
+}
+
+.tile-stage img {
+  transition: transform 0.7s var(--ease-luxury);
+}
+
+.product-tile:hover .tile-stage img {
+  transform: scale(1.045);
+}
+
+.tile-name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.tile-price {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.tile-add-btn {
+  background: var(--charcoal);
+  border-color: var(--charcoal);
+  font-family: var(--font-display);
+  letter-spacing: 0.14em;
+}
+
+.tile-add-btn:hover {
+  background: var(--champagne);
+  border-color: var(--champagne);
+}
+
+/* Obsidian Dark Atelier Showcase */
+.section-espresso {
+  background: var(--charcoal);
+  color: var(--ivory);
+}
+
+.compact-atelier-band {
+  padding-block: 5.5rem;
+}
+
+.atelier-mini-grid > div {
+  border-top: 1px solid var(--border-light);
+  padding-top: 0.85rem;
+}
+
+.atelier-mini-grid strong {
+  font-family: var(--font-display);
+  color: #E38466;
+  letter-spacing: 0.1em;
+}
+
+/* Warm Sandstone Story + Asymmetric Bento Lookbook */
+.section-sand {
+  background: var(--sand);
+}
+
+.story-global-section {
+  padding-block: 5.5rem;
+}
+
+.story-origin-tag {
+  background: var(--charcoal);
+  border-inline-start: 3px solid var(--champagne);
+}
+
+.bento-lookbook {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.15rem;
+  margin-top: 1.5rem;
+}
+
+.bento-stack {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 1.15rem;
+}
+
+.bento-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--charcoal);
+  color: var(--ivory);
+  min-height: 260px;
+}
+
+.bento-lead {
+  min-height: 540px;
+}
+
+.bento-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease-luxury), filter 0.5s ease;
+}
+
+.bento-card:hover img {
+  transform: scale(1.06);
+}
+
+.bento-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.5rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(15, 15, 14, 0.82) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.bento-tag {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  color: #F2A88F;
+  font-weight: 600;
+}
+
+.bento-overlay strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.bento-price {
+  font-size: 0.84rem;
+  color: rgba(250, 249, 247, 0.84);
+  margin-top: 0.15rem;
+}
+
+/* Sleek Modern Reassurance Bar */
+.reassurance-section {
+  background: var(--ivory);
+  border-top: 1px solid var(--border-dark);
+  padding-block: 3.75rem;
+}
+
+.reassurance-item .r-num {
+  font-family: var(--font-display);
+  color: var(--champagne);
+  font-weight: 600;
+}
+
+.reassurance-item h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+/* Iconic Oversized Obsidian Footer */
+.site-footer {
+  background: var(--charcoal);
+  padding-top: 5rem;
+  padding-bottom: 2.25rem;
+  overflow: hidden;
+}
+
+.footer-giant-mark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(4.2rem, 16vw, 13.5rem);
+  line-height: 0.82;
+  letter-spacing: 0.16em;
+  text-align: center;
+  color: rgba(250, 249, 247, 0.06);
+  margin: 3.5rem 0 2rem;
+  user-select: none;
+  pointer-events: none;
+}
+
+.footer-lang-btn.active {
+  background: var(--champagne);
+  border-color: var(--champagne);
+  color: var(--ivory);
+}
+
+@media (max-width: 960px) {
+  .site-header.transparent {
+    top: 27px;
+  }
+  .hero-campaign-cinema {
+    height: 90svh;
+    min-height: 580px;
+  }
+  .bento-lookbook {
+    grid-template-columns: 1fr;
+  }
+  .bento-lead {
+    min-height: 360px;
+  }
+  .bento-card {
+    min-height: 240px;
+  }
+  .footer-giant-mark {
+    margin: 2rem 0 1.25rem;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* ==================== HERO BRAND MONOGRAM CAMPAIGN INTEGRATION ==================== */
+.hero-monogram-art {
+  position: absolute;
+  inset-inline-end: clamp(2rem, 7vw, 6.5rem);
+  top: 50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transform: translate3d(calc(var(--px) * -0.85), calc(-52% + var(--py) * -0.85), 0);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+}
+
+.hero-cinema-slide.is-active .hero-monogram-art {
+  animation: heroMonogramReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+
+.hero-monogram-img {
+  width: clamp(210px, 23vw, 350px);
+  height: auto;
+  display: block;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 16px 40px rgba(0, 0, 0, 0.35));
+  animation: heroMonogramBreath 6.5s ease-in-out infinite;
+}
+
+.hero-monogram-caption {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.34em;
+  color: rgba(250, 249, 247, 0.78);
+  text-transform: uppercase;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(250, 249, 247, 0.28);
+}
+
+.hero-kicker-crest {
+  width: 24px;
+  height: auto;
+  display: inline-block;
+  mix-blend-mode: screen;
+  flex-shrink: 0;
+}
+
+@keyframes heroMonogramReveal {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 0.92;
+    filter: blur(0);
+  }
+}
+
+@keyframes heroMonogramBreath {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.025);
+  }
+}
+
+@media (max-width: 960px) {
+  .hero-monogram-art {
+    inset-inline-end: auto;
+    inset-inline-start: 50%;
+    top: 24%;
+    transform: translate3d(-50%, -50%, 0);
+  }
+  .hero-monogram-img {
+    width: clamp(128px, 36vw, 170px);
+  }
+  .hero-monogram-caption {
+    font-size: 0.56rem;
+    letter-spacing: 0.26em;
+  }
+  .hero-kicker-crest {
+    width: 19px;
+  }
+}
+
+/* Dynamic Uploaded Header Logo */
+.brand-logo-img {
+  height: var(--logo-h-d, 30px);
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+  display: block;
+}
+.site-header.transparent .brand-logo-light { display: none; }
+.site-header.transparent .brand-logo-dark { display: block; }
+.site-header.solid .brand-logo-light,
+.site-header.scrolled .brand-logo-light { display: block; }
+.site-header.solid .brand-logo-dark,
+.site-header.scrolled .brand-logo-dark { display: none; }
+@media (max-width: 960px) {
+  .brand-logo-img { height: var(--logo-h-m, 24px); max-width: 140px; }
+}

@@ -4,6 +4,11 @@
 @php
     $locale = app()->getLocale();
     $isRtl = $locale === 'ar';
+    $storeSettings = \App\Models\StoreSetting::allAsMap();
+    $rawMono = $storeSettings['brand_monogram'] ?? null;
+    $heroMonogramUrl = filled($rawMono)
+        ? (str_starts_with($rawMono, 'http') || str_starts_with($rawMono, '/') ? $rawMono : (str_starts_with($rawMono, 'images/') ? asset($rawMono) : asset('storage/' . ltrim($rawMono, '/'))))
+        : asset('images/adrin/adrin-monogram.png');
     $slides = $hero['slides'] ?? [
         ['image' => 'images/adrin/adrin-hero.jpg', 'alt' => 'ADRIN Classic'],
         ['image' => 'images/adrin/adrin-pillow.jpg', 'alt' => 'ADRIN Pillow'],
@@ -88,14 +93,22 @@
                         alt="{{ $slideTitle }} {{ $slideItalic }}"
                         style="object-position: {{ $cs['obj_pos'] }};"
                         class="hero-model-img"
+                        @if($idx === 0) fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif
                     />
                     <div class="hero-cinema-scrim" aria-hidden="true"></div>
                 </div>
 
-                <!-- Animated Editorial Typography + Floating Featured Bag -->
+                <!-- Sculptural Brand Monogram Editorial Overlay -->
+                <div class="hero-monogram-art" aria-hidden="true">
+                    <img src="{{ $heroMonogramUrl }}" alt="" class="hero-monogram-img" />
+                    <span class="hero-monogram-caption">MAISON ADRIN · MAROC</span>
+                </div>
+
+                <!-- Animated Editorial Typography -->
                 <div class="container hero-cinema-content">
                     <div class="hero-cinema-copy">
                         <div class="hero-kicker-wrap">
+                            <img src="{{ $heroMonogramUrl }}" alt="ADRIN" class="hero-kicker-crest" />
                             <span class="hero-gold-rule" aria-hidden="true"></span>
                             <span class="hero-cinema-kicker">{{ $slideKicker }}</span>
                         </div>
@@ -187,12 +200,7 @@
     </div>
 </section>
 
-<!-- Curved Transition Ivory -> Espresso -->
-<div class="curve-divider ivory-to-espresso" aria-hidden="true">
-    <svg viewBox="0 0 1440 48" preserveAspectRatio="none"><path d="M0,48 C480,0 960,0 1440,48 L1440,48 L0,48 Z" fill="#30231F"/></svg>
-</div>
-
-<!-- Compact Band 1: Atelier & Craftsmanship (Deep Espresso) -->
+<!-- Band 2: Atelier & Craftsmanship (Obsidian Dark Showcase) -->
 <section class="compact-atelier-band section-espresso" id="atelier">
     <div class="container compact-atelier-grid reveal-block">
         <div>
@@ -214,11 +222,11 @@
 
         <div class="atelier-mosaic">
             <div class="mosaic-large">
-                <img src="{{ asset('images/adrin/adrin-atelier.jpg') }}" alt="Atelier ADRIN" class="espresso-grade parallax-img" />
+                <img src="{{ asset('images/adrin/adrin-atelier.jpg') }}" alt="Atelier ADRIN" class="espresso-grade parallax-img" loading="lazy" decoding="async" />
             </div>
             <div class="mosaic-side">
-                <img src="{{ asset('images/adrin/adrin-hero.jpg') }}" alt="ADRIN Volume" />
-                <img src="{{ asset('images/adrin/adrin-classic.jpg') }}" alt="ADRIN Handles" />
+                <img src="{{ asset('images/adrin/adrin-hero.jpg') }}" alt="ADRIN Volume" loading="lazy" decoding="async" />
+                <img src="{{ asset('images/adrin/adrin-classic.jpg') }}" alt="ADRIN Handles" loading="lazy" decoding="async" />
             </div>
         </div>
     </div>
@@ -276,22 +284,39 @@
 
         <div class="look-strip-wrap reveal-block" id="shop-the-look">
             <div class="look-strip-head">
-                <span class="section-index">04 / SHOP THE LOOK</span>
+                <div>
+                    <span class="section-index">04 / LOOKBOOK</span>
+                    <h2 class="editorial-h2" style="margin-bottom:0;">{{ $isRtl ? 'إطلالات ADRIN' : 'Silhouettes Signature' }}</h2>
+                </div>
                 <a href="{{ route('collection.index') }}" class="link-underlined">{{ $isRtl ? 'عرض الكل' : 'Tout voir' }}</a>
             </div>
-            <div class="lookbook-compact-row">
-                <a href="{{ route('product.show', 'classic-puffy-tote') }}" class="look-mini-card">
-                    <img src="{{ asset('images/adrin/adrin-hero.jpg') }}" alt="Classic Tote" />
-                    <span>Classic · 1 490 MAD</span>
+            <div class="bento-lookbook">
+                <a href="{{ route('product.show', 'classic-puffy-tote') }}" class="bento-card bento-lead">
+                    <img src="{{ asset('images/adrin/adrin-hero.jpg') }}" alt="Classic Tote" loading="lazy" decoding="async" />
+                    <div class="bento-overlay">
+                        <span class="bento-tag">01 · SIGNATURE</span>
+                        <strong>Le Cabas Classic</strong>
+                        <span class="bento-price">1 490 MAD ↗</span>
+                    </div>
                 </a>
-                <a href="{{ route('product.show', 'wave-soft-tote') }}" class="look-mini-card">
-                    <img src="{{ asset('images/adrin/adrin-wave.jpg') }}" alt="Wave Tote" />
-                    <span>Wave · 1 390 MAD</span>
-                </a>
-                <a href="{{ route('product.show', 'sculpt-fold-tote') }}" class="look-mini-card">
-                    <img src="{{ asset('images/adrin/adrin-sculpt.jpg') }}" alt="Sculpt Fold" />
-                    <span>Sculpt · 1 650 MAD</span>
-                </a>
+                <div class="bento-stack">
+                    <a href="{{ route('product.show', 'wave-soft-tote') }}" class="bento-card">
+                        <img src="{{ asset('images/adrin/adrin-wave.jpg') }}" alt="Wave Tote" loading="lazy" decoding="async" />
+                        <div class="bento-overlay">
+                            <span class="bento-tag">02 · COURBE</span>
+                            <strong>Le Cabas Wave</strong>
+                            <span class="bento-price">1 390 MAD ↗</span>
+                        </div>
+                    </a>
+                    <a href="{{ route('product.show', 'sculpt-fold-tote') }}" class="bento-card">
+                        <img src="{{ asset('images/adrin/adrin-sculpt.jpg') }}" alt="Sculpt Fold" loading="lazy" decoding="async" />
+                        <div class="bento-overlay">
+                            <span class="bento-tag">03 · ARCHITECTURE</span>
+                            <strong>Le Cabas Sculpt</strong>
+                            <span class="bento-price">1 650 MAD ↗</span>
+                        </div>
+                    </a>
+                </div>
             </div>
         </div>
     </div>

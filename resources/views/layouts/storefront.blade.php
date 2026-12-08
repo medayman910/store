@@ -11,7 +11,20 @@
     $whatsapp = preg_replace('/[^0-9]/', '', $settings['whatsapp_number'] ?? '212600000000');
     $metaEnabled = ($settings['meta_pixel_enabled'] ?? '0') === '1' && filled($settings['meta_pixel_id'] ?? '');
     $tiktokEnabled = ($settings['tiktok_pixel_enabled'] ?? '0') === '1' && filled($settings['tiktok_pixel_id'] ?? '');
-    $transparentHeader = false;
+    $transparentHeader = request()->routeIs('home');
+    $brandName = $settings['brand_name'] ?? 'ADRIN';
+    $useImageLogo = ($settings['use_image_logo'] ?? '0') === '1';
+    $resolveMedia = function (?string $path, ?string $fallback = null): ?string {
+        if (!filled($path)) return $fallback;
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) return $path;
+        if (str_starts_with($path, 'images/')) return asset($path);
+        return asset('storage/' . ltrim($path, '/'));
+    };
+    $brandLogoUrl = $resolveMedia($settings['brand_logo'] ?? null);
+    $brandLogoDarkUrl = $resolveMedia($settings['brand_logo_dark'] ?? null, $brandLogoUrl);
+    $brandMonogramUrl = $resolveMedia($settings['brand_monogram'] ?? null, asset('images/adrin/adrin-monogram.png'));
+    $logoHeightDesktop = max(16, min(72, (int) ($settings['brand_logo_height_desktop'] ?? 30)));
+    $logoHeightMobile = max(16, min(56, (int) ($settings['brand_logo_height_mobile'] ?? 24)));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -29,7 +42,10 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    @if(request()->routeIs('home'))
+        <link rel="preload" as="image" href="{{ asset('images/adrin/hero-campaign-1.jpg') }}" fetchpriority="high" />
+    @endif
     <link rel="stylesheet" href="{{ asset('css/adrin.css') }}?v={{ @filemtime(public_path('css/adrin.css')) ?: 1 }}" />
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 
@@ -120,8 +136,13 @@
                 </nav>
             </div>
 
-            <a href="{{ route('home') }}" class="brand-wordmark" aria-label="ADRIN">
-                <span>ADRIN</span>
+            <a href="{{ route('home') }}" class="brand-wordmark" aria-label="{{ $brandName }}" style="--logo-h-d:{{ $logoHeightDesktop }}px;--logo-h-m:{{ $logoHeightMobile }}px;">
+                @if($useImageLogo && $brandLogoUrl)
+                    <img src="{{ $brandLogoUrl }}" alt="{{ $brandName }}" class="brand-logo-img brand-logo-light" />
+                    <img src="{{ $brandLogoDarkUrl }}" alt="{{ $brandName }}" class="brand-logo-img brand-logo-dark" />
+                @else
+                    <span>{{ $brandName }}</span>
+                @endif
             </a>
 
             <div class="header-right">
@@ -212,9 +233,11 @@
                 </div>
             </div>
 
+            <div class="footer-giant-mark" aria-hidden="true">ADRIN</div>
+
             <div class="footer-bottom">
                 <span>© {{ date('Y') }} ADRIN. Designed &amp; Crafted in Morocco.</span>
-                <span>Sculptural Minimalism — Soft Luxury</span>
+                <span>Volume &amp; Purpose — Contemporary Moroccan House</span>
             </div>
         </div>
     </footer>
@@ -332,7 +355,7 @@
 
     <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-    <script src="{{ asset('js/adrin-store.js') }}?v={{ @filemtime(public_path('js/adrin-store.js')) ?: 1 }}"></script>
+    <script defer src="{{ asset('js/adrin-store.js') }}?v={{ @filemtime(public_path('js/adrin-store.js')) ?: 1 }}"></script>
     @stack('scripts')
 </body>
 </html>

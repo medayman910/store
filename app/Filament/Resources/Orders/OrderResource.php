@@ -2,27 +2,35 @@
 
 namespace App\Filament\Resources\Orders;
 
-use App\Filament\Resources\Orders\Pages\ManageOrders;
+use App\Filament\Resources\Orders\Pages\CreateOrder;
+use App\Filament\Resources\Orders\Pages\EditOrder;
+use App\Filament\Resources\Orders\Pages\ListOrders;
+use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Models\Order;
 use App\Models\ProductVariant;
+use App\Services\OrderLifecycleService;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\SelectColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use UnitEnum;
 
 class OrderResource extends Resource
@@ -39,14 +47,17 @@ class OrderResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $count = Order::whereIn('status', ['nouvelle', 'a_confirmer'])->count();
+        $count = Order::whereNull('archived_at')
+            ->whereIn('commercial_status', ['new', 'confirmation_pending'])
+            ->count();
+
         return $count > 0 ? (string) $count : null;
     }
 
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Informations de commande')
+            Section::make('Informations & Cycle de Vie')
                 ->columns(3)
                 ->schema([
                     TextInput::make('reference')
@@ -54,15 +65,27 @@ class OrderResource extends Resource
                         ->placeholder('Générée automatiquement')
                         ->disabledOn('edit'),
                     Select::make('order_type')
-                        ->label('Type / Canal de commande')
+                        ->label('Canal')
                         ->options(Order::ORDER_TYPES)
                         ->default('whatsapp')
                         ->required(),
-                    Select::make('status')
-                        ->label('Statut COD')
-                        ->options(Order::STATUSES)
-                        ->default('nouvelle')
+                    Select::make('commercial_status')
+                        ->label('Statut commercial')
+                        ->options(Order::COMMERCIAL_STATUSES)
+                        ->default('new')
                         ->required(),
+                    Select::make('fulfillment_status')
+                        ->label('Statut atelier')
+                        ->options(Order::FULFILLMENT_STATUSES)
+                        ->default('stock_allocation'),
+                    Select::make('logistics_status')
+                        ->label('Statut logistique')
+                        ->options(Order::LOGISTICS_STATUSES)
+                        ->default('not_shipped'),
+                    Select::make('financial_status')
+                        ->label('Statut financier COD')
+                        ->options(Order::FINANCIAL_STATUSES)
+                        ->default('unpaid'),
                 ]),
 
             Section::make('Client & Livraison')
@@ -76,6 +99,8 @@ class OrderResource extends Resource
                     TextInput::make('customer_name')->label('Nom complet')->required(),
                     TextInput::make('customer_phone')->label('Téléphone')->required(),
                     TextInput::make('city')->label('Ville')->required(),
+                    TextInput::make('carrier_name')->label('Transporteur')->placeholder('Amana, Cathedis, Ozons...'),
+                    TextInput::make('tracking_number')->label('N° de suivi'),
                     Textarea::make('address')->label('Adresse de livraison')->required()->columnSpanFull(),
                     Textarea::make('notes')->label('Notes')->columnSpanFull(),
                 ]),
@@ -115,7 +140,7 @@ class OrderResource extends Resource
                                 ->numeric()
                                 ->required(),
                         ])
-                        ->addActionLabel('Ajouter un produit à la commande')
+                        ->addActionLabel('Ajouter un produit')
                         ->minItems(1),
                 ]),
 
@@ -135,52 +160,178 @@ class OrderResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->with(['items.product', 'customer']))
             ->defaultSort('created_at', 'desc')
             ->columns([
-                TextColumn::make('reference')->label('Réf')->searchable()->weight('bold')->copyable(),
-                TextColumn::make('order_type')
-                    ->label('Canal')
-                    ->badge()
-                    ->formatStateUsing(fn (?string $state) => Order::ORDER_TYPES[$state ?? 'web_cod'] ?? $state)
-                    ->color(fn (?string $state) => match ($state) {
-                        'whatsapp' => 'success',
-                        'instagram' => 'warning',
-                        'atelier' => 'primary',
-                        default => 'info',
-                    }),
+                ImageColumn::make('thumb')
+                    ->label('')
+                    ->state(fn (Order $record) => $record->primary_thumbnail_url)
+                    ->square()
+                    ->imageSize(40),
+
+                TextColumn::make('reference')
+                    ->label('Commande')
+                    ->searchable()
+                    ->weight('bold')
+                    ->description(fn (Order $record) => $record->created_at?->format('d/m H:i') . ' · ' . ($record->order_type_label)),
+
+                TextColumn::make('customer_name')
+                    ->label('Client')
+                    ->searchable(['customer_name', 'customer_phone', 'city'])
+                    ->weight('medium')
+                    ->description(fn (Order $record) => "{$record->customer_phone} · {$record->city}"),
+
                 TextColumn::make('items_summary')
-                    ->label('Produits commandés')
+                    ->label('Articles')
                     ->state(fn (Order $record) => $record->items_summary ?: '—')
-                    ->wrap()
-                    ->limit(55),
-                TextColumn::make('customer_name')->label('Client')->searchable(),
-                TextColumn::make('customer_phone')->label('Téléphone')->searchable(),
-                TextColumn::make('city')->label('Ville')->searchable(),
-                TextColumn::make('total')->label('Total')->suffix(' MAD')->sortable()->weight('bold'),
-                SelectColumn::make('status')->label('Statut')->options(Order::STATUSES),
-                TextColumn::make('created_at')->label('Date')->dateTime('d/m/Y H:i')->sortable(),
+                    ->limit(36)
+                    ->wrap(),
+
+                TextColumn::make('total')
+                    ->label('Total')
+                    ->formatStateUsing(fn ($state) => number_format((float) $state, 0, ',', ' ') . ' MAD')
+                    ->sortable()
+                    ->weight('bold'),
+
+                TextColumn::make('commercial_status')
+                    ->label('Commercial')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state) => Order::COMMERCIAL_STATUSES[$state ?? 'new'] ?? $state)
+                    ->color(fn (?string $state) => match ($state) {
+                        'confirmed', 'completed' => 'success',
+                        'confirmation_pending', 'new' => 'warning',
+                        'cancelled' => 'danger',
+                        default => 'gray',
+                    }),
+
+                TextColumn::make('logistics_status')
+                    ->label('Logistique')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state) => Order::LOGISTICS_STATUSES[$state ?? 'not_shipped'] ?? $state)
+                    ->color(fn (?string $state) => match ($state) {
+                        'delivered' => 'success',
+                        'shipped', 'in_transit', 'out_for_delivery', 'pickup_pending' => 'info',
+                        'refused', 'failed', 'returned' => 'danger',
+                        default => 'gray',
+                    }),
+
+                TextColumn::make('financial_status')
+                    ->label('Finance')
+                    ->badge()
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->formatStateUsing(fn (?string $state) => Order::FINANCIAL_STATUSES[$state ?? 'unpaid'] ?? $state)
+                    ->color(fn (?string $state) => match ($state) {
+                        'settled' => 'success',
+                        'cod_collected', 'settlement_pending' => 'warning',
+                        'refunded' => 'danger',
+                        default => 'gray',
+                    }),
             ])
             ->filters([
-                SelectFilter::make('status')->label('Statut')->options(Order::STATUSES),
-                SelectFilter::make('order_type')->label('Canal de commande')->options(Order::ORDER_TYPES),
+                SelectFilter::make('commercial_status')->label('Commercial')->options(Order::COMMERCIAL_STATUSES),
+                SelectFilter::make('fulfillment_status')->label('Atelier')->options(Order::FULFILLMENT_STATUSES),
+                SelectFilter::make('logistics_status')->label('Logistique')->options(Order::LOGISTICS_STATUSES),
+                SelectFilter::make('financial_status')->label('Finance COD')->options(Order::FINANCIAL_STATUSES),
+                SelectFilter::make('order_type')->label('Canal')->options(Order::ORDER_TYPES),
+                Filter::make('created_range')
+                    ->label('Période')
+                    ->form([
+                        DatePicker::make('from')->label('Du'),
+                        DatePicker::make('until')->label('Au'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        return $query
+                            ->when($data['from'] ?? null, fn (Builder $q, $date) => $q->whereDate('created_at', '>=', $date))
+                            ->when($data['until'] ?? null, fn (Builder $q, $date) => $q->whereDate('created_at', '<=', $date));
+                    }),
             ])
             ->recordActions([
-                Action::make('whatsapp')
-                    ->label('WhatsApp')
+                ViewAction::make()->label('Gérer'),
+                Action::make('quick_confirm')
+                    ->label('Confirmer')
                     ->color('success')
-                    ->url(function (Order $record): string {
-                        $phone = preg_replace('/[^0-9]/', '', $record->customer_phone);
-                        if (str_starts_with($phone, '0')) {
-                            $phone = '212' . substr($phone, 1);
-                        }
-                        $msg = "Bonjour {$record->customer_name}, nous confirmons votre commande ADRIN {$record->reference} ({$record->items_summary} · {$record->total} MAD à la livraison à {$record->city}).";
-                        return "https://wa.me/{$phone}?text=" . urlencode($msg);
-                    })
+                    ->icon('heroicon-o-check')
+                    ->visible(fn (Order $record) => in_array($record->commercial_status, ['new', 'confirmation_pending'], true))
+                    ->action(function (Order $record, OrderLifecycleService $service): void {
+                        $service->transition($record, 'commercial', 'confirmed', 'Confirmation rapide liste');
+                        Notification::make()->title("Commande {$record->reference} confirmée")->success()->send();
+                    }),
+                Action::make('print_invoice')
+                    ->label('Facture')
+                    ->icon('heroicon-o-printer')
+                    ->color('gray')
+                    ->url(fn (Order $record): string => route('admin.print.order', ['order' => $record->id, 'type' => 'invoice']))
                     ->openUrlInNewTab(),
-                EditAction::make(),
-                DeleteAction::make(),
+                Action::make('whatsapp')
+                    ->label('WA')
+                    ->color('gray')
+                    ->url(fn (Order $record): string => $record->whatsapp_confirm_url)
+                    ->openUrlInNewTab(),
+                Action::make('archive_order')
+                    ->label('Annuler')
+                    ->color('danger')
+                    ->icon('heroicon-o-archive-box')
+                    ->visible(fn (Order $record) => is_null($record->archived_at))
+                    ->form([
+                        Select::make('reason')
+                            ->label('Motif d’annulation / archivage')
+                            ->options(Order::CANCELLATION_REASONS)
+                            ->required(),
+                    ])
+                    ->action(function (Order $record, array $data, OrderLifecycleService $service): void {
+                        $service->cancelAndArchive($record, $data['reason'], true);
+                        Notification::make()->title("Commande {$record->reference} archivée")->warning()->send();
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    BulkAction::make('bulk_confirm')
+                        ->label('Confirmer la sélection')
+                        ->icon('heroicon-o-check-circle')
+                        ->color('success')
+                        ->action(function (Collection $records, OrderLifecycleService $service): void {
+                            $records->each(fn (Order $o) => $service->transition($o, 'commercial', 'confirmed', 'Confirmation en masse'));
+                            Notification::make()->title($records->count() . ' commande(s) confirmée(s)')->success()->send();
+                        }),
+                    BulkAction::make('bulk_ready')
+                        ->label('Marquer Prêtes à expédier')
+                        ->icon('heroicon-o-cube')
+                        ->action(function (Collection $records, OrderLifecycleService $service): void {
+                            $records->each(fn (Order $o) => $service->transition($o, 'fulfillment', 'ready_for_shipment', 'Préparation groupée'));
+                            Notification::make()->title($records->count() . ' commande(s) prête(s)')->success()->send();
+                        }),
+                    BulkAction::make('bulk_print_labels')
+                        ->label('Imprimer Étiquettes (100×150 mm)')
+                        ->icon('heroicon-o-printer')
+                        ->action(function (Collection $records) {
+                            $ids = $records->pluck('id')->implode(',');
+                            return redirect()->to(route('admin.print.bulk', ['ids' => $ids, 'type' => 'shipping_label']));
+                        }),
+                    BulkAction::make('bulk_print_invoices')
+                        ->label('Imprimer Factures (A4)')
+                        ->icon('heroicon-o-document-text')
+                        ->action(function (Collection $records) {
+                            $ids = $records->pluck('id')->implode(',');
+                            return redirect()->to(route('admin.print.bulk', ['ids' => $ids, 'type' => 'invoice']));
+                        }),
+                    BulkAction::make('bulk_print_manifest')
+                        ->label('Imprimer Manifeste groupé (A4)')
+                        ->icon('heroicon-o-clipboard-document-list')
+                        ->action(function (Collection $records) {
+                            $ids = $records->pluck('id')->implode(',');
+                            return redirect()->to(route('admin.print.bulk', ['ids' => $ids, 'type' => 'manifest']));
+                        }),
+                    BulkAction::make('bulk_archive')
+                        ->label('Annuler & Archiver')
+                        ->icon('heroicon-o-archive-box')
+                        ->color('danger')
+                        ->form([
+                            Select::make('reason')
+                                ->label('Motif')
+                                ->options(Order::CANCELLATION_REASONS)
+                                ->required(),
+                        ])
+                        ->action(function (Collection $records, array $data, OrderLifecycleService $service): void {
+                            $records->each(fn (Order $o) => $service->cancelAndArchive($o, $data['reason'], true));
+                            Notification::make()->title($records->count() . ' commande(s) archivée(s)')->warning()->send();
+                        }),
                 ]),
             ]);
     }
@@ -188,7 +339,10 @@ class OrderResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ManageOrders::route('/'),
+            'index' => ListOrders::route('/'),
+            'create' => CreateOrder::route('/create'),
+            'view' => ViewOrder::route('/{record}'),
+            'edit' => EditOrder::route('/{record}/edit'),
         ];
     }
 }

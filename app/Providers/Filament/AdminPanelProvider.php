@@ -28,7 +28,20 @@ class AdminPanelProvider extends PanelProvider
     {
         FilamentView::registerRenderHook(
             'panels::head.end',
-            fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="' . asset('css/adrin-admin.css') . '?v=' . (@filemtime(public_path('css/adrin-admin.css')) ?: 1) . '" />')
+            fn (): HtmlString => new HtmlString(
+                '<link rel="stylesheet" href="' . asset('css/adrin-admin.css') . '?v=' . (@filemtime(public_path('css/adrin-admin.css')) ?: 1) . '" />'
+                . '<link rel="manifest" href="' . asset('manifest-admin.webmanifest') . '?v=' . (@filemtime(public_path('manifest-admin.webmanifest')) ?: 1) . '" />'
+                . '<meta name="theme-color" content="#0F0F0E" />'
+                . '<meta name="apple-mobile-web-app-capable" content="yes" />'
+                . '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />'
+                . '<meta name="apple-mobile-web-app-title" content="ADRIN Admin" />'
+                . '<link rel="apple-touch-icon" href="' . asset('images/admin-pwa-icon-192.png') . '" />'
+            )
+        );
+
+        FilamentView::registerRenderHook(
+            'panels::user-menu.before',
+            fn () => view('filament.components.admin-pwa-push')
         );
 
         return $panel

@@ -39,4 +39,10 @@ return [
         'api_token' => env('PILOTAGE_API_TOKEN'),
     ],
 
+    'webpush' => [
+        'subject' => env('VAPID_SUBJECT'),
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+    ],
+
 ];

@@ -112,6 +112,12 @@ class OrderNotificationService
                 }
             }
         }
+        // 3. Admin PWA Web Push Notification (Mobile & Desktop, even when closed)
+        try {
+            app(AdminWebPushService::class)->notifyNewOrder($order);
+        } catch (\Throwable $e) {
+            Log::warning('Admin WebPush order notification failed: ' . $e->getMessage());
+        }
     }
 
     public function sendTestTelegram(): array

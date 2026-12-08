@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminPushController;
 use App\Http\Controllers\Admin\OrderDocumentController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\PilotageSyncController;
@@ -31,6 +32,14 @@ Route::prefix('api/store')->middleware('throttle:60,1')->group(function () {
 Route::prefix('admin/print')->middleware(['auth'])->group(function () {
     Route::get('/order/{order}/{type}', [OrderDocumentController::class, 'single'])->name('admin.print.order');
     Route::get('/bulk', [OrderDocumentController::class, 'bulk'])->name('admin.print.bulk');
+});
+
+// Protected Admin PWA Web Push Notification Endpoints
+Route::prefix('admin/push')->middleware(['auth'])->group(function () {
+    Route::get('/status', [AdminPushController::class, 'status'])->name('admin.push.status');
+    Route::post('/subscribe', [AdminPushController::class, 'subscribe'])->name('admin.push.subscribe');
+    Route::post('/unsubscribe', [AdminPushController::class, 'unsubscribe'])->name('admin.push.unsubscribe');
+    Route::post('/test', [AdminPushController::class, 'test'])->name('admin.push.test');
 });
 
 // Isolated Read-Only API for ADRIN PILOTAGE unidirectional sync (Bearer token + rate limit)

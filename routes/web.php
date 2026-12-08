@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\OrderDocumentController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\PilotageSyncController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,3 +32,8 @@ Route::prefix('admin/print')->middleware(['auth'])->group(function () {
     Route::get('/order/{order}/{type}', [OrderDocumentController::class, 'single'])->name('admin.print.order');
     Route::get('/bulk', [OrderDocumentController::class, 'bulk'])->name('admin.print.bulk');
 });
+
+// Isolated Read-Only API for ADRIN PILOTAGE unidirectional sync (Bearer token + rate limit)
+Route::get('/api/pilotage/orders', [PilotageSyncController::class, 'orders'])
+    ->middleware('throttle:30,1')
+    ->name('api.pilotage.orders');

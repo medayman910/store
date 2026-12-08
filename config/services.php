@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'pilotage' => [
+        'api_token' => env('PILOTAGE_API_TOKEN'),
+    ],
+
 ];

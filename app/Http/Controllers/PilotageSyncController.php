@@ -14,7 +14,7 @@ class PilotageSyncController extends Controller
      */
     public function orders(Request $request): JsonResponse
     {
-        $expectedToken = trim((string) env('PILOTAGE_API_TOKEN', ''));
+        $expectedToken = trim((string) config('services.pilotage.api_token', ''));
         if ($expectedToken === '') {
             return response()->json(['message' => 'Pilotage Read-Only API non configurée.'], 503);
         }

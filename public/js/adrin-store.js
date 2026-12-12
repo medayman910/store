@@ -166,10 +166,32 @@
     const days = shipping.estimated_days || "24–72h";
 
     const items = directItem ? [directItem] : cartSummary.items || [];
-    const subtotal = directItem
+    const rawSubtotal = directItem
       ? Number(directItem.price) * Number(directItem.quantity)
-      : Number(cartSummary.after_discount ?? cartSummary.subtotal ?? 0);
-    const grandTotal = subtotal + feeNum;
+      : Number(cartSummary.subtotal ?? 0);
+    const totalQty = directItem
+      ? Number(directItem.quantity || 1)
+      : Number(cartSummary.count ?? 0);
+    const bundleCfg = cfg.bundle || { enabled: false, min_qty: 2, percent: 10 };
+    const directDiscount = (directItem && bundleCfg.enabled && totalQty >= Number(bundleCfg.min_qty || 2))
+      ? Math.round(rawSubtotal * (Number(bundleCfg.percent || 10) / 100) * 100) / 100
+      : 0;
+    const discountAmount = directItem ? directDiscount : Number(cartSummary.discount_amount ?? 0);
+    const grandTotal = Math.max(0, rawSubtotal - discountAmount) + feeNum;
+
+    const discRow = document.getElementById("codDiscountRow");
+    const discLabel = document.getElementById("codDiscountLabel");
+    const discVal = document.getElementById("codDiscountVal");
+    if (discRow) {
+      discRow.hidden = discountAmount <= 0;
+      if (discVal) discVal.textContent = `-${formatMAD(discountAmount)}`;
+      if (discLabel) {
+        const pct = Number(bundleCfg.percent || 10);
+        discLabel.textContent = directItem
+          ? (isRtl ? `خصم عرض قطعتين (−${pct}%)` : `Offre Duo (−${pct}%)`)
+          : (isRtl ? "الخصم المطبّق" : "Remise appliquée");
+      }
+    }
 
     const noticeEl = document.getElementById("codShippingNotice");
     const badgeEl = document.getElementById("codShippingBadge");
@@ -205,7 +227,7 @@
     }
 
     document.getElementById("codCityLabel").textContent = shipping.city || "Maroc";
-    document.getElementById("codSubtotal").textContent = formatMAD(subtotal);
+    document.getElementById("codSubtotal").textContent = formatMAD(rawSubtotal);
     document.getElementById("codTotal").textContent = formatMAD(grandTotal);
 
     const submitPriceEl = document.getElementById("codSubmitPrice");
@@ -387,316 +409,9 @@
     });
   });
 
-  // PDP Interactive Gallery (Thumbs + Arrows + Touch Swipe + Counter + Variant Image Sync)
-  const pdpThumbs = Array.from(document.querySelectorAll("[data-pdp-thumb]"));
-  const pdpDots = Array.from(document.querySelectorAll("[data-pdp-dot]"));
-  const pdpMainImg = document.getElementById("pdpMainImg");
-  const pdpMainStage = document.getElementById("pdpMainStage");
-  const pdpPhotoCounter = document.getElementById("pdpPhotoCounter");
-  const pdpPhotoCaption = document.getElementById("pdpPhotoCaption");
-  let pdpSlideIdx = 0;
+  // Shared storefront API for page-specific scripts (e.g. adrin-pdp.js)
+  window.ADRIN_STORE = { cfg, api, formatMAD, showToast, openCodModal, addVariantToCart };
 
-  const setPdpSlide = (idx) => {
-    if (!pdpThumbs.length || !pdpMainImg || !pdpMainStage) return;
-    const target = ((idx % pdpThumbs.length) + pdpThumbs.length) % pdpThumbs.length;
-    pdpSlideIdx = target;
-    const btn = pdpThumbs[target];
-    const src = btn.dataset.pdpThumb;
-
-    pdpMainImg.classList.add("is-swapping");
-    setTimeout(() => {
-      pdpMainImg.src = src;
-      pdpMainStage.dataset.zoomSrc = src;
-      pdpMainImg.classList.remove("is-swapping");
-    }, 90);
-
-    pdpThumbs.forEach((t, i) => t.classList.toggle("active", i === target));
-    pdpDots.forEach((d, i) => d.classList.toggle("active", i === target));
-    if (pdpPhotoCounter) pdpPhotoCounter.textContent = `${target + 1} / ${pdpThumbs.length}`;
-    if (pdpPhotoCaption && btn.dataset.pdpCaption) pdpPhotoCaption.textContent = btn.dataset.pdpCaption;
-  };
-
-  pdpThumbs.forEach((btn, i) => btn.addEventListener("click", () => setPdpSlide(i)));
-  pdpDots.forEach((dot, i) => dot.addEventListener("click", () => setPdpSlide(i)));
-  document.getElementById("pdpPrevPhoto")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    setPdpSlide(pdpSlideIdx - 1);
-  });
-  document.getElementById("pdpNextPhoto")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    setPdpSlide(pdpSlideIdx + 1);
-  });
-
-  if (pdpMainStage) {
-    let pdpTouchX = 0;
-    pdpMainStage.addEventListener("touchstart", (e) => {
-      pdpTouchX = e.changedTouches[0]?.clientX || 0;
-    }, { passive: true });
-    pdpMainStage.addEventListener("touchend", (e) => {
-      const dx = (e.changedTouches[0]?.clientX || 0) - pdpTouchX;
-      if (Math.abs(dx) > 40 && pdpThumbs.length > 1) {
-        const isRtl = cfg.locale === "ar";
-        const dir = dx < 0 ? 1 : -1;
-        setPdpSlide(pdpSlideIdx + (isRtl ? -dir : dir));
-      }
-    }, { passive: true });
-
-    pdpMainStage.addEventListener("click", (e) => {
-      if (e.target.closest(".pdp-stage-nav") || e.target.closest(".ql-nav")) return;
-      document.getElementById("lightboxImg").src = e.currentTarget.dataset.zoomSrc;
-      document.getElementById("lightboxOverlay").hidden = false;
-    });
-  }
-
-  document.querySelectorAll("[data-pdp-variant]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const root = document.getElementById("pdpRoot");
-      const allowPreorder = root?.dataset.allowPreorder === "1";
-      const preorderNote = root?.dataset.preorderNote || "Confection atelier · Paiement à la livraison";
-      const formattedPrice = root?.dataset.formattedPrice || "";
-      const isRtl = cfg.locale === "ar";
-
-      const vid = btn.dataset.pdpVariant;
-      const colorLabel = btn.dataset.pdpColorLabel;
-      const stock = Number(btn.dataset.pdpVariantStock || 0);
-      const variantImg = btn.dataset.pdpVariantImage || "";
-      const canBuy = stock > 0 || allowPreorder;
-
-      if (variantImg) {
-        if (pdpMainImg) pdpMainImg.src = variantImg;
-        const mobileLead = document.getElementById("pdpMobileLeadImg");
-        if (mobileLead) mobileLead.src = variantImg;
-        if (pdpMainStage) pdpMainStage.dataset.zoomSrc = variantImg;
-        const buyBtn = document.getElementById("pdpBuyNowBtn");
-        if (buyBtn) buyBtn.dataset.productImage = variantImg;
-      }
-
-      document.querySelectorAll("[data-pdp-variant]").forEach((b) => b.classList.toggle("active", b === btn));
-      const colorNameEl = document.getElementById("pdpColorName");
-      if (colorNameEl) colorNameEl.textContent = colorLabel;
-      const stickyColor = document.getElementById("stickyColorLabel");
-      if (stickyColor) stickyColor.textContent = colorLabel;
-
-      const qtyHint = document.getElementById("pdpVariantQtyHint");
-      const stockTag = document.getElementById("pdpStockTag");
-      const fomoBox = document.getElementById("pdpFomoBox");
-      const fomoText = document.getElementById("pdpFomoText");
-      const fomoTrack = document.getElementById("pdpFomoTrack");
-      const fomoFill = document.getElementById("pdpFomoFill");
-      const fomoDot = document.getElementById("pdpFomoDot");
-
-      if (stock > 0) {
-        if (qtyHint) qtyHint.textContent = isRtl ? `${stock} متوفرة` : `${stock} disponible(s)`;
-        if (stockTag) {
-          stockTag.textContent = stock <= 5
-            ? (isRtl ? "إصدار محدود" : "Série limitée")
-            : (isRtl ? "متوفر" : "Disponible");
-        }
-      } else if (allowPreorder) {
-        if (qtyHint) qtyHint.textContent = isRtl ? "حجز مسبق" : "Réservation";
-        if (stockTag) {
-          stockTag.textContent = isRtl ? "حجز مسبق" : "Sur réservation";
-        }
-      } else {
-        if (qtyHint) qtyHint.textContent = isRtl ? "نفدت" : "Épuisé";
-        if (stockTag) {
-          stockTag.textContent = isRtl ? "نفد المخزون" : "Épuisé";
-        }
-      }
-
-      const buyBtn = document.getElementById("pdpBuyNowBtn");
-      const addBtn = document.getElementById("pdpAddBagBtn");
-      const stickyBtn = document.getElementById("stickyPdpBuyBtn");
-
-      if (buyBtn) {
-        buyBtn.dataset.selectedVariant = vid;
-        buyBtn.disabled = !canBuy;
-        buyBtn.textContent = stock > 0
-          ? (isRtl ? "اطلبي الآن · الدفع عند الاستلام" : "Commander · Paiement à la livraison")
-          : allowPreorder
-            ? (isRtl ? "احجزي الآن · الدفع عند الاستلام" : "Réserver · Paiement à la livraison")
-            : (isRtl ? "نفد المخزون" : "Rupture de stock");
-      }
-      if (addBtn) {
-        addBtn.dataset.selectedVariant = vid;
-        addBtn.disabled = !canBuy;
-        addBtn.textContent = stock <= 0 && allowPreorder
-          ? (isRtl ? "إضافة للحجز" : "Précommander")
-          : (isRtl ? "أضيفي إلى الحقيبة" : "Ajouter au panier");
-      }
-      if (stickyBtn) {
-        stickyBtn.disabled = !canBuy;
-        stickyBtn.textContent = stock > 0
-          ? (isRtl ? "اطلبي الآن" : "Commander")
-          : allowPreorder
-            ? (isRtl ? "احجزي الآن" : "Réserver")
-            : (isRtl ? "نفد المخزون" : "Rupture");
-      }
-    });
-  });
-
-  // PDP Quantity Stepper + Direct Buy + Mobile Peek-Next Carousel + Moderated Reviews
-  let pdpQty = 1;
-  const syncPdpQtyUI = () => {
-    const root = document.getElementById("pdpRoot");
-    const unitPrice = Number(root?.dataset.unitPrice || document.getElementById("pdpBuyNowBtn")?.dataset.productPrice || 0);
-    const totalFmt = formatMAD(unitPrice * pdpQty);
-    const qtyValEl = document.getElementById("pdpQtyVal");
-    const offerPriceEl = document.getElementById("pdpOfferPrice");
-    const stickyPriceEl = document.getElementById("stickyPdpPrice");
-    const buyBtn = document.getElementById("pdpBuyNowBtn");
-    const isRtl = cfg.locale === "ar";
-
-    if (qtyValEl) qtyValEl.textContent = String(pdpQty);
-    if (offerPriceEl) offerPriceEl.textContent = totalFmt;
-    if (stickyPriceEl) stickyPriceEl.textContent = totalFmt;
-    if (buyBtn && !buyBtn.disabled) {
-      const activeSwatch = document.querySelector("[data-pdp-variant].active");
-      const stock = Number(activeSwatch?.dataset.pdpVariantStock ?? 1);
-      const allowPre = root?.dataset.allowPreorder === "1";
-      buyBtn.textContent = stock > 0
-        ? (isRtl ? `اطلبي الآن · ${totalFmt}` : `Commander · ${totalFmt}`)
-        : allowPre
-          ? (isRtl ? `احجزي الآن · ${totalFmt}` : `Réserver · ${totalFmt}`)
-          : (isRtl ? "نفد المخزون" : "Rupture de stock");
-    }
-  };
-
-  document.getElementById("pdpQtyMinus")?.addEventListener("click", () => {
-    pdpQty = Math.max(1, pdpQty - 1);
-    syncPdpQtyUI();
-  });
-  document.getElementById("pdpQtyPlus")?.addEventListener("click", () => {
-    pdpQty = Math.min(10, pdpQty + 1);
-    syncPdpQtyUI();
-  });
-
-  // Desktop Editorial Stack Lightbox + Mobile 100% Full-Bleed Swipe Sync
-  document.querySelectorAll("#pdpEditorialStack .ed-photo-tile").forEach((tile) => {
-    tile.addEventListener("click", () => {
-      const src = tile.dataset.zoomSrc || tile.querySelector("img")?.src;
-      if (!src) return;
-      document.getElementById("lightboxImg").src = src;
-      document.getElementById("lightboxOverlay").hidden = false;
-    });
-  });
-
-  const mobileTrack = document.getElementById("pdpMobileTrack");
-  const mobileBars = Array.from(document.querySelectorAll("[data-slide-goto]"));
-  const mobileCounter = document.getElementById("pdpMobileCounter");
-  if (mobileTrack) {
-    const slides = Array.from(mobileTrack.querySelectorAll(".ed-mobile-slide"));
-    let scrollTick = null;
-
-    const syncMobileSlideUI = (idx) => {
-      mobileBars.forEach((b, i) => b.classList.toggle("active", i === idx));
-      if (mobileCounter) mobileCounter.textContent = `${idx + 1} / ${slides.length}`;
-    };
-
-    mobileTrack.addEventListener("scroll", () => {
-      clearTimeout(scrollTick);
-      scrollTick = setTimeout(() => {
-        if (!slides.length) return;
-        const slideW = slides[0].offsetWidth || 1;
-        const idx = Math.min(slides.length - 1, Math.max(0, Math.round(Math.abs(mobileTrack.scrollLeft) / slideW)));
-        syncMobileSlideUI(idx);
-      }, 50);
-    }, { passive: true });
-
-    mobileBars.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.dataset.slideGoto || 0);
-        const target = slides[idx];
-        if (target) target.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
-        syncMobileSlideUI(idx);
-      });
-    });
-
-    slides.forEach((s) => {
-      s.addEventListener("click", () => {
-        const src = s.dataset.zoomSrc || s.querySelector("img")?.src;
-        if (!src) return;
-        document.getElementById("lightboxImg").src = src;
-        document.getElementById("lightboxOverlay").hidden = false;
-      });
-    });
-  }
-
-  // Moderated Customer Review Form (Published only after Admin Approval)
-  const reviewForm = document.getElementById("pdpReviewForm");
-  const toggleReviewBtn = document.getElementById("toggleReviewFormBtn");
-  toggleReviewBtn?.addEventListener("click", () => {
-    if (!reviewForm) return;
-    reviewForm.hidden = !reviewForm.hidden;
-    if (!reviewForm.hidden) {
-      document.getElementById("reviewNameInput")?.focus();
-    }
-  });
-
-  const starPicker = document.getElementById("reviewStarPicker");
-  starPicker?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-star-val]");
-    if (!btn) return;
-    const val = Number(btn.dataset.starVal || 5);
-    document.getElementById("reviewRatingInput").value = String(val);
-    starPicker.querySelectorAll("[data-star-val]").forEach((s) => {
-      s.classList.toggle("active", Number(s.dataset.starVal) <= val);
-    });
-  });
-
-  reviewForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const root = document.getElementById("pdpRoot");
-    const url = root?.dataset.reviewUrl;
-    const fb = document.getElementById("reviewFormFeedback");
-    const submitBtn = document.getElementById("reviewSubmitBtn");
-    if (!url) return;
-
-    fb.hidden = true;
-    fb.className = "ql-rf-feedback";
-    submitBtn.disabled = true;
-
-    try {
-      const res = await api(url, "POST", {
-        customer_name: document.getElementById("reviewNameInput").value.trim(),
-        city: document.getElementById("reviewCityInput").value.trim(),
-        rating: Number(document.getElementById("reviewRatingInput").value || 5),
-        comment: document.getElementById("reviewCommentInput").value.trim(),
-        website: reviewForm.querySelector('input[name="website"]')?.value || ""
-      });
-      fb.textContent = res.message || "Merci pour votre avis !";
-      fb.classList.add("is-success");
-      fb.hidden = false;
-      reviewForm.reset();
-      document.getElementById("reviewRatingInput").value = "5";
-      starPicker?.querySelectorAll("[data-star-val]").forEach((s) => s.classList.add("active"));
-    } catch (err) {
-      fb.textContent = err.message || "Erreur lors de l’envoi.";
-      fb.classList.add("is-error");
-      fb.hidden = false;
-    } finally {
-      submitBtn.disabled = false;
-    }
-  });
-
-  const triggerPdpDirectBuy = () => {
-    const btn = document.getElementById("pdpBuyNowBtn");
-    if (!btn || btn.disabled) return;
-    openCodModal({
-      variant_id: Number(btn.dataset.selectedVariant),
-      name: btn.dataset.productName,
-      color: document.getElementById("pdpColorName")?.textContent || "",
-      price: Number(btn.dataset.productPrice),
-      image: btn.dataset.productImage || document.getElementById("pdpMainImg")?.src || "",
-      quantity: pdpQty
-    });
-  };
-  document.getElementById("pdpBuyNowBtn")?.addEventListener("click", triggerPdpDirectBuy);
-  document.getElementById("stickyPdpBuyBtn")?.addEventListener("click", triggerPdpDirectBuy);
-  document.getElementById("pdpAddBagBtn")?.addEventListener("click", (e) => {
-    const buyBtn = document.getElementById("pdpBuyNowBtn");
-    addVariantToCart(e.currentTarget.dataset.selectedVariant, buyBtn?.dataset.productName, buyBtn?.dataset.productPrice, pdpQty);
-  });
 
   // Delegated clicks for product cards & bag drawer
   document.body.addEventListener("click", async (e) => {

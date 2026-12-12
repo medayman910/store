@@ -6,33 +6,56 @@
     $activeVariants = $product->variants->where('is_active', true)->values();
     $defaultVariant = $activeVariants->firstWhere('stock_quantity', '>', 0) ?? $activeVariants->first();
     $defaultStock = (int) ($defaultVariant?->stock_quantity ?? 0);
-    $totalStock = (int) $product->total_stock;
     $allowPreorder = (bool) $product->allow_preorder;
     $canBuyDefault = $defaultStock > 0 || $allowPreorder;
-    $isPreorderDefault = $defaultStock <= 0 && $allowPreorder;
-    $preorderNote = $product->localized('preorder_note', $locale)
-        ?: ($isRtl ? 'يُجهّز في المشغل خلال 5–7 أيام · الدفع عند الاستلام' : 'Confection atelier sous 5–7 jours · Paiement à la livraison');
     $gallery = $product->gallery_images ?: array_values(array_filter([$product->primary_image, $product->secondary_image]));
     $galleryUrls = array_values(array_map(fn ($p) => $product->imageUrl($p), $gallery));
+    $leadImg = $galleryUrls[0] ?? $product->imageUrl($product->primary_image);
     $whatsapp = preg_replace('/[^0-9]/', '', \App\Models\StoreSetting::getValue('whatsapp_number', '212600000000'));
+
+    // Pricing & Server-Enforced Duo Offer
     $unitPrice = (float) $product->price;
     $formattedPrice = number_format($unitPrice, 0, ',', ' ') . ' MAD';
+    $duo = \App\Services\BundleOffer::config();
+    $duoQty = (int) $duo['min_qty'];
+    $duoPct = (float) $duo['percent'];
+    $duoRaw = $unitPrice * $duoQty;
+    $duoDiscount = \App\Services\BundleOffer::discountFor($duoRaw, $duoQty);
+    $duoFinal = max(0, $duoRaw - $duoDiscount);
+
+    // Shipping & Dynamic Estimated Delivery Date (Casablanca timezone)
     $pdpShipping = \App\Models\ShippingZone::resolveForCity(null);
     $pdpFreeShipping = (bool) ($pdpShipping['is_free'] ?? false);
-    $pdpShippingDays = $pdpShipping['estimated_days'] ?? '24–72h';
+    $nowMa = now('Africa/Casablanca');
+    $etaStart = $nowMa->copy()->addDays(2);
+    if ($etaStart->isSunday()) {
+        $etaStart->addDay();
+    }
+    $etaEnd = $etaStart->copy()->addDay();
+    if ($etaEnd->isSunday()) {
+        $etaEnd->addDay();
+    }
+    $etaLocale = $isRtl ? 'ar' : 'fr';
+    $etaText = $etaStart->locale($etaLocale)->translatedFormat('l j F') . ' – ' . $etaEnd->locale($etaLocale)->translatedFormat('l j F');
 
+    // Approved Customer Reviews
     $approvedReviews = $product->reviews()->latest()->get();
     $reviewsCount = $approvedReviews->count();
     $avgRating = $reviewsCount > 0 ? round((float) $approvedReviews->avg('rating'), 1) : 0;
+    $topReview = $approvedReviews->first();
 
-    $shortHook = $product->localized('subtitle', $locale)
-        ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->localized('description', $locale)), 115);
+    $editorialSub = $product->localized('subtitle', $locale)
+        ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->localized('description', $locale)), 95);
 @endphp
 
 @section('title', ($product->meta_title ?: $product->localized('name', $locale)) . ' — ADRIN')
 @section('meta_description', $product->meta_description ?: $product->localized('description', $locale))
 @section('og_type', 'product')
-@section('og_image', $product->imageUrl($product->primary_image))
+@section('og_image', $leadImg)
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/adrin-pdp.css') }}?v={{ @filemtime(public_path('css/adrin-pdp.css')) ?: 1 }}" />
+@endpush
 
 @push('structured_data')
 @php
@@ -40,7 +63,7 @@
         '@context' => 'https://schema.org/',
         '@type' => 'Product',
         'name' => $product->name_fr,
-        'image' => [$product->imageUrl($product->primary_image)],
+        'image' => [$leadImg],
         'description' => $product->description_fr,
         'brand' => ['@type' => 'Brand', 'name' => 'ADRIN'],
         'offers' => [
@@ -64,498 +87,508 @@
 @endpush
 
 @section('content')
-<div class="container pdp-breadcrumb">
-    <a href="{{ route('home') }}">{{ $isRtl ? 'الرئيسية' : 'Accueil' }}</a>
-    <span>/</span>
-    <a href="{{ route('collection.index') }}">{{ $isRtl ? 'المجموعات' : 'Collections' }}</a>
-    <span>/</span>
-    <span>{{ $product->localized('name', $locale) }}</span>
-</div>
-
-<section class="pdp-main section-ivory" id="pdpRoot"
-    data-allow-preorder="{{ $allowPreorder ? '1' : '0' }}"
-    data-preorder-note="{{ e($preorderNote) }}"
-    data-total-stock="{{ $totalStock }}"
+<div class="apdp-page" id="pdpRoot"
+    data-product-name="{{ $product->localized('name', $locale) }}"
     data-unit-price="{{ $unitPrice }}"
-    data-formatted-price="{{ $formattedPrice }}"
+    data-allow-preorder="{{ $allowPreorder ? '1' : '0' }}"
+    data-duo-enabled="{{ $duo['enabled'] ? '1' : '0' }}"
+    data-duo-min-qty="{{ $duoQty }}"
+    data-duo-percent="{{ $duoPct }}"
+    data-default-variant="{{ $defaultVariant?->id ?? 0 }}"
+    data-default-color="{{ $defaultVariant?->color?->getName($locale) ?? '' }}"
+    data-default-stock="{{ $defaultStock }}"
+    data-default-image="{{ $leadImg }}"
     data-review-url="{{ route('store.reviews.store', $product->slug) }}"
 >
-    <div class="container pdp-grid ql-pdp-grid">
-
-        <!-- MOBILE ABOVE-THE-FOLD HEADER (Points 1, 2, 3, 4 — shown above gallery on mobile) -->
-        <div class="ql-mobile-header">
-            <!-- 1. Subtle Quiet-Luxury Micro-Tags -->
-            <div class="ql-micro-tags">
-                <span>{{ $isRtl ? 'مشغل المغرب' : 'Atelier Maroc' }}</span>
-                <span>{{ $isRtl ? 'مقاس 14"' : 'Format 14"' }}</span>
-                <span>{{ $isRtl ? 'سحاب آمن' : 'Zip sécurisé' }}</span>
+    <!-- Compact Desktop Breadcrumb -->
+    <div class="apdp-crumb-bar">
+        <div class="container apdp-crumb-inner">
+            <div class="apdp-crumb-links">
+                <a href="{{ route('home') }}">{{ $isRtl ? 'الرئيسية' : 'Accueil' }}</a>
+                <span>/</span>
+                <a href="{{ route('collection.index') }}">{{ $isRtl ? 'المجموعات' : 'Collections' }}</a>
+                <span>/</span>
+                <strong>{{ $product->localized('name', $locale) }}</strong>
             </div>
-
-            <!-- 2. Title + Short 1-Line Value Hook -->
-            <h1 class="ql-title">{{ $product->localized('name', $locale) }}</h1>
-            @if($shortHook)
-                <p class="ql-hook">{{ $shortHook }}</p>
-            @endif
-
-            <!-- 3. Authentic Rating Line -->
-            <a href="#pdpReviews" class="ql-rating-link">
-                <span class="ql-stars" aria-hidden="true">
-                    @for($s = 1; $s <= 5; $s++)
-                        <span class="{{ $reviewsCount > 0 && $s <= round($avgRating) ? 'is-filled' : ($reviewsCount === 0 ? 'is-muted' : '') }}">★</span>
-                    @endfor
-                </span>
-                @if($reviewsCount > 0)
-                    <span class="ql-rating-text">
-                        {{ number_format($avgRating, 1) }} · {{ $isRtl ? "{$reviewsCount} تقييم" : "{$reviewsCount} avis vérifié(s)" }}
-                    </span>
-                @else
-                    <span class="ql-rating-text">
-                        {{ $isRtl ? 'أضيفي أول تقييم' : 'Donner votre avis' }}
-                    </span>
-                @endif
-            </a>
-
-            <!-- 4. Price + Subtle Inclusions Subtitle -->
-            <div class="ql-price-stack">
-                <span class="ql-price pdp-price">{{ $formattedPrice }}</span>
-                <span class="ql-price-sub">
-                    {{ $pdpFreeShipping
-                        ? ($isRtl ? 'التوصيل بالمجان · كيس الحماية مشمول' : 'Livraison offerte · Pochon ADRIN inclus')
-                        : ($isRtl ? 'كيس الحماية مشمول · الدفع عند الاستلام' : 'Pochon ADRIN inclus · Paiement à la livraison') }}
-                </span>
-            </div>
+            <span>{{ $isRtl ? 'تصميم وصناعة مغربية · الدفع عند الاستلام' : 'DESIGNED & CRAFTED IN MOROCCO · COD' }}</span>
         </div>
+    </div>
 
-        <!-- 5. EDITORIAL GALLERY: Polène/Jacquemus Vertical Stack (Desktop) + 100% Full-Bleed Swipe (Mobile) -->
-        <div class="ql-gallery-wrap">
-            <!-- Desktop Editorial Vertical Stack (Hero + 2-Column Details) -->
-            <div class="ed-desktop-stack" id="pdpEditorialStack">
-                @foreach($galleryUrls as $idx => $url)
-                    <figure
-                        class="ed-photo-tile {{ $idx === 0 || ($idx > 0 && $idx % 3 === 0) ? 'is-full' : 'is-half' }}"
-                        data-ed-index="{{ $idx }}"
-                        data-zoom-src="{{ $url }}"
-                    >
-                        <img
-                            src="{{ $url }}"
-                            alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}"
-                            @if($idx === 0) id="pdpMainImg" fetchpriority="high" @else loading="lazy" @endif
-                        />
-                        <span class="ed-zoom-pill" aria-hidden="true">+</span>
-                    </figure>
-                @endforeach
-            </div>
+    <!-- HERO SPLIT: IMMERSIVE PHOTOGRAPHY FIRST + HIGH-CONTRAST CONVERSION PANEL -->
+    <section class="apdp-hero">
+        <div class="container apdp-grid">
 
-            <!-- Mobile 100% Full-Bleed Edge-to-Edge Swipe Carousel -->
-            <div class="ed-mobile-carousel">
-                <div class="ed-mobile-track" id="pdpMobileTrack">
+            <!-- GALLERY COLUMN (Mobile Full-Bleed First / Desktop Asymmetric Lookbook Stack) -->
+            <div>
+                <!-- Desktop Lookbook Stack -->
+                <div class="apdp-desktop-gallery" id="apdpDesktopGallery">
                     @foreach($galleryUrls as $idx => $url)
-                        <div class="ed-mobile-slide" data-slide-index="{{ $idx }}" data-zoom-src="{{ $url }}">
+                        <figure class="apdp-plate {{ $idx === 0 || ($idx > 0 && $idx % 3 === 0) ? 'is-hero' : 'is-detail' }}" data-zoom-src="{{ $url }}">
                             <img
                                 src="{{ $url }}"
                                 alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}"
-                                @if($idx === 0) id="pdpMobileLeadImg" fetchpriority="high" @else loading="lazy" @endif
+                                @if($idx === 0) id="apdpHeroDesktopImg" fetchpriority="high" @else loading="lazy" @endif
                             />
-                        </div>
+                            @if($idx === 0)
+                                <span class="apdp-plate-badge {{ $pdpFreeShipping ? 'is-free' : '' }}">
+                                    {{ $pdpFreeShipping ? ($isRtl ? 'التوصيل بالمجان' : 'Livraison Offerte') : ($isRtl ? 'إصدار المشغل · المغرب' : 'Édition Atelier · Maroc') }}
+                                </span>
+                            @endif
+                            <span class="apdp-plate-num">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="apdp-plate-zoom" aria-hidden="true">+</span>
+                        </figure>
                     @endforeach
                 </div>
 
-                @if(count($galleryUrls) > 1)
-                    <span class="ed-mobile-counter" id="pdpMobileCounter">1 / {{ count($galleryUrls) }}</span>
-                    <div class="ed-mobile-bars" id="pdpMobileBars">
+                <!-- Mobile 100% Full-Bleed Edge-to-Edge Swipe -->
+                <div class="apdp-mobile-gallery">
+                    <div class="apdp-mtop-badges">
+                        <span class="apdp-mtag {{ $pdpFreeShipping ? 'is-free' : '' }}">
+                            {{ $pdpFreeShipping ? ($isRtl ? 'التوصيل بالمجان' : 'Livraison Offerte') : ($isRtl ? 'مشغل المغرب' : 'Atelier Maroc') }}
+                        </span>
+                        @if(count($galleryUrls) > 1)
+                            <span class="apdp-mcounter" id="apdpMobileCounter">01 / {{ str_pad((string) count($galleryUrls), 2, '0', STR_PAD_LEFT) }}</span>
+                        @endif
+                    </div>
+
+                    <div class="apdp-mtrack" id="apdpMobileTrack">
                         @foreach($galleryUrls as $idx => $url)
-                            <button
-                                type="button"
-                                class="ed-mbar {{ $idx === 0 ? 'active' : '' }}"
-                                data-slide-goto="{{ $idx }}"
-                                aria-label="Photo {{ $idx + 1 }}"
-                            ></button>
+                            <div class="apdp-mslide" data-zoom-src="{{ $url }}">
+                                <img
+                                    src="{{ $url }}"
+                                    alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}"
+                                    @if($idx === 0) id="apdpHeroMobileImg" fetchpriority="high" @else loading="lazy" @endif
+                                />
+                            </div>
                         @endforeach
                     </div>
-                @endif
-            </div>
-        </div>
 
-        <!-- RIGHT / CONVERSION COLUMN -->
-        <div class="pdp-info-sticky ql-info">
-            <!-- Desktop Header (hidden on mobile since shown above gallery) -->
-            <div class="ql-desktop-header">
-                <div class="ql-micro-tags">
-                    <span>{{ $isRtl ? 'مشغل المغرب' : 'Atelier Maroc' }}</span>
-                    <span>{{ $isRtl ? 'مقاس 14"' : 'Format 14"' }}</span>
-                    <span>{{ $isRtl ? 'سحاب آمن' : 'Zip sécurisé' }}</span>
-                </div>
-
-                <div class="ql-kicker-line">
-                    <span>{{ strtoupper($product->collection?->name_fr ?? 'SIGNATURE') }} · ADRIN</span>
-                    <span class="ql-availability" id="pdpStockTag">
-                        @if($defaultStock > 0 && $defaultStock <= 5)
-                            {{ $isRtl ? 'إصدار محدود' : 'Série limitée' }}
-                        @elseif($defaultStock > 0)
-                            {{ $isRtl ? 'متوفر' : 'Disponible' }}
-                        @elseif($allowPreorder)
-                            {{ $isRtl ? 'حجز مسبق' : 'Sur réservation' }}
-                        @else
-                            {{ $isRtl ? 'نفد المخزون' : 'Épuisé' }}
-                        @endif
-                    </span>
-                </div>
-
-                <h1 class="ql-title">{{ $product->localized('name', $locale) }}</h1>
-                @if($shortHook)
-                    <p class="ql-hook">{{ $shortHook }}</p>
-                @endif
-
-                <a href="#pdpReviews" class="ql-rating-link">
-                    <span class="ql-stars" aria-hidden="true">
-                        @for($s = 1; $s <= 5; $s++)
-                            <span class="{{ $reviewsCount > 0 && $s <= round($avgRating) ? 'is-filled' : ($reviewsCount === 0 ? 'is-muted' : '') }}">★</span>
-                        @endfor
-                    </span>
-                    @if($reviewsCount > 0)
-                        <span class="ql-rating-text">
-                            {{ number_format($avgRating, 1) }} · {{ $isRtl ? "{$reviewsCount} تقييم" : "{$reviewsCount} avis vérifié(s)" }}
-                        </span>
-                    @else
-                        <span class="ql-rating-text">
-                            {{ $isRtl ? 'أضيفي أول تقييم' : 'Donner votre avis' }}
-                        </span>
+                    @if(count($galleryUrls) > 1)
+                        <div class="apdp-mprogress">
+                            @foreach($galleryUrls as $idx => $url)
+                                <button type="button" class="apdp-mbar {{ $idx === 0 ? 'active' : '' }}" data-apdp-goto="{{ $idx }}" aria-label="Photo {{ $idx + 1 }}"></button>
+                            @endforeach
+                        </div>
                     @endif
-                </a>
-
-                <div class="ql-price-stack">
-                    <span class="ql-price pdp-price" id="pdpLivePrice">{{ $formattedPrice }}</span>
-                    <span class="ql-price-sub">
-                        {{ $pdpFreeShipping
-                            ? ($isRtl ? 'التوصيل بالمجان · كيس الحماية مشمول' : 'Livraison offerte · Pochon ADRIN inclus')
-                            : ($isRtl ? 'كيس الحماية مشمول · الدفع عند الاستلام' : 'Pochon ADRIN inclus · Paiement à la livraison') }}
-                    </span>
                 </div>
             </div>
 
-            <!-- 6. Three Crisp, Scannable Quiet-Luxury Value Bullets -->
-            <ul class="ql-bullets">
-                <li>{{ $isRtl ? 'يتسع لحاسوب 14 بوصة ومستلزماتك اليومية بأناقة' : 'Capacité ordinateur 14" & essentiels quotidiens' }}</li>
-                <li>{{ $isRtl ? 'خامة فاخرة ملمس ناعم وإكسسوارات بلون الشامبانيا' : 'Tenue souple structurée · bouclerie ton champagne' }}</li>
-                <li>{{ $isRtl ? 'مصممة ومشغولة في سلسلة محدودة داخل مشغلنا بالمغرب' : 'Façonné en série limitée dans notre atelier au Maroc' }}</li>
-            </ul>
-
-            <!-- 7. Color Selector + Unified COD Offer Card + Qty & CTA Row -->
-            <div class="ql-color-section">
-                <div class="ql-color-meta">
-                    <span>{{ $isRtl ? 'اللون المختار' : 'Teinte' }} — <strong id="pdpColorName">{{ $defaultVariant?->color?->getName($locale) }}</strong></span>
-                </div>
-                <div class="ql-swatch-row">
-                    @foreach($activeVariants as $variant)
-                        @php
-                            $vStock = (int) $variant->stock_quantity;
-                            $vColor = $variant->color?->getName($locale);
-                        @endphp
-                        <button
-                            type="button"
-                            class="ql-swatch {{ $defaultVariant && $defaultVariant->id === $variant->id ? 'active' : '' }} {{ $vStock <= 0 && ! $allowPreorder ? 'is-out' : '' }}"
-                            data-pdp-variant="{{ $variant->id }}"
-                            data-pdp-color-label="{{ $vColor }}"
-                            data-pdp-variant-stock="{{ $vStock }}"
-                            data-pdp-variant-image="{{ $variant->variant_image ? $product->imageUrl($variant->variant_image) : '' }}"
-                            title="{{ $vColor }}"
-                            aria-label="{{ $vColor }}"
-                        >
-                            <span class="ql-swatch-fill" style="background:{{ $variant->color?->hex_code ?? '#30231F' }}"></span>
-                        </button>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Structured Quiet-Luxury COD Offer Box -->
-            <div class="ql-offer-card">
-                <div class="ql-offer-top">
-                    <div class="ql-offer-title">
-                        <span class="ql-radio-dot"></span>
-                        <strong>{{ $isRtl ? 'طلب مباشر · الدفع عند الاستلام' : 'Commande directe · Paiement à la livraison' }}</strong>
-                    </div>
-                    <strong class="ql-offer-price" id="pdpOfferPrice">{{ $formattedPrice }}</strong>
-                </div>
-                <div class="ql-offer-pillars">
-                    <span class="{{ $pdpFreeShipping ? 'is-free' : '' }}">
-                        {{ $pdpFreeShipping ? ($isRtl ? 'التوصيل بالمجان' : 'Livraison offerte') : ($isRtl ? "توصيل ({$pdpShippingDays})" : "Livraison ({$pdpShippingDays})") }}
-                    </span>
-                    <span>{{ $isRtl ? 'فحص قبل الدفع' : 'Vérification à réception' }}</span>
-                    <span>{{ $isRtl ? 'استبدال 7 أيام' : 'Échange 7 jours' }}</span>
-                </div>
-            </div>
-
-            @if($isPreorderDefault)
-                <p class="ql-preorder-line">{{ $preorderNote }}</p>
-            @endif
-
-            <!-- Qty Stepper + Full-Width Primary CTA on One Clean Row -->
-            <div class="ql-buy-row">
-                <div class="ql-qty-box" aria-label="{{ $isRtl ? 'الكمية' : 'Quantité' }}">
-                    <button type="button" id="pdpQtyMinus" aria-label="{{ $isRtl ? 'نقصان' : 'Moins' }}">−</button>
-                    <span id="pdpQtyVal">1</span>
-                    <button type="button" id="pdpQtyPlus" aria-label="{{ $isRtl ? 'زيادة' : 'Plus' }}">+</button>
-                </div>
-
-                <button
-                    type="button"
-                    class="ql-btn-primary"
-                    id="pdpBuyNowBtn"
-                    data-selected-variant="{{ $defaultVariant?->id }}"
-                    data-product-name="{{ $product->localized('name', $locale) }}"
-                    data-product-price="{{ $unitPrice }}"
-                    data-product-image="{{ $product->imageUrl($product->primary_image) }}"
-                    @disabled(! $canBuyDefault || ! $defaultVariant)
-                >
-                    @if($defaultStock > 0)
-                        {{ $isRtl ? "اطلبي الآن · {$formattedPrice}" : "Commander · {$formattedPrice}" }}
-                    @elseif($allowPreorder)
-                        {{ $isRtl ? "احجزي الآن · {$formattedPrice}" : "Réserver · {$formattedPrice}" }}
-                    @else
-                        {{ $isRtl ? 'نفد المخزون' : 'Rupture de stock' }}
-                    @endif
-                </button>
-            </div>
-
-            <div class="ql-secondary-actions">
-                <button
-                    type="button"
-                    class="ql-btn-ghost"
-                    id="pdpAddBagBtn"
-                    data-selected-variant="{{ $defaultVariant?->id }}"
-                    @disabled(! $canBuyDefault || ! $defaultVariant)
-                >
-                    {{ $isPreorderDefault ? ($isRtl ? 'إضافة للحجز' : 'Précommander') : ($isRtl ? 'أضيفي إلى الحقيبة' : 'Ajouter au panier') }}
-                </button>
-                <a
-                    class="ql-btn-ghost"
-                    href="https://wa.me/{{ $whatsapp }}?text={{ urlencode('Bonjour ADRIN, je souhaite des renseignements sur ' . $product->name_fr) }}"
-                    target="_blank"
-                    rel="noopener"
-                >
-                    {{ $isRtl ? 'استشارة واتساب' : 'Conciergerie WhatsApp' }}
-                </a>
-            </div>
-
-            <!-- 8. Complimentary Gift Dashed Quiet-Luxury Frame -->
-            <div class="ql-gift-card">
-                <div class="ql-gift-ico" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
-                        <path d="M5 9h14l1 12H4L5 9Z"/><path d="M9 9V6.5a3 3 0 0 1 6 0V9"/>
-                    </svg>
-                </div>
-                <div>
-                    <strong>{{ $isRtl ? 'كيس الحماية الفاخر ADRIN مجاناً' : 'Pochon de protection ADRIN offert' }}</strong>
-                    <span>{{ $isRtl ? 'تُسلّم كل حقيبة في كيس قطني أنيق يحفظها وجاهز للإهداء.' : 'Chaque pièce est livrée dans son pochon en coton ADRIN, prêt à offrir.' }}</span>
-                </div>
-            </div>
-
-            <!-- Refined Editorial Accordions -->
-            <div class="ql-accordions">
-                <details>
-                    <summary>
-                        <span>{{ $isRtl ? 'التفاصيل والأبعاد' : 'Détails & Dimensions' }}</span>
-                        <span class="ql-acc-icon"></span>
-                    </summary>
-                    <div class="ql-acc-body">
-                        <p class="ql-desc-lead">{{ $product->localized('description', $locale) }}</p>
-                        <dl class="ql-spec-list">
-                            @if($product->localized('dimensions', $locale))
-                                <div><dt>{{ $isRtl ? 'الأبعاد' : 'Dimensions' }}</dt><dd>{{ $product->localized('dimensions', $locale) }}</dd></div>
-                            @endif
-                            @if($product->localized('materials', $locale))
-                                <div><dt>{{ $isRtl ? 'الخامات' : 'Matières' }}</dt><dd>{{ $product->localized('materials', $locale) }}</dd></div>
-                            @endif
-                            @if($product->localized('interior', $locale))
-                                <div><dt>{{ $isRtl ? 'التنظيم الداخلي' : 'Intérieur' }}</dt><dd>{{ $product->localized('interior', $locale) }}</dd></div>
-                            @endif
-                        </dl>
-                    </div>
-                </details>
-
-                <details>
-                    <summary>
-                        <span>{{ $isRtl ? 'التوصيل والدفع عند الاستلام' : 'Livraison & Paiement' }}</span>
-                        <span class="ql-acc-icon"></span>
-                    </summary>
-                    <div class="ql-acc-body">
-                        <p>
-                            @if($pdpFreeShipping)
-                                {{ $isRtl ? "التوصيل بالمجان إلى جميع مدن المغرب ({$pdpShippingDays}). يمكنكِ فحص حقيبتك عند الاستلام قبل الدفع نقداً للموزع، مع إمكانية الاستبدال خلال 7 أيام." : "Livraison offerte partout au Maroc ({$pdpShippingDays}). Réglez en espèces à la réception après vérification de votre colis. Échange facilité sous 7 jours." }}
+            <!-- HIGH-CONTRAST STICKY CONVERSION PANEL -->
+            <div class="apdp-panel">
+                <!-- Kicker + Elegant Limited Stock Indicator -->
+                <div class="apdp-meta-row">
+                    <span class="apdp-collection-kicker">{{ strtoupper($product->collection?->name_fr ?? 'SIGNATURE') }} · ADRIN</span>
+                    <span class="apdp-scarcity-pill {{ ! $canBuyDefault ? 'is-out' : '' }}" id="apdpScarcityPill">
+                        <span class="apdp-scarcity-dot"></span>
+                        <span id="apdpScarcityText">
+                            @if($defaultStock > 0 && $defaultStock <= 5)
+                                {{ $isRtl ? "بقيت {$defaultStock} قطع فقط بهذا اللون" : "Dernières pièces · {$defaultStock} restante(s)" }}
+                            @elseif($defaultStock > 5)
+                                {{ $isRtl ? "إصدار محدود · {$defaultStock} قطعة متوفرة" : "Édition atelier · {$defaultStock} disponible(s)" }}
+                            @elseif($allowPreorder)
+                                {{ $isRtl ? 'متاح للحجز المسبق' : 'Ouvert sur réservation' }}
                             @else
-                                {{ $isRtl ? "توصيل سريع إلى جميع مدن المغرب ({$pdpShippingDays}). الدفع نقداً عند الاستلام بعد فحص الطرد، مع إمكانية الاستبدال خلال 7 أيام." : "Expédition rapide partout au Maroc ({$pdpShippingDays}). Paiement en espèces à la livraison après vérification du colis. Échange facilité sous 7 jours." }}
+                                {{ $isRtl ? 'نفد المخزون' : 'Rupture de stock' }}
                             @endif
-                        </p>
-                    </div>
-                </details>
-
-                <details>
-                    <summary>
-                        <span>{{ $isRtl ? 'العناية ومشغل الدار' : 'Entretien & Savoir-faire' }}</span>
-                        <span class="ql-acc-icon"></span>
-                    </summary>
-                    <div class="ql-acc-body">
-                        <p>{{ $product->localized('functional_details', $locale) }} {{ $product->localized('care', $locale) }}</p>
-                    </div>
-                </details>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Quiet Luxury Approved Customer Reviews & Moderated Submission -->
-<section class="ql-reviews-section section-sand" id="pdpReviews">
-    <div class="container ql-reviews-container">
-        <div class="ql-reviews-head">
-            <div>
-                <span class="section-index">{{ $isRtl ? 'آراء زبونات الدار' : 'AVIS CLIENTES' }}</span>
-                <h2 class="editorial-h2" style="margin-bottom:0.35rem;">
-                    {{ $reviewsCount > 0
-                        ? ($isRtl ? "تقييمات موثّقة ({$reviewsCount})" : "Témoignages ({$reviewsCount})")
-                        : ($isRtl ? 'شاركي تجربتكِ مع ADRIN' : 'Partagez votre expérience ADRIN') }}
-                </h2>
-                @if($reviewsCount > 0)
-                    <div class="ql-reviews-summary">
-                        <span class="ql-stars">
-                            @for($s = 1; $s <= 5; $s++)
-                                <span class="{{ $s <= round($avgRating) ? 'is-filled' : '' }}">★</span>
-                            @endfor
                         </span>
-                        <strong>{{ number_format($avgRating, 1) }} / 5</strong>
-                    </div>
-                @endif
-            </div>
-            <button type="button" class="ql-btn-ghost ql-write-review-btn" id="toggleReviewFormBtn">
-                {{ $isRtl ? 'أضيفي تقييمكِ' : 'Écrire un avis' }}
-            </button>
-        </div>
-
-        <!-- Moderated Review Form (Published only after Admin Approval) -->
-        <form id="pdpReviewForm" class="ql-review-form" hidden>
-            <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;" aria-hidden="true" />
-
-            <div class="ql-rf-rating">
-                <label>{{ $isRtl ? 'تقييمكِ للحقيبة *' : 'Votre note *' }}</label>
-                <div class="ql-star-picker" id="reviewStarPicker" data-selected="5">
-                    @for($s = 1; $s <= 5; $s++)
-                        <button type="button" class="ql-star-btn active" data-star-val="{{ $s }}" aria-label="{{ $s }} / 5">★</button>
-                    @endfor
+                    </span>
                 </div>
-                <input type="hidden" id="reviewRatingInput" value="5" />
-            </div>
 
-            <div class="ql-rf-grid">
-                <label>
-                    <span>{{ $isRtl ? 'الاسم *' : 'Votre nom *' }}</span>
-                    <input type="text" id="reviewNameInput" required placeholder="{{ $isRtl ? 'مثال: سلمى ب.' : 'Ex : Salma B.' }}" />
-                </label>
-                <label>
-                    <span>{{ $isRtl ? 'المدينة (اختياري)' : 'Ville (optionnel)' }}</span>
-                    <input type="text" id="reviewCityInput" placeholder="{{ $isRtl ? 'الدار البيضاء، الرباط...' : 'Casablanca, Rabat...' }}" />
-                </label>
-            </div>
-
-            <label class="ql-rf-full">
-                <span>{{ $isRtl ? 'تعليقكِ *' : 'Votre avis *' }}</span>
-                <textarea id="reviewCommentInput" rows="3" required minlength="6" placeholder="{{ $isRtl ? 'شاركي رأيكِ في الخامة، الحجم، وجودة التوصيل...' : 'Partagez votre ressenti sur les finitions, la capacité, la livraison...' }}"></textarea>
-            </label>
-
-            <div id="reviewFormFeedback" class="ql-rf-feedback" hidden></div>
-
-            <div class="ql-rf-foot">
-                <span class="ql-rf-note">{{ $isRtl ? 'يُراجع التقييم ويُنشر بعد الموافقة لضمان المصداقية.' : 'Les avis sont publiés après validation par notre équipe.' }}</span>
-                <button type="submit" class="ql-btn-primary ql-rf-submit" id="reviewSubmitBtn">
-                    {{ $isRtl ? 'إرسال التقييم' : 'Envoyer mon avis' }}
-                </button>
-            </div>
-        </form>
-
-        <!-- Approved Reviews List -->
-        @if($reviewsCount > 0)
-            <div class="ql-reviews-grid">
-                @foreach($approvedReviews as $rev)
-                    <article class="ql-review-card">
-                        <div class="ql-rev-top">
-                            <span class="ql-stars">
+                <!-- Bold Title + Editorial Italic Sub + Price & Rating -->
+                <div class="apdp-heading-block">
+                    <h1 class="apdp-title">{{ $product->localized('name', $locale) }}</h1>
+                    @if($editorialSub)
+                        <p class="apdp-editorial-sub">{{ $editorialSub }}</p>
+                    @endif
+                    <div class="apdp-price-rating-row">
+                        <span class="apdp-price-main">{{ $formattedPrice }}</span>
+                        <a href="#pdpReviews" class="apdp-rating-chip">
+                            <span class="apdp-stars" aria-hidden="true">
                                 @for($s = 1; $s <= 5; $s++)
-                                    <span class="{{ $s <= (int) $rev->rating ? 'is-filled' : '' }}">★</span>
+                                    <span class="{{ $reviewsCount > 0 && $s <= round($avgRating) ? 'is-on' : '' }}">★</span>
                                 @endfor
                             </span>
-                            @if($rev->is_verified)
-                                <span class="ql-verified-tag">✓ {{ $isRtl ? 'شراء موثّق' : 'Achat vérifié' }}</span>
+                            @if($reviewsCount > 0)
+                                <span>{{ number_format($avgRating, 1) }} ({{ $reviewsCount }})</span>
+                            @else
+                                <span>{{ $isRtl ? 'تقييمات الزبونات' : 'Avis clientes' }}</span>
                             @endif
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Bold Color Swatches -->
+                <div class="apdp-swatches-block">
+                    <div class="apdp-block-label">
+                        <span>{{ $isRtl ? 'اختاري اللون' : 'Teinte sélectionnée' }}</span>
+                        <strong id="apdpColorName">{{ $defaultVariant?->color?->getName($locale) }}</strong>
+                    </div>
+                    <div class="apdp-swatch-list">
+                        @foreach($activeVariants as $variant)
+                            @php
+                                $vStock = (int) $variant->stock_quantity;
+                                $vColor = $variant->color?->getName($locale);
+                            @endphp
+                            <button
+                                type="button"
+                                class="apdp-swatch {{ $defaultVariant && $defaultVariant->id === $variant->id ? 'active' : '' }} {{ $vStock <= 0 && ! $allowPreorder ? 'is-out' : '' }}"
+                                data-apdp-variant="{{ $variant->id }}"
+                                data-apdp-color="{{ $vColor }}"
+                                data-apdp-stock="{{ $vStock }}"
+                                data-apdp-image="{{ $variant->variant_image ? $product->imageUrl($variant->variant_image) : '' }}"
+                            >
+                                <span class="apdp-swatch-dot" style="background:{{ $variant->color?->hex_code ?? '#30231F' }}"></span>
+                                <span>{{ $vColor }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Interactive Duo Offer (1 Piece vs 2 Pieces -10% Server-Enforced) -->
+                @if($duo['enabled'])
+                <div class="apdp-tiers" role="radiogroup" aria-label="{{ $isRtl ? 'خيارات الطلب' : 'Options de commande' }}">
+                    <button type="button" class="apdp-tier-card active" data-apdp-tier-qty="1">
+                        <div class="apdp-tier-left">
+                            <span class="apdp-tier-radio"></span>
+                            <div>
+                                <div class="apdp-tier-name">{{ $isRtl ? 'قطعة واحدة' : '1 Pièce · Signature' }}</div>
+                                <span class="apdp-tier-sub">{{ $isRtl ? 'مع كيس الحماية الفاخر ADRIN مجاناً' : 'Pochon en coton ADRIN offert' }}</span>
+                            </div>
                         </div>
-                        <p class="ql-rev-comment">« {{ $rev->comment }} »</p>
-                        <div class="ql-rev-author">
-                            <strong>{{ $rev->customer_name }}</strong>
-                            @if($rev->city)
-                                <span>· {{ $rev->city }}</span>
+                        <div class="apdp-tier-prices">
+                            <span class="apdp-tier-now">{{ $formattedPrice }}</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="apdp-tier-card" data-apdp-tier-qty="{{ $duoQty }}">
+                        <div class="apdp-tier-left">
+                            <span class="apdp-tier-radio"></span>
+                            <div>
+                                <div class="apdp-tier-name">
+                                    <span>{{ $isRtl ? "قطعتان · عرض خاص" : "{$duoQty} Pièces · Offre Duo" }}</span>
+                                    <span class="apdp-duo-tag">−{{ (int) $duoPct }}%</span>
+                                </div>
+                                <span class="apdp-tier-sub">
+                                    {!! $isRtl
+                                        ? "وفّري <strong>" . number_format($duoDiscount, 0, ',', ' ') . " MAD</strong> تلقائياً عند الطلب"
+                                        : "Économisez <strong>" . number_format($duoDiscount, 0, ',', ' ') . " MAD</strong> immédiatement" !!}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="apdp-tier-prices">
+                            <span class="apdp-tier-now">{{ number_format($duoFinal, 0, ',', ' ') }} MAD</span>
+                            <span class="apdp-tier-was">{{ number_format($duoRaw, 0, ',', ' ') }} MAD</span>
+                        </div>
+                    </button>
+                </div>
+                @endif
+
+                <!-- Dynamic Estimated Delivery Date Box -->
+                <div class="apdp-delivery-eta">
+                    <div class="apdp-eta-left">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+                        </svg>
+                        <div>
+                            {!! $isRtl
+                                ? "اطلبي اليوم ← التوصيل المتوقع <strong>{$etaText}</strong>"
+                                : "Commandez aujourd’hui → Livraison estimée <strong>{$etaText}</strong>" !!}
+                        </div>
+                    </div>
+                    @if($pdpFreeShipping)
+                        <span class="apdp-eta-free">{{ $isRtl ? 'مجاني' : 'Gratuit' }}</span>
+                    @endif
+                </div>
+
+                <!-- High-Impact Primary CTA + Secondary Split -->
+                <div class="apdp-cta-stack">
+                    <button type="button" class="apdp-btn-buy" id="apdpBuyBtn" @disabled(! $canBuyDefault || ! $defaultVariant)>
+                        <span id="apdpBuyLabel">
+                            {{ $defaultStock > 0
+                                ? ($isRtl ? 'اطلبي الآن · الدفع عند الاستلام' : 'Commander · Paiement à la livraison')
+                                : ($allowPreorder ? ($isRtl ? 'احجزي الآن · الدفع عند الاستلام' : 'Réserver · Paiement à la livraison') : ($isRtl ? 'نفد المخزون' : 'Rupture de stock')) }}
+                        </span>
+                        <span class="apdp-btn-buy-price" id="apdpBuyPrice">{{ $canBuyDefault ? "{$formattedPrice} →" : '' }}</span>
+                    </button>
+
+                    <div class="apdp-secondary-row">
+                        <button type="button" class="apdp-btn-outline" id="apdpAddBagBtn" @disabled(! $canBuyDefault || ! $defaultVariant)>
+                            + {{ $isRtl ? 'أضيفي إلى السلة' : 'Ajouter au panier' }}
+                        </button>
+                        <a
+                            class="apdp-btn-outline"
+                            href="https://wa.me/{{ $whatsapp }}?text={{ urlencode('Bonjour ADRIN, je souhaite des renseignements sur ' . $product->name_fr) }}"
+                            target="_blank"
+                            rel="noopener"
+                        >
+                            {{ $isRtl ? 'استشارة واتساب' : 'WhatsApp Atelier' }}
+                        </a>
+                    </div>
+
+                    <div class="apdp-cod-micro">
+                        <span>✓ {{ $isRtl ? '0 درهم مقدماً' : '0 MAD à avancer' }}</span>
+                        <span>✓ {{ $isRtl ? 'فحص الحقيبة قبل الدفع' : 'Vérification avant paiement' }}</span>
+                        <span>✓ {{ $isRtl ? 'استبدال خلال 7 أيام' : 'Échange 7 jours' }}</span>
+                    </div>
+                </div>
+
+                <!-- Near-CTA Customer Review Spotlight (Real Approved Review or Atelier Proof) -->
+                @if($topReview)
+                <div class="apdp-proof-card">
+                    <img
+                        src="{{ $topReview->photo ? $product->imageUrl($topReview->photo) : $leadImg }}"
+                        alt="{{ $topReview->customer_name }}"
+                        class="apdp-proof-avatar"
+                        loading="lazy"
+                    />
+                    <div class="apdp-proof-body">
+                        <div class="apdp-stars" aria-hidden="true">
+                            @for($s = 1; $s <= 5; $s++)
+                                <span class="{{ $s <= (int) $topReview->rating ? 'is-on' : '' }}">★</span>
+                            @endfor
+                        </div>
+                        <p class="apdp-proof-quote">« {{ \Illuminate\Support\Str::limit($topReview->comment, 95) }} »</p>
+                        <div class="apdp-proof-meta">
+                            <span><strong>{{ $topReview->customer_name }}</strong>{{ $topReview->city ? " · {$topReview->city}" : '' }}</span>
+                            <a href="#pdpReviews">{{ $isRtl ? "كل الآراء ({$reviewsCount})" : "Tous les avis ({$reviewsCount}) →" }}</a>
+                        </div>
+                    </div>
+                </div>
+                @else
+                <div class="apdp-proof-card">
+                    <img src="{{ asset('images/adrin/adrin-atelier.jpg') }}" alt="Atelier ADRIN" class="apdp-proof-avatar" loading="lazy" />
+                    <div class="apdp-proof-body">
+                        <p class="apdp-proof-quote" style="margin-top:0;">
+                            {{ $isRtl ? 'تُسلّم كل حقيبة في كيس الحماية القطني ADRIN بعد فحص جودة دقيق داخل مشغلنا بالمغرب.' : 'Chaque sac est contrôlé à la main dans notre atelier marocain et livré dans son pochon ADRIN.' }}
+                        </p>
+                        <div class="apdp-proof-meta">
+                            <span><strong>ADRIN · Maroc</strong></span>
+                            <a href="#pdpReviews">{{ $isRtl ? 'أضيفي أول تقييم ←' : 'Écrire le 1er avis →' }}</a>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
+                <!-- Crisp Architectural Accordions -->
+                <div class="apdp-accordions">
+                    <details>
+                        <summary>
+                            <span>{{ $isRtl ? 'التفاصيل والأبعاد' : 'Détails & Dimensions' }}</span>
+                            <span class="apdp-acc-plus"></span>
+                        </summary>
+                        <div class="apdp-acc-content">
+                            <p style="margin:0;">{{ $product->localized('description', $locale) }}</p>
+                            <dl class="apdp-spec-dl">
+                                @if($product->localized('dimensions', $locale))
+                                    <div><dt>{{ $isRtl ? 'الأبعاد' : 'Dimensions' }}</dt><dd>{{ $product->localized('dimensions', $locale) }}</dd></div>
+                                @endif
+                                @if($product->localized('materials', $locale))
+                                    <div><dt>{{ $isRtl ? 'الخامات' : 'Matières' }}</dt><dd>{{ $product->localized('materials', $locale) }}</dd></div>
+                                @endif
+                                @if($product->localized('interior', $locale))
+                                    <div><dt>{{ $isRtl ? 'التنظيم الداخلي' : 'Intérieur' }}</dt><dd>{{ $product->localized('interior', $locale) }}</dd></div>
+                                @endif
+                            </dl>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary>
+                            <span>{{ $isRtl ? 'التوصيل والدفع عند الاستلام' : 'Livraison & Paiement COD' }}</span>
+                            <span class="apdp-acc-plus"></span>
+                        </summary>
+                        <div class="apdp-acc-content">
+                            <p style="margin:0;">
+                                {{ $pdpFreeShipping
+                                    ? ($isRtl ? "التوصيل بالمجان إلى جميع مدن المغرب. افحصي حقيبتكِ قبل الدفع نقداً عند الاستلام، مع استبدال مجاني خلال 7 أيام." : "Livraison offerte partout au Maroc. Vérifiez votre sac à la réception avant de régler en espèces. Échange sous 7 jours.")
+                                    : ($isRtl ? "توصيل سريع إلى جميع مدن المغرب. افحصي حقيبتكِ عند الاستلام ثم ادفعي نقداً للموزع، مع إمكانية الاستبدال خلال 7 أيام." : "Livraison rapide partout au Maroc. Contrôlez votre colis à la réception puis réglez en espèces au livreur. Échange sous 7 jours.") }}
+                            </p>
+                        </div>
+                    </details>
+
+                    <details>
+                        <summary>
+                            <span>{{ $isRtl ? 'العناية والضمان' : 'Entretien & Savoir-faire' }}</span>
+                            <span class="apdp-acc-plus"></span>
+                        </summary>
+                        <div class="apdp-acc-content">
+                            <p style="margin:0;">{{ $product->localized('functional_details', $locale) }} {{ $product->localized('care', $locale) }}</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DRAMATIC OBSIDIAN SECTION: « POURQUOI ADRIN » / « لماذا ADRIN » WITH EDITORIAL PHOTOS -->
+    <section class="apdp-why-section">
+        <div class="container">
+            <div class="apdp-why-head">
+                <div>
+                    <span class="apdp-why-kicker">{{ $isRtl ? 'توقيع الدار · المغرب' : 'MANIFESTE · MAISON ADRIN' }}</span>
+                    <h2 class="apdp-why-title">{{ $isRtl ? 'لماذا تختار النساء ADRIN' : 'Pourquoi ADRIN' }}</h2>
+                </div>
+                <p class="apdp-why-lead">
+                    {{ $isRtl ? 'حقائب معمارية بتفاصيل دقيقة، صُمّمت لتمنحكِ حضوراً لافتاً وراحة يومية حقيقية دون مبالغة.' : 'Une maroquinerie contemporaine pensée pour l’allure et le quotidien : lignes franches, volume maîtrisé, finitions atelier.' }}
+                </p>
+            </div>
+
+            <div class="apdp-why-grid">
+                <article class="apdp-why-card">
+                    <div class="apdp-why-photo">
+                        <img src="{{ asset('images/adrin/adrin-atelier.jpg') }}" alt="Atelier ADRIN Maroc" loading="lazy" />
+                        <span class="apdp-why-num">01</span>
+                    </div>
+                    <h3>{{ $isRtl ? 'حِرفة مغربية في سلاسل محدودة' : 'Façonné en série limitée' }}</h3>
+                    <p>{{ $isRtl ? 'كل حقيبة تُقصّ وتُخاط بعناية داخل مشغلنا بالمغرب لضمان ثبات الشكل وجودة الخياطة.' : 'Chaque pièce est montée à la main dans notre atelier marocain avec un contrôle finition avant expédition.' }}</p>
+                </article>
+
+                <article class="apdp-why-card">
+                    <div class="apdp-why-photo">
+                        <img src="{{ asset('images/adrin/hero-campaign-1.jpg') }}" alt="Volume ADRIN 14 pouces" loading="lazy" />
+                        <span class="apdp-why-num">02</span>
+                    </div>
+                    <h3>{{ $isRtl ? 'حجم ذكي لحاسوبكِ ويومكِ' : 'Volume 14" & ligne sculpturale' }}</h3>
+                    <p>{{ $isRtl ? 'يتسع لحاسوب 14 بوصة ومستلزماتكِ اليومية مع سحاب علوي محكم دون أن يفقد أناقته.' : 'Calibré pour accueillir un ordinateur 14 pouces et vos essentiels tout en conservant sa tenue architecturale.' }}</p>
+                </article>
+
+                <article class="apdp-why-card">
+                    <div class="apdp-why-photo">
+                        <img src="{{ asset('images/adrin/adrin-hero.jpg') }}" alt="Livraison et vérification ADRIN" loading="lazy" />
+                        <span class="apdp-why-num">03</span>
+                    </div>
+                    <h3>{{ $isRtl ? 'ثقة تامة · افحصي قبل الدفع' : 'Zéro risque à la livraison' }}</h3>
+                    <p>{{ $isRtl ? 'تصل حقيبتكِ في كيس الحماية الفاخر، تفحصينها بنفسكِ ثم تدفعين نقداً عند الاستلام.' : 'Livrée dans son pochon de protection ADRIN : contrôlez la pièce à l’arrivée avant de régler en espèces.' }}</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODERATED CUSTOMER REVIEWS (APPROVED BY ADMIN ONLY) -->
+    <section class="apdp-reviews-section" id="pdpReviews">
+        <div class="container">
+            <div class="apdp-reviews-head">
+                <div>
+                    <span class="apdp-collection-kicker" style="display:block;margin-bottom:0.35rem;">{{ $isRtl ? 'تقييمات موثّقة' : 'AVIS CLIENTES' }}</span>
+                    <h2 class="apdp-reviews-title">
+                        {{ $reviewsCount > 0
+                            ? ($isRtl ? "آراء الزبونات ({$reviewsCount})" : "Elles portent ADRIN ({$reviewsCount})")
+                            : ($isRtl ? 'شاركي رأيكِ بعد الاستلام' : 'Partagez votre avis') }}
+                    </h2>
+                </div>
+                <button type="button" class="apdp-btn-outline" id="apdpToggleReviewBtn">
+                    {{ $isRtl ? '+ أضيفي تقييمكِ' : '+ Écrire un avis' }}
+                </button>
+            </div>
+
+            <form id="apdpReviewForm" class="apdp-review-form" hidden>
+                <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;" aria-hidden="true" />
+                <div>
+                    <label style="margin-bottom:0.35rem;">{{ $isRtl ? 'التقييم *' : 'Votre note *' }}</label>
+                    <div class="apdp-star-picker" id="apdpStarPicker">
+                        @for($s = 1; $s <= 5; $s++)
+                            <button type="button" class="apdp-star-btn active" data-star="{{ $s }}" aria-label="{{ $s }}/5">★</button>
+                        @endfor
+                    </div>
+                    <input type="hidden" id="apdpRevRating" value="5" />
+                </div>
+
+                <div class="apdp-rf-row">
+                    <label>
+                        <span>{{ $isRtl ? 'الاسم *' : 'Nom *' }}</span>
+                        <input type="text" id="apdpRevName" required placeholder="{{ $isRtl ? 'سلمى ب.' : 'Salma B.' }}" />
+                    </label>
+                    <label>
+                        <span>{{ $isRtl ? 'المدينة' : 'Ville' }}</span>
+                        <input type="text" id="apdpRevCity" placeholder="{{ $isRtl ? 'الدار البيضاء، الرباط...' : 'Casablanca, Rabat...' }}" />
+                    </label>
+                </div>
+
+                <label>
+                    <span>{{ $isRtl ? 'تعليقكِ *' : 'Votre commentaire *' }}</span>
+                    <textarea id="apdpRevComment" rows="3" required minlength="6" placeholder="{{ $isRtl ? 'كيف كانت جودة الحقيبة والتوصيل؟' : 'Parlez-nous des finitions, de la taille et de la livraison...' }}"></textarea>
+                </label>
+
+                <div id="apdpRevFeedback" class="apdp-rf-feedback" hidden></div>
+
+                <div class="apdp-rf-foot">
+                    <span style="font-size:0.76rem;color:var(--apdp-muted);">{{ $isRtl ? 'يُنشر التقييم بعد المراجعة والموافقة من الإدارة.' : 'Publié sur la boutique après validation par notre équipe.' }}</span>
+                    <button type="submit" class="apdp-btn-buy" id="apdpRevSubmit" style="width:auto;padding:0.85rem 1.75rem;">
+                        <span>{{ $isRtl ? 'إرسال التقييم' : 'Envoyer mon avis' }}</span>
+                    </button>
+                </div>
+            </form>
+
+            @if($reviewsCount > 0)
+                <div class="apdp-reviews-grid">
+                    @foreach($approvedReviews as $rev)
+                        <article class="apdp-rev-card">
+                            <div class="apdp-rev-top">
+                                <span class="apdp-stars" aria-hidden="true">
+                                    @for($s = 1; $s <= 5; $s++)
+                                        <span class="{{ $s <= (int) $rev->rating ? 'is-on' : '' }}">★</span>
+                                    @endfor
+                                </span>
+                                @if($rev->is_verified)
+                                    <span class="apdp-rev-verified">✓ {{ $isRtl ? 'شراء موثّق' : 'Achat vérifié' }}</span>
+                                @endif
+                            </div>
+                            @if($rev->photo)
+                                <img src="{{ $product->imageUrl($rev->photo) }}" alt="{{ $rev->customer_name }}" class="apdp-rev-photo" loading="lazy" />
                             @endif
-                        </div>
-                    </article>
+                            <p class="apdp-rev-text">« {{ $rev->comment }} »</p>
+                            <div class="apdp-rev-author">
+                                <strong>{{ $rev->customer_name }}</strong>{{ $rev->city ? " · {$rev->city}" : '' }}
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <p style="margin:0;font-size:0.88rem;color:var(--apdp-muted);">
+                    {{ $isRtl ? 'لا توجد تقييمات منشورة بعد. كوني أول من يشارك تجربته!' : 'Aucun avis publié pour le moment. Soyez la première à partager votre expérience.' }}
+                </p>
+            @endif
+        </div>
+    </section>
+
+    <!-- RELATED CREATIONS -->
+    <section class="apdp-related">
+        <div class="container">
+            <div class="editorial-head-row">
+                <div>
+                    <span class="apdp-collection-kicker" style="display:block;margin-bottom:0.35rem;">{{ $isRtl ? 'اكتشفي أيضاً' : 'CONTINUITÉ' }}</span>
+                    <h2 class="apdp-reviews-title">{{ $isRtl ? 'تصاميم أخرى من ADRIN' : 'Autres silhouettes ADRIN' }}</h2>
+                </div>
+            </div>
+            <div class="signature-grid">
+                @foreach($related as $rel)
+                    @include('storefront._product-card', ['product' => $rel])
                 @endforeach
             </div>
-        @else
-            <p class="ql-reviews-empty">
-                {{ $isRtl ? 'لا توجد تقييمات منشورة بعد لهذا التصميم. كوني أول من يشارك تجربته!' : 'Aucun avis publié pour le moment. Soyez la première à partager votre expérience.' }}
-            </p>
-        @endif
-    </div>
-</section>
+        </div>
+    </section>
 
-<!-- Editorial Atelier Story -->
-<section class="pdp-story section-ivory">
-    <div class="container pdp-story-grid">
-        <div>
-            <span class="section-index">{{ $isRtl ? 'قصة التصميم' : 'L’HISTOIRE DU VOLUME' }}</span>
-            <h2 class="editorial-h2">{{ $isRtl ? 'مصممة لتدوم، مشغولة في المغرب.' : 'Pensé pour durer, façonné au Maroc.' }}</h2>
-            <p class="editorial-body">{{ $product->localized('story', $locale) }}</p>
+    <!-- HIGH-CONTRAST STICKY MOBILE BUY BAR -->
+    <div class="apdp-sticky-bar" id="apdpStickyBar">
+        <div class="apdp-sticky-meta">
+            <span class="apdp-sticky-name">{{ $product->localized('name', $locale) }} · <em id="apdpStickyColor">{{ $defaultVariant?->color?->getName($locale) }}</em></span>
+            <span class="apdp-sticky-price">
+                <span id="apdpStickyPriceVal">{{ $formattedPrice }}</span>
+                <span class="apdp-sticky-save" id="apdpStickySave" hidden>−{{ (int) $duoPct }}%</span>
+            </span>
         </div>
-        <div style="aspect-ratio:4/3;overflow:hidden;">
-            <img src="{{ asset('images/adrin/adrin-atelier.jpg') }}" alt="Atelier ADRIN" class="espresso-grade" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
-        </div>
+        <button type="button" class="apdp-sticky-cta" id="apdpStickyCta" @disabled(! $canBuyDefault || ! $defaultVariant)>
+            {{ $defaultStock > 0 ? ($isRtl ? 'اطلبي الآن ←' : 'Commander →') : ($allowPreorder ? ($isRtl ? 'احجزي الآن' : 'Réserver') : ($isRtl ? 'نفد المخزون' : 'Épuisé')) }}
+        </button>
     </div>
-</section>
-
-<!-- Related Products -->
-<section class="pdp-related section-sand">
-    <div class="container">
-        <div class="editorial-head-row">
-            <div>
-                <span class="section-index">{{ $isRtl ? 'اكتشفي أيضاً' : 'CONTINUITÉ' }}</span>
-                <h2 class="editorial-h2">{{ $isRtl ? 'تصاميم أخرى من ADRIN' : 'Autres volumes ADRIN' }}</h2>
-            </div>
-        </div>
-        <div class="signature-grid">
-            @foreach($related as $rel)
-                @include('storefront._product-card', ['product' => $rel])
-            @endforeach
-        </div>
-    </div>
-</section>
-
-<!-- Mobile Sticky Purchase Bar -->
-<div class="pdp-mobile-sticky" id="pdpMobileSticky">
-    <div class="sticky-price-col">
-        <span>{{ $product->localized('name', $locale) }} · <em id="stickyColorLabel">{{ $defaultVariant?->color?->getName($locale) }}</em></span>
-        <strong id="stickyPdpPrice">{{ $formattedPrice }}</strong>
-    </div>
-    <button type="button" class="btn-editorial btn-espresso" id="stickyPdpBuyBtn" @disabled(! $canBuyDefault || ! $defaultVariant)>
-        @if($defaultStock > 0)
-            {{ $isRtl ? 'اطلبي الآن' : 'Commander' }}
-        @elseif($allowPreorder)
-            {{ $isRtl ? 'احجزي الآن' : 'Réserver' }}
-        @else
-            {{ $isRtl ? 'نفد المخزون' : 'Rupture' }}
-        @endif
-    </button>
 </div>
 @endsection
 
 @push('scripts')
+<script defer src="{{ asset('js/adrin-pdp.js') }}?v={{ @filemtime(public_path('js/adrin-pdp.js')) ?: 1 }}"></script>
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    window.adrinTrack('ViewContent', {
+    window.adrinTrack?.('ViewContent', {
       content_ids: [@json($product->slug)],
       content_name: @json($product->name_fr),
       content_type: 'product',

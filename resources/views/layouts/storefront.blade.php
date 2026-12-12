@@ -47,6 +47,7 @@
         <link rel="preload" as="image" href="{{ asset('images/adrin/hero-campaign-1.jpg') }}" fetchpriority="high" />
     @endif
     <link rel="stylesheet" href="{{ asset('css/adrin.css') }}?v={{ @filemtime(public_path('css/adrin.css')) ?: 1 }}" />
+    @stack('styles')
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 
     @if($metaEnabled)
@@ -81,6 +82,7 @@
       window.ADRIN_CONFIG = {
         locale: @json($locale),
         csrf: @json(csrf_token()),
+        bundle: @json(\App\Services\BundleOffer::config()),
         routes: {
           cart: @json(route('cart.index')),
           cartAdd: @json(route('cart.add')),
@@ -398,6 +400,10 @@
                         <div class="recap-line">
                             <span>{{ $isRtl ? 'المجموع الفرعي' : 'Sous-total produits' }}</span>
                             <strong id="codSubtotal">0 MAD</strong>
+                        </div>
+                        <div class="recap-line" id="codDiscountRow" hidden style="color:#B85032;">
+                            <span id="codDiscountLabel">{{ $isRtl ? 'خصم عرض قطعتين' : 'Offre Duo' }}</span>
+                            <strong id="codDiscountVal">-0 MAD</strong>
                         </div>
                         <div class="recap-line">
                             <span>{{ $isRtl ? 'التوصيل' : 'Livraison' }} (<span id="codCityLabel">Maroc</span>)</span>

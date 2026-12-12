@@ -128,13 +128,23 @@ class CartService
             $discount = $promo ? $promo->calculateDiscount($subtotal) : 0.0;
         }
 
+        $bundleDiscount = BundleOffer::discountFor($subtotal, $count);
+        $totalDiscount = min($subtotal, $discount + $bundleDiscount);
+
+        $codes = array_filter([
+            $discount > 0 ? $promoCode : null,
+            $bundleDiscount > 0 ? BundleOffer::LABEL : null,
+        ]);
+
         return [
             'items' => $items,
             'count' => $count,
             'subtotal' => $subtotal,
-            'discount_code' => $discount > 0 ? $promoCode : null,
-            'discount_amount' => $discount,
-            'after_discount' => max(0, $subtotal - $discount),
+            'discount_code' => $codes ? implode('+', $codes) : null,
+            'promo_discount' => $discount,
+            'bundle_discount' => $bundleDiscount,
+            'discount_amount' => $totalDiscount,
+            'after_discount' => max(0, $subtotal - $totalDiscount),
         ];
     }
 }

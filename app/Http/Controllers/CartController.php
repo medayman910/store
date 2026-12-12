@@ -131,8 +131,8 @@ class CartController extends Controller
                 'is_preorder' => $variant->stock_quantity < $qty,
             ];
             $subtotal = $variant->effective_price * $qty;
-            $discountCode = null;
-            $discountAmount = 0.0;
+            $discountAmount = \App\Services\BundleOffer::discountFor((float) $subtotal, $qty);
+            $discountCode = $discountAmount > 0 ? \App\Services\BundleOffer::LABEL : null;
         } else {
             $summary = $this->cart->summary();
             if (empty($summary['items'])) {
@@ -222,7 +222,10 @@ class CartController extends Controller
             $order->update(['total_cost' => $totalCost]);
 
             if ($discountCode) {
-                DiscountCode::where('code', $discountCode)->increment('uses_count');
+                $codes = array_filter(array_map('trim', explode('+', $discountCode)));
+                if ($codes !== []) {
+                    DiscountCode::whereIn('code', $codes)->increment('uses_count');
+                }
             }
 
             $customer->increment('orders_count');

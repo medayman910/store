@@ -1,0 +1,1294 @@
+/* ==========================================================================
+   ADRIN PDP — BOLD CONTEMPORARY LUXURY (JACQUEMUS / BOTTEGA VENETA DNA)
+   High-contrast Black (#0A0A0A) × Pure White (#FFFFFF) × Terracotta (#B85032)
+   ========================================================================== */
+
+:root {
+  --apdp-ink: #0a0a0a;
+  --apdp-ink-2: #27272a;
+  --apdp-muted: #71717a;
+  --apdp-surface: #ffffff;
+  --apdp-stone: #f3f1ed;
+  --apdp-line: #e5e2dc;
+  --apdp-accent: #b85032;
+  --apdp-accent-hover: #9e4126;
+  --apdp-free: #0f766e;
+  --apdp-font-display: 'Outfit', 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+  --apdp-font-serif: 'Instrument Serif', Georgia, serif;
+}
+
+.apdp-page {
+  background: var(--apdp-surface);
+  color: var(--apdp-ink);
+  font-family: var(--apdp-font-display);
+}
+
+/* Compact Architectural Breadcrumb (Desktop Only; Mobile Jumps Straight to Photo) */
+.apdp-crumb-bar {
+  padding-top: 0.85rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--apdp-line);
+  background: var(--apdp-surface);
+}
+
+.apdp-crumb-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apdp-muted);
+}
+
+.apdp-crumb-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.apdp-crumb-links a {
+  color: var(--apdp-muted);
+  text-decoration: none;
+}
+
+.apdp-crumb-links a:hover {
+  color: var(--apdp-ink);
+}
+
+.apdp-crumb-links strong {
+  color: var(--apdp-ink);
+  font-weight: 600;
+}
+
+/* Main Split Grid */
+.apdp-hero {
+  padding-top: 1.5rem;
+  padding-bottom: 4rem;
+}
+
+.apdp-grid {
+  display: grid;
+  grid-template-columns: 1.24fr 0.76fr;
+  gap: 3.25rem;
+  align-items: start;
+}
+
+/* ── DESKTOP LOOKBOOK GALLERY (JACQUEMUS / BOTTEGA ASYMMETRIC STACK) ── */
+.apdp-desktop-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.apdp-plate {
+  position: relative;
+  margin: 0;
+  background: var(--apdp-stone);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.apdp-plate.is-hero {
+  grid-column: 1 / -1;
+  aspect-ratio: 4 / 4.45;
+}
+
+.apdp-plate.is-detail {
+  aspect-ratio: 3 / 3.85;
+}
+
+.apdp-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.apdp-plate:hover img {
+  transform: scale(1.04);
+}
+
+.apdp-plate-badge {
+  position: absolute;
+  top: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 3;
+  background: var(--apdp-ink);
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.36rem 0.78rem;
+}
+
+.apdp-plate-badge.is-free {
+  background: var(--apdp-free);
+}
+
+.apdp-plate-num {
+  position: absolute;
+  bottom: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 3;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--apdp-ink);
+  background: rgba(255, 255, 255, 0.88);
+  padding: 0.25rem 0.6rem;
+  direction: ltr;
+}
+
+.apdp-plate-zoom {
+  position: absolute;
+  bottom: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  background: var(--apdp-ink);
+  color: #ffffff;
+  font-size: 1.1rem;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.apdp-plate:hover .apdp-plate-zoom {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── MOBILE FULL-BLEED IMMERSIVE GALLERY ── */
+.apdp-mobile-gallery {
+  display: none;
+  position: relative;
+}
+
+.apdp-mtrack {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.apdp-mtrack::-webkit-scrollbar {
+  display: none;
+}
+
+.apdp-mslide {
+  flex: 0 0 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  aspect-ratio: 4 / 4.75;
+  background: var(--apdp-stone);
+  position: relative;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.apdp-mslide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.apdp-mtop-badges {
+  position: absolute;
+  top: 0.85rem;
+  inset-inline: 0.85rem;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.apdp-mtag {
+  background: rgba(10, 10, 10, 0.84);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.34rem 0.72rem;
+}
+
+.apdp-mtag.is-free {
+  background: var(--apdp-free);
+}
+
+.apdp-mcounter {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--apdp-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.28rem 0.62rem;
+  direction: ltr;
+}
+
+.apdp-mprogress {
+  display: flex;
+  gap: 4px;
+  padding: 0.55rem 16px 0;
+  background: var(--apdp-surface);
+}
+
+.apdp-mbar {
+  flex: 1;
+  height: 3px;
+  border: none;
+  padding: 0;
+  background: var(--apdp-line);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.apdp-mbar.active {
+  background: var(--apdp-ink);
+}
+
+/* ── RIGHT STICKY CONVERSION PANEL ── */
+.apdp-panel {
+  position: sticky;
+  top: 5.5rem;
+  display: grid;
+  gap: 1.1rem;
+}
+
+/* Top Kicker + Elegant Limited-Stock Indicator */
+.apdp-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.apdp-collection-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--apdp-muted);
+}
+
+.apdp-scarcity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--apdp-ink);
+  background: var(--apdp-stone);
+  padding: 0.28rem 0.7rem;
+  border-inline-start: 2.5px solid var(--apdp-accent);
+}
+
+.apdp-scarcity-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--apdp-accent);
+  box-shadow: 0 0 0 3px rgba(184, 80, 50, 0.2);
+  flex-shrink: 0;
+}
+
+.apdp-scarcity-pill.is-out .apdp-scarcity-dot {
+  background: #a1a1aa;
+  box-shadow: none;
+}
+
+/* Bold Title + Editorial Italic Hook + Price */
+.apdp-heading-block {
+  border-bottom: 1.5px solid var(--apdp-ink);
+  padding-bottom: 1rem;
+}
+
+.apdp-title {
+  margin: 0;
+  font-family: var(--apdp-font-display);
+  font-size: clamp(1.75rem, 2.6vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  text-transform: uppercase;
+  color: var(--apdp-ink);
+}
+
+body.lang-ar .apdp-title {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.apdp-editorial-sub {
+  margin: 0.35rem 0 0.7rem;
+  font-family: var(--apdp-font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: #52525b;
+}
+
+body.lang-ar .apdp-editorial-sub {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-style: normal;
+  font-size: 0.92rem;
+}
+
+.apdp-price-rating-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.apdp-price-main {
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--apdp-ink);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.apdp-rating-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+  color: var(--apdp-ink);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.apdp-rating-chip:hover {
+  color: var(--apdp-accent);
+}
+
+.apdp-stars {
+  display: inline-flex;
+  gap: 1px;
+  font-size: 0.9rem;
+  color: #d4d4d8;
+}
+
+.apdp-stars .is-on {
+  color: var(--apdp-ink);
+}
+
+/* Bold Color Swatch Selector */
+.apdp-swatches-block {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.apdp-block-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--apdp-muted);
+}
+
+.apdp-block-label strong {
+  color: var(--apdp-ink);
+}
+
+.apdp-swatch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.apdp-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border: 1.5px solid var(--apdp-line);
+  background: var(--apdp-surface);
+  color: var(--apdp-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.apdp-swatch:hover {
+  border-color: var(--apdp-ink);
+}
+
+.apdp-swatch.active {
+  border-color: var(--apdp-ink);
+  background: var(--apdp-ink);
+  color: #ffffff;
+}
+
+.apdp-swatch.is-out {
+  opacity: 0.45;
+}
+
+.apdp-swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.apdp-swatch.active .apdp-swatch-dot {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+/* ── INTERACTIVE DUO OFFER SELECTOR (1 PIECE vs 2 PIECES -10%) ── */
+.apdp-tiers {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.apdp-tier-card {
+  position: relative;
+  width: 100%;
+  text-align: start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1.5px solid var(--apdp-line);
+  background: var(--apdp-surface);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.apdp-tier-card:hover {
+  border-color: var(--apdp-ink);
+}
+
+.apdp-tier-card.active {
+  border-color: var(--apdp-ink);
+  background: var(--apdp-stone);
+  box-shadow: inset 3px 0 0 var(--apdp-accent);
+}
+
+body.lang-ar .apdp-tier-card.active {
+  box-shadow: inset -3px 0 0 var(--apdp-accent);
+}
+
+.apdp-tier-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.apdp-tier-radio {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1.5px solid #a1a1aa;
+  background: #ffffff;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.apdp-tier-card.active .apdp-tier-radio {
+  border-color: var(--apdp-ink);
+  border-width: 5px;
+}
+
+.apdp-tier-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--apdp-ink);
+}
+
+.apdp-duo-tag {
+  background: var(--apdp-accent);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.16rem 0.48rem;
+}
+
+.apdp-tier-sub {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--apdp-muted);
+  margin-top: 0.15rem;
+}
+
+.apdp-tier-card.active .apdp-tier-sub strong {
+  color: var(--apdp-accent);
+}
+
+.apdp-tier-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+  flex-shrink: 0;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.apdp-tier-now {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--apdp-ink);
+}
+
+.apdp-tier-was {
+  font-size: 0.74rem;
+  color: #a1a1aa;
+  text-decoration: line-through;
+}
+
+/* ── DYNAMIC ESTIMATED DELIVERY DATE STRIP ── */
+.apdp-delivery-eta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.78rem 0.95rem;
+  background: var(--apdp-stone);
+  border: 1px solid var(--apdp-line);
+  font-size: 0.79rem;
+  color: var(--apdp-ink-2);
+}
+
+.apdp-eta-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.apdp-eta-left svg {
+  color: var(--apdp-accent);
+  flex-shrink: 0;
+}
+
+.apdp-eta-left strong {
+  color: var(--apdp-ink);
+  font-weight: 700;
+}
+
+.apdp-eta-free {
+  background: var(--apdp-free);
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.24rem 0.58rem;
+  white-space: nowrap;
+}
+
+/* ── HIGH-IMPACT PRIMARY CTA STACK ── */
+.apdp-cta-stack {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.apdp-btn-buy {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.12rem 1.35rem;
+  border: none;
+  background: var(--apdp-ink);
+  color: #ffffff;
+  font-family: var(--apdp-font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+body.lang-ar .apdp-btn-buy {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.94rem;
+}
+
+.apdp-btn-buy:hover:not(:disabled) {
+  background: var(--apdp-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(184, 80, 50, 0.28);
+}
+
+.apdp-btn-buy:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.apdp-btn-buy-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 800;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.apdp-secondary-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.apdp-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.82rem 0.9rem;
+  border: 1.5px solid var(--apdp-ink);
+  background: transparent;
+  color: var(--apdp-ink);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+body.lang-ar .apdp-btn-outline {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.82rem;
+}
+
+.apdp-btn-outline:hover:not(:disabled) {
+  background: var(--apdp-ink);
+  color: #ffffff;
+}
+
+.apdp-cod-micro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem 0.9rem;
+  font-size: 0.72rem;
+  color: var(--apdp-muted);
+  padding-top: 0.15rem;
+}
+
+.apdp-cod-micro span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* ── NEAR-CTA VERIFIED CUSTOMER SPOTLIGHT ── */
+.apdp-proof-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  background: #fafafa;
+  border: 1px solid var(--apdp-line);
+  border-inline-start: 3px solid var(--apdp-ink);
+}
+
+.apdp-proof-avatar {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  background: var(--apdp-stone);
+  flex-shrink: 0;
+}
+
+.apdp-proof-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.apdp-proof-quote {
+  margin: 0.2rem 0 0.25rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--apdp-ink-2);
+}
+
+.apdp-proof-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.71rem;
+  color: var(--apdp-muted);
+}
+
+.apdp-proof-meta a {
+  color: var(--apdp-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ── ARCHITECTURAL ACCORDIONS ── */
+.apdp-accordions {
+  border-top: 1px solid var(--apdp-line);
+}
+
+.apdp-accordions details {
+  border-bottom: 1px solid var(--apdp-line);
+}
+
+.apdp-accordions summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.95rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--apdp-ink);
+  cursor: pointer;
+}
+
+body.lang-ar .apdp-accordions summary {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.86rem;
+}
+
+.apdp-accordions summary::-webkit-details-marker {
+  display: none;
+}
+
+.apdp-acc-plus {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.apdp-acc-plus::before,
+.apdp-acc-plus::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--apdp-ink);
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.apdp-acc-plus::before {
+  width: 12px;
+  height: 1.5px;
+}
+
+.apdp-acc-plus::after {
+  width: 1.5px;
+  height: 12px;
+}
+
+.apdp-accordions details[open] .apdp-acc-plus::after {
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.apdp-acc-content {
+  padding-bottom: 1.1rem;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: #52525b;
+}
+
+.apdp-spec-dl {
+  margin: 0.85rem 0 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.apdp-spec-dl > div {
+  display: grid;
+  grid-template-columns: 115px 1fr;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.apdp-spec-dl dt {
+  font-weight: 700;
+  color: var(--apdp-ink);
+}
+
+.apdp-spec-dl dd {
+  margin: 0;
+  color: #52525b;
+}
+
+/* ── DRAMATIC OBSIDIAN SECTION: « POURQUOI ADRIN » (VISUAL EDITORIAL) ── */
+.apdp-why-section {
+  background: var(--apdp-ink);
+  color: #ffffff;
+  padding-block: 4.5rem;
+}
+
+.apdp-why-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.apdp-why-kicker {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--apdp-accent);
+  margin-bottom: 0.5rem;
+}
+
+.apdp-why-title {
+  margin: 0;
+  font-family: var(--apdp-font-display);
+  font-size: clamp(1.85rem, 3.6vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+body.lang-ar .apdp-why-title {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.apdp-why-lead {
+  max-width: 40ch;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.apdp-why-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.apdp-why-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.apdp-why-photo {
+  position: relative;
+  aspect-ratio: 4 / 4.6;
+  overflow: hidden;
+  background: #18181b;
+}
+
+.apdp-why-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.apdp-why-card:hover .apdp-why-photo img {
+  transform: scale(1.05);
+}
+
+.apdp-why-num {
+  position: absolute;
+  top: 0.9rem;
+  inset-inline-start: 0.9rem;
+  background: var(--apdp-accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 0.28rem 0.6rem;
+}
+
+.apdp-why-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+body.lang-ar .apdp-why-card h3 {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.apdp-why-card p {
+  margin: -0.45rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ── MODERATED CUSTOMER REVIEWS SECTION ── */
+.apdp-reviews-section {
+  background: var(--apdp-stone);
+  padding-block: 4rem;
+}
+
+.apdp-reviews-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1.5px solid var(--apdp-ink);
+  margin-bottom: 1.75rem;
+}
+
+.apdp-reviews-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--apdp-ink);
+}
+
+body.lang-ar .apdp-reviews-title {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.apdp-review-form {
+  background: #ffffff;
+  border: 1.5px solid var(--apdp-ink);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.apdp-review-form[hidden] {
+  display: none !important;
+}
+
+.apdp-rf-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.apdp-review-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--apdp-ink);
+}
+
+body.lang-ar .apdp-review-form label {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.apdp-review-form input,
+.apdp-review-form textarea {
+  border: 1.5px solid var(--apdp-line);
+  padding: 0.75rem 0.9rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--apdp-ink);
+}
+
+.apdp-review-form input:focus,
+.apdp-review-form textarea:focus {
+  outline: none;
+  border-color: var(--apdp-ink);
+}
+
+.apdp-star-picker {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.apdp-star-btn {
+  border: none;
+  background: transparent;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #d4d4d8;
+  cursor: pointer;
+  padding: 0.1rem;
+}
+
+.apdp-star-btn.active {
+  color: var(--apdp-accent);
+}
+
+.apdp-rf-feedback {
+  padding: 0.8rem 1rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.apdp-rf-feedback.is-success {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
+.apdp-rf-feedback.is-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.apdp-rf-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.apdp-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.apdp-rev-card {
+  background: #ffffff;
+  border: 1px solid var(--apdp-line);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.apdp-rev-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.apdp-rev-verified {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apdp-free);
+}
+
+.apdp-rev-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.apdp-rev-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--apdp-ink-2);
+  flex: 1;
+}
+
+.apdp-rev-author {
+  font-size: 0.78rem;
+  color: var(--apdp-muted);
+}
+
+.apdp-rev-author strong {
+  color: var(--apdp-ink);
+}
+
+/* ── RELATED CREATIONS ── */
+.apdp-related {
+  background: var(--apdp-surface);
+  padding-block: 4rem;
+}
+
+/* ── HIGH-CONTRAST STICKY MOBILE BUY BAR (OBSIDIAN + TERRACOTTA CTA) ── */
+.apdp-sticky-bar {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: 80;
+  background: var(--apdp-ink);
+  color: #ffffff;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0.72rem 1rem;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.apdp-sticky-meta {
+  min-width: 0;
+}
+
+.apdp-sticky-name {
+  display: block;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apdp-sticky-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.apdp-sticky-save {
+  background: var(--apdp-accent);
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 0.12rem 0.4rem;
+}
+
+.apdp-sticky-cta {
+  border: none;
+  background: var(--apdp-accent);
+  color: #ffffff;
+  padding: 0.82rem 1.25rem;
+  font-family: var(--apdp-font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+body.lang-ar .apdp-sticky-cta {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.84rem;
+}
+
+/* ── RESPONSIVE MOBILE BREAKPOINT (PHOTO FIRST, ZERO DEAD AIR) ── */
+@media (max-width: 960px) {
+  .apdp-crumb-bar {
+    display: none;
+  }
+
+  .apdp-hero {
+    padding-top: 0;
+    padding-bottom: 2.5rem;
+  }
+
+  .apdp-btn-buy {
+    padding: 0.98rem 1rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+  }
+
+  .apdp-btn-buy-price {
+    white-space: nowrap;
+  }
+
+  .apdp-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .apdp-desktop-gallery {
+    display: none;
+  }
+
+  .apdp-mobile-gallery {
+    display: block;
+    margin-inline: -16px;
+    width: calc(100% + 32px);
+  }
+
+  .apdp-panel {
+    position: static;
+    gap: 0.95rem;
+  }
+
+  .apdp-why-section {
+    padding-block: 3rem;
+  }
+
+  .apdp-why-grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .apdp-why-photo {
+    aspect-ratio: 4 / 3.6;
+  }
+
+  .apdp-reviews-section {
+    padding-block: 3rem;
+  }
+
+  .apdp-rf-row,
+  .apdp-reviews-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .apdp-sticky-bar {
+    display: flex;
+  }
+
+  body {
+    padding-bottom: 72px;
+  }
+}

@@ -20,11 +20,13 @@
         if (str_starts_with($path, 'images/')) return asset($path);
         return asset('storage/' . ltrim($path, '/'));
     };
-    $brandLogoUrl = $resolveMedia($settings['brand_logo'] ?? null, asset('images/adrin/adrin-logo-dark.svg'));
-    $brandLogoDarkUrl = $resolveMedia($settings['brand_logo_dark'] ?? null, asset('images/adrin/adrin-logo-light.svg'));
+    $logoDarkVer = @filemtime(public_path('images/adrin/adrin-logo-dark.png')) ?: 1;
+    $logoLightVer = @filemtime(public_path('images/adrin/adrin-logo-light.png')) ?: 1;
+    $brandLogoUrl = $resolveMedia($settings['brand_logo'] ?? null, asset('images/adrin/adrin-logo-dark.png') . '?v=' . $logoDarkVer);
+    $brandLogoDarkUrl = $resolveMedia($settings['brand_logo_dark'] ?? null, asset('images/adrin/adrin-logo-light.png') . '?v=' . $logoLightVer);
     $brandMonogramUrl = $resolveMedia($settings['brand_monogram'] ?? null, asset('images/adrin/adrin-monogram.png'));
-    $logoHeightDesktop = max(16, min(72, (int) ($settings['brand_logo_height_desktop'] ?? 26)));
-    $logoHeightMobile = max(16, min(56, (int) ($settings['brand_logo_height_mobile'] ?? 20)));
+    $logoHeightDesktop = max(16, min(72, (int) ($settings['brand_logo_height_desktop'] ?? 30)));
+    $logoHeightMobile = max(16, min(56, (int) ($settings['brand_logo_height_mobile'] ?? 22)));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">

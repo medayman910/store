@@ -4343,7 +4343,10 @@ body.lang-ar .hero-cinema-title .italic-serif {
   }
 
   .cod-trust-chip {
-    font-size: 0.66rem;
+    font-size: 0.64rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
   }
 
   .cod-v2-body {
@@ -4682,6 +4685,443 @@ body.lang-ar .pdp-stage-nav:hover {
   }
 
   .pdp-cod-journey {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==================== QUIET LUXURY PDP (ARCHITECTURAL MINIMALISM) ==================== */
+.ql-pdp-grid {
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+.ql-gallery-wrap {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ql-stage {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #EFECE6;
+}
+
+.ql-thumb {
+  border-radius: 0 !important;
+  border: 1px solid transparent !important;
+  opacity: 0.58;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.ql-thumb:hover,
+.ql-thumb.active {
+  opacity: 1;
+  border-color: #0F0F0E !important;
+}
+
+.ql-counter {
+  position: absolute;
+  top: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 3;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: #0F0F0E;
+  background: rgba(250, 249, 247, 0.82);
+  backdrop-filter: blur(6px);
+  padding: 0.28rem 0.65rem;
+  direction: ltr;
+  pointer-events: none;
+}
+
+.ql-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: rgba(250, 249, 247, 0.75);
+  color: #0F0F0E;
+  font-size: 1.35rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.ql-stage:hover .ql-nav {
+  opacity: 1;
+}
+
+.ql-nav:hover {
+  background: #0F0F0E;
+  color: #FAF9F7;
+}
+
+.ql-nav.prev {
+  inset-inline-start: 0.75rem;
+}
+
+.ql-nav.next {
+  inset-inline-end: 0.75rem;
+}
+
+body.lang-ar .ql-nav {
+  transform: translateY(-50%) scaleX(-1);
+}
+
+.ql-zoom-mark {
+  position: absolute;
+  bottom: 0.9rem;
+  inset-inline-end: 0.9rem;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(15, 15, 14, 0.18);
+  background: rgba(250, 249, 247, 0.82);
+  color: #0F0F0E;
+  font-size: 1rem;
+  font-weight: 300;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.ql-progress-bars {
+  display: none;
+  gap: 0.4rem;
+}
+
+.ql-bar {
+  flex: 1;
+  height: 2px;
+  border: none;
+  padding: 0;
+  background: rgba(15, 15, 14, 0.14);
+  cursor: pointer;
+  transition: background 0.22s ease;
+}
+
+.ql-bar.active {
+  background: #0F0F0E;
+}
+
+/* Right / Details Column */
+.ql-info {
+  padding-top: 0.25rem;
+}
+
+.ql-kicker-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6b625a;
+  margin-bottom: 0.85rem;
+}
+
+.ql-availability {
+  color: #0F0F0E;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.ql-title-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid rgba(15, 15, 14, 0.1);
+  margin-bottom: 1.45rem;
+}
+
+.ql-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.4vw, 2.25rem);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  color: #0F0F0E;
+}
+
+.ql-price {
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #0F0F0E;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Minimalist Swatches */
+.ql-color-section {
+  margin-bottom: 1.65rem;
+}
+
+.ql-color-meta {
+  font-size: 0.78rem;
+  color: #6b625a;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.75rem;
+}
+
+.ql-color-meta strong {
+  color: #0F0F0E;
+  font-weight: 600;
+}
+
+.ql-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ql-swatch {
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 15, 14, 0.18);
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.ql-swatch:hover {
+  border-color: #0F0F0E;
+}
+
+.ql-swatch.active {
+  border-color: #0F0F0E;
+  box-shadow: 0 0 0 1px #0F0F0E;
+}
+
+.ql-swatch.is-out {
+  opacity: 0.35;
+}
+
+.ql-swatch-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  display: block;
+}
+
+.ql-preorder-line {
+  font-size: 0.8rem;
+  color: #6b625a;
+  margin: -0.75rem 0 1.25rem;
+}
+
+/* Architectural Buttons */
+.ql-cta-group {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 1.35rem;
+}
+
+.ql-btn-primary {
+  width: 100%;
+  border: 1px solid #0F0F0E;
+  background: #0F0F0E;
+  color: #FAF9F7;
+  padding: 1.02rem 1.4rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.ql-btn-primary:hover:not(:disabled) {
+  background: #262523;
+}
+
+.ql-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ql-secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.ql-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(15, 15, 14, 0.22);
+  background: transparent;
+  color: #0F0F0E;
+  padding: 0.82rem 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.ql-btn-ghost:hover:not(:disabled) {
+  border-color: #0F0F0E;
+  background: rgba(15, 15, 14, 0.04);
+}
+
+/* Single Hairline Quiet-Luxury Promise Strip */
+.ql-promises {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding-block: 0.95rem;
+  border-top: 1px solid rgba(15, 15, 14, 0.1);
+  border-bottom: 1px solid rgba(15, 15, 14, 0.1);
+  font-size: 0.74rem;
+  color: #57534e;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.5rem;
+}
+
+.ql-promise-free {
+  color: #065f46;
+  font-weight: 600;
+}
+
+.ql-sep {
+  opacity: 0.45;
+}
+
+/* Editorial Hairline Accordions */
+.ql-accordions details {
+  border-bottom: 1px solid rgba(15, 15, 14, 0.1);
+}
+
+.ql-accordions summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1.05rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0F0F0E;
+  cursor: pointer;
+}
+
+.ql-accordions summary::-webkit-details-marker {
+  display: none;
+}
+
+.ql-acc-icon {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.ql-acc-icon::before,
+.ql-acc-icon::after {
+  content: "";
+  position: absolute;
+  background: #0F0F0E;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.ql-acc-icon::before {
+  width: 11px;
+  height: 1px;
+}
+
+.ql-acc-icon::after {
+  width: 1px;
+  height: 11px;
+}
+
+.ql-accordions details[open] .ql-acc-icon::after {
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.ql-acc-body {
+  padding-bottom: 1.25rem;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: #57534e;
+}
+
+.ql-desc-lead {
+  margin: 0 0 0.9rem;
+}
+
+.ql-spec-list {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ql-spec-list > div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.ql-spec-list dt {
+  color: #0F0F0E;
+  font-weight: 600;
+}
+
+.ql-spec-list dd {
+  margin: 0;
+  color: #57534e;
+}
+
+@media (max-width: 900px) {
+  .ql-pdp-grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .ql-nav {
+    opacity: 0.88;
+    width: 32px;
+    height: 32px;
+  }
+
+  .ql-progress-bars {
+    display: flex;
+  }
+
+  .ql-thumbs {
+    display: none;
+  }
+
+  .ql-secondary-actions {
     grid-template-columns: 1fr;
   }
 }

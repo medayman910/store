@@ -442,7 +442,7 @@
     }, { passive: true });
 
     pdpMainStage.addEventListener("click", (e) => {
-      if (e.target.closest(".pdp-stage-nav")) return;
+      if (e.target.closest(".pdp-stage-nav") || e.target.closest(".ql-nav")) return;
       document.getElementById("lightboxImg").src = e.currentTarget.dataset.zoomSrc;
       document.getElementById("lightboxOverlay").hidden = false;
     });
@@ -486,48 +486,20 @@
       if (stock > 0) {
         if (qtyHint) qtyHint.textContent = isRtl ? `${stock} متوفرة` : `${stock} disponible(s)`;
         if (stockTag) {
-          stockTag.textContent = isRtl ? `متوفر (${stock} قطعة)` : `En stock · ${stock} pièce(s)`;
-          stockTag.className = `pdp-stock-tag ${stock <= 5 ? "tag-low" : "tag-ok"}`;
-        }
-        if (fomoBox) fomoBox.className = `pdp-fomo-box ${stock <= 6 ? "is-urgent" : ""}`;
-        if (fomoDot) fomoDot.className = `pulse-dot ${stock <= 6 ? "dot-amber" : ""}`;
-        if (fomoText) {
-          fomoText.innerHTML = stock <= 6
-            ? (isRtl ? `<strong>سلسلة محدودة</strong> · بقيت ${stock} قطع فقط في ${colorLabel}` : `<strong>Série limitée atelier</strong> · Plus que <strong>${stock} pièce(s)</strong> en ${colorLabel}`)
-            : (isRtl ? `<strong>متوفر للشحن الفوري</strong> · ${stock} قطعة متاحة في ${colorLabel}` : `<strong>Prêt à expédier sous 24h</strong> · ${stock} pièces disponibles en ${colorLabel}`);
-        }
-        if (fomoTrack && fomoFill) {
-          fomoTrack.hidden = false;
-          fomoFill.style.width = `${Math.min(100, Math.max(14, Math.round((stock / 20) * 100)))}%`;
+          stockTag.textContent = stock <= 5
+            ? (isRtl ? "إصدار محدود" : "Série limitée")
+            : (isRtl ? "متوفر" : "Disponible");
         }
       } else if (allowPreorder) {
         if (qtyHint) qtyHint.textContent = isRtl ? "حجز مسبق" : "Réservation";
         if (stockTag) {
-          stockTag.textContent = isRtl ? "متاح للحجز" : "Sur réservation";
-          stockTag.className = "pdp-stock-tag tag-preorder";
+          stockTag.textContent = isRtl ? "حجز مسبق" : "Sur réservation";
         }
-        if (fomoBox) fomoBox.className = "pdp-fomo-box is-preorder";
-        if (fomoDot) fomoDot.className = "pulse-dot";
-        if (fomoText) {
-          fomoText.innerHTML = isRtl
-            ? `<strong>الحجز المسبق مفتوح</strong> · ${preorderNote}`
-            : `<strong>Réservation ouverte</strong> · ${preorderNote}`;
-        }
-        if (fomoTrack) fomoTrack.hidden = true;
       } else {
         if (qtyHint) qtyHint.textContent = isRtl ? "نفدت" : "Épuisé";
         if (stockTag) {
-          stockTag.textContent = isRtl ? "نفد المخزون" : "Rupture de stock";
-          stockTag.className = "pdp-stock-tag tag-out";
+          stockTag.textContent = isRtl ? "نفد المخزون" : "Épuisé";
         }
-        if (fomoBox) fomoBox.className = "pdp-fomo-box is-out";
-        if (fomoDot) fomoDot.className = "pulse-dot dot-muted";
-        if (fomoText) {
-          fomoText.innerHTML = isRtl
-            ? `<strong>نفد المخزون</strong> · هذا اللون غير متوفر حالياً`
-            : `<strong>Rupture de stock</strong> · Cette teinte est momentanément épuisée`;
-        }
-        if (fomoTrack) fomoTrack.hidden = true;
       }
 
       const buyBtn = document.getElementById("pdpBuyNowBtn");
@@ -537,19 +509,18 @@
       if (buyBtn) {
         buyBtn.dataset.selectedVariant = vid;
         buyBtn.disabled = !canBuy;
-        buyBtn.classList.toggle("btn-shimmer", canBuy);
         buyBtn.textContent = stock > 0
-          ? (isRtl ? `اطلبي الآن · ${formattedPrice} (الدفع عند الاستلام)` : `Commander maintenant · ${formattedPrice}`)
+          ? (isRtl ? "اطلبي الآن · الدفع عند الاستلام" : "Commander · Paiement à la livraison")
           : allowPreorder
-            ? (isRtl ? `احجزي الآن · ${formattedPrice} (الدفع عند الاستلام)` : `Réserver maintenant · ${formattedPrice}`)
+            ? (isRtl ? "احجزي الآن · الدفع عند الاستلام" : "Réserver · Paiement à la livraison")
             : (isRtl ? "نفد المخزون" : "Rupture de stock");
       }
       if (addBtn) {
         addBtn.dataset.selectedVariant = vid;
         addBtn.disabled = !canBuy;
         addBtn.textContent = stock <= 0 && allowPreorder
-          ? (isRtl ? "+ إضافة للحجز" : "+ Précommander")
-          : (isRtl ? "+ أضيفي للسلة" : "+ Ajouter au panier");
+          ? (isRtl ? "إضافة للحجز" : "Précommander")
+          : (isRtl ? "أضيفي إلى الحقيبة" : "Ajouter au panier");
       }
       if (stickyBtn) {
         stickyBtn.disabled = !canBuy;

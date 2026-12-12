@@ -98,17 +98,10 @@
                     <div class="hero-cinema-scrim" aria-hidden="true"></div>
                 </div>
 
-                <!-- Sculptural Brand Monogram Editorial Overlay -->
-                <div class="hero-monogram-art" aria-hidden="true">
-                    <img src="{{ $heroMonogramUrl }}" alt="" class="hero-monogram-img" />
-                    <span class="hero-monogram-caption">MAISON ADRIN · MAROC</span>
-                </div>
-
                 <!-- Animated Editorial Typography -->
                 <div class="container hero-cinema-content">
                     <div class="hero-cinema-copy">
                         <div class="hero-kicker-wrap">
-                            <img src="{{ $heroMonogramUrl }}" alt="ADRIN" class="hero-kicker-crest" />
                             <span class="hero-gold-rule" aria-hidden="true"></span>
                             <span class="hero-cinema-kicker">{{ $slideKicker }}</span>
                         </div>

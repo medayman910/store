@@ -380,6 +380,42 @@
     restartCinemaTimer();
   }
 
+  // Zero-LCP Deferred Hero Motion Loader (fetches GIF only AFTER window load & respects Save-Data / Reduced Motion)
+  const deferredMotionEls = document.querySelectorAll("img[data-deferred-motion]");
+  if (deferredMotionEls.length > 0) {
+    const startDeferredMotion = () => {
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      const saveData = navigator.connection?.saveData === true;
+      if (reducedMotion || saveData) return;
+
+      deferredMotionEls.forEach((el) => {
+        const src = el.dataset.deferredMotion;
+        if (!src) return;
+        const preloader = new Image();
+        preloader.decoding = "async";
+        preloader.onload = () => {
+          el.src = src;
+          requestAnimationFrame(() => el.classList.add("is-loaded"));
+        };
+        preloader.src = src;
+      });
+    };
+
+    const scheduleMotion = () => {
+      if ("requestIdleCallback" in window) {
+        window.requestIdleCallback(startDeferredMotion, { timeout: 1200 });
+      } else {
+        setTimeout(startDeferredMotion, 250);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      scheduleMotion();
+    } else {
+      window.addEventListener("load", scheduleMotion, { once: true });
+    }
+  }
+
   // Hotspots on Home
   const renderHotspot = (key) => {
     const panel = document.getElementById("hotspotDetailPanel");

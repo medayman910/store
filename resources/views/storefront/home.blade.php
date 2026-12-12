@@ -28,8 +28,10 @@
 
     $campaignSlides = [
         [
-            'image' => asset('images/adrin/hero-campaign-1.jpg'),
-            'obj_pos' => '50% 28%',
+            'image' => asset('images/adrin/hero-motion-poster.jpg'),
+            'motion_gif' => asset('images/adrin/hero-motion.gif'),
+            'is_motion' => true,
+            'obj_pos' => '50% 50%',
             'kicker_fr' => 'CAMPAGNE SIGNATURE · MAROC',
             'kicker_ar' => 'الحملة التأسيسية · المغرب',
             'title_fr' => $hero['title_fr'] ?? 'L’élégance',
@@ -86,8 +88,8 @@
                 $slideLead = $isRtl ? $cs['lead_ar'] : $cs['lead_fr'];
             @endphp
             <article class="hero-cinema-slide {{ $idx === 0 ? 'is-active' : '' }}" data-cinema-slide="{{ $idx }}" aria-hidden="{{ $idx === 0 ? 'false' : 'true' }}">
-                <!-- Animated Campaign Model Layer -->
-                <div class="hero-cinema-media">
+                <!-- Animated Campaign Model Layer (Instant 26KB Poster + Zero-LCP Deferred Motion) -->
+                <div class="hero-cinema-media {{ ! empty($cs['is_motion']) ? 'is-motion-frame' : '' }}">
                     <img
                         src="{{ $cs['image'] }}"
                         alt="{{ $slideTitle }} {{ $slideItalic }}"
@@ -95,6 +97,15 @@
                         class="hero-model-img"
                         @if($idx === 0) fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif
                     />
+                    @if(! empty($cs['motion_gif']))
+                        <img
+                            data-deferred-motion="{{ $cs['motion_gif'] }}"
+                            alt=""
+                            aria-hidden="true"
+                            class="hero-motion-layer"
+                            style="object-position: {{ $cs['obj_pos'] }};"
+                        />
+                    @endif
                     <div class="hero-cinema-scrim" aria-hidden="true"></div>
                 </div>
 

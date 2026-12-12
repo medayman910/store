@@ -20,11 +20,11 @@
         if (str_starts_with($path, 'images/')) return asset($path);
         return asset('storage/' . ltrim($path, '/'));
     };
-    $brandLogoUrl = $resolveMedia($settings['brand_logo'] ?? null, asset('images/adrin/adrin-logo-dark.png'));
-    $brandLogoDarkUrl = $resolveMedia($settings['brand_logo_dark'] ?? null, asset('images/adrin/adrin-logo-light.png'));
+    $brandLogoUrl = $resolveMedia($settings['brand_logo'] ?? null, asset('images/adrin/adrin-logo-dark.svg'));
+    $brandLogoDarkUrl = $resolveMedia($settings['brand_logo_dark'] ?? null, asset('images/adrin/adrin-logo-light.svg'));
     $brandMonogramUrl = $resolveMedia($settings['brand_monogram'] ?? null, asset('images/adrin/adrin-monogram.png'));
-    $logoHeightDesktop = max(16, min(72, (int) ($settings['brand_logo_height_desktop'] ?? 38)));
-    $logoHeightMobile = max(16, min(56, (int) ($settings['brand_logo_height_mobile'] ?? 30)));
+    $logoHeightDesktop = max(16, min(72, (int) ($settings['brand_logo_height_desktop'] ?? 26)));
+    $logoHeightMobile = max(16, min(56, (int) ($settings['brand_logo_height_mobile'] ?? 20)));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -42,7 +42,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     @if(request()->routeIs('home'))
         <link rel="preload" as="image" href="{{ asset('images/adrin/hero-campaign-1.jpg') }}" fetchpriority="high" />
     @endif

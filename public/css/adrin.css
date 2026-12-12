@@ -10,10 +10,10 @@
   --border-dark: rgba(32, 32, 30, 0.14);
   --border-light: rgba(245, 240, 232, 0.18);
 
-  --font-display: 'Bodoni Moda', Georgia, serif;
+  --font-display: 'Outfit', 'IBM Plex Sans Arabic', sans-serif;
   --font-italic: 'Instrument Serif', Georgia, serif;
-  --font-sans: 'Manrope', 'DM Sans', system-ui, sans-serif;
-  --font-ar: 'IBM Plex Sans Arabic', 'Manrope', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-ar: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', sans-serif;
 
   --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
   --header-h: 74px;
@@ -6247,4 +6247,98 @@ body .pdp-breadcrumb {
     margin-inline: -12px;
     width: calc(100% + 24px);
   }
+}
+
+/* ==================== GLOBAL BRAND UNIFICATION (BOLD CONTEMPORARY LUXURY) ==================== */
+:root {
+  --ivory: #FFFFFF;
+  --sand: #F3F1ED;
+  --espresso: #0A0A0A;
+  --charcoal: #0A0A0A;
+  --espresso-soft: #52525B;
+  --champagne: #B85032;
+  --taupe: #8A8680;
+  --border-dark: #E5E2DC;
+  --border-light: rgba(255, 255, 255, 0.14);
+  --font-display: 'Outfit', 'IBM Plex Sans Arabic', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-ar: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+  background-color: #FFFFFF;
+  color: #0A0A0A;
+  font-family: var(--font-sans);
+}
+
+body.lang-ar {
+  font-family: var(--font-ar);
+}
+
+h1, h2, h3, h4,
+.editorial-h2,
+.hero-cinema-title,
+.product-title,
+.card-title,
+.bag-drawer-head h3,
+.cod-v2-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.editorial-h2 {
+  font-weight: 700;
+  color: #0A0A0A;
+}
+
+.section-espresso .editorial-h2,
+.site-footer .editorial-h2 {
+  color: #FFFFFF;
+}
+
+.section-index {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #B85032;
+}
+
+.btn-editorial,
+.nav-item,
+.lang-pill {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.btn-editorial.btn-espresso {
+  background: #0A0A0A;
+  border-color: #0A0A0A;
+  color: #FFFFFF;
+}
+
+.btn-editorial.btn-espresso:hover {
+  background: #B85032;
+  border-color: #B85032;
+}
+
+.site-header.solid {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #E5E2DC;
+}
+
+.site-footer.section-espresso {
+  background: #0A0A0A;
+  color: #FFFFFF;
+}
+
+body.lang-ar h1,
+body.lang-ar h2,
+body.lang-ar h3,
+body.lang-ar .editorial-h2,
+body.lang-ar .section-index,
+body.lang-ar .btn-editorial,
+body.lang-ar .nav-item {
+  font-family: var(--font-ar);
+  letter-spacing: 0;
 }

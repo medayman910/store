@@ -4360,3 +4360,328 @@ body.lang-ar .hero-cinema-title .italic-serif {
     font-size: 16px;
   }
 }
+
+/* ==================== PDP VISUAL-FIRST GALLERY & PERSUASION UPGRADE ==================== */
+.pdp-visual-col {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.pdp-main-stage {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 18px 46px rgba(15, 15, 14, 0.08);
+}
+
+.pdp-main-stage img {
+  transition: opacity 0.22s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pdp-main-stage img.is-swapping {
+  opacity: 0.35;
+}
+
+.pdp-main-stage:hover img {
+  transform: scale(1.03);
+}
+
+.pdp-thumb {
+  border-radius: 10px;
+  border: 2px solid transparent;
+  transition: border-color 0.2s ease, transform 0.18s ease, opacity 0.18s ease;
+  opacity: 0.72;
+}
+
+.pdp-thumb:hover,
+.pdp-thumb.active {
+  opacity: 1;
+  border-color: #0F0F0E;
+}
+
+.pdp-photo-top-bar {
+  position: absolute;
+  top: 0.9rem;
+  inset-inline: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pdp-photo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(15, 15, 14, 0.76);
+  backdrop-filter: blur(8px);
+  color: #FAF9F7;
+}
+
+.pdp-photo-pill.is-free {
+  background: rgba(5, 150, 105, 0.92);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.3);
+}
+
+.pdp-photo-counter {
+  padding: 0.3rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(250, 249, 247, 0.88);
+  backdrop-filter: blur(8px);
+  color: #0F0F0E;
+  direction: ltr;
+}
+
+.pdp-stage-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 15, 14, 0.12);
+  background: rgba(250, 249, 247, 0.9);
+  backdrop-filter: blur(6px);
+  color: #0F0F0E;
+  font-size: 1.35rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.pdp-stage-nav:hover {
+  background: #0F0F0E;
+  color: #FAF9F7;
+  transform: translateY(-50%) scale(1.06);
+}
+
+.pdp-stage-nav.prev {
+  inset-inline-start: 0.85rem;
+}
+
+.pdp-stage-nav.next {
+  inset-inline-end: 0.85rem;
+}
+
+body.lang-ar .pdp-stage-nav {
+  transform: translateY(-50%) scaleX(-1);
+}
+
+body.lang-ar .pdp-stage-nav:hover {
+  transform: translateY(-50%) scaleX(-1) scale(1.06);
+}
+
+.pdp-price,
+.sticky-price-col strong {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.pdp-photo-bottom-bar {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  padding: 1.4rem 0.95rem 0.85rem;
+  background: linear-gradient(to top, rgba(15, 15, 14, 0.68) 0%, rgba(15, 15, 14, 0) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pdp-photo-caption {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #FAF9F7;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.zoom-hint-v2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(250, 249, 247, 0.92);
+  color: #0F0F0E;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pdp-mobile-dots {
+  display: none;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: -0.35rem;
+}
+
+.pdp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(15, 15, 14, 0.22);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.pdp-dot.active {
+  width: 24px;
+  background: #B85032;
+}
+
+/* Visual "What Fits Inside" Capacity Card */
+.pdp-visual-capacity {
+  background: #EFECE6;
+  border: 1px solid rgba(15, 15, 14, 0.08);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+}
+
+.pdp-vc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.pdp-vc-head span {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0F0F0E;
+}
+
+.pdp-vc-head small {
+  font-size: 0.75rem;
+  color: #6b625a;
+}
+
+.pdp-vc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.65rem;
+}
+
+.pdp-vc-item {
+  background: #ffffff;
+  border: 1px solid rgba(15, 15, 14, 0.07);
+  border-radius: 10px;
+  padding: 0.7rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.28rem;
+}
+
+.pdp-vc-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(184, 80, 50, 0.1);
+  color: #B85032;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.15rem;
+}
+
+.pdp-vc-item strong {
+  font-size: 0.76rem;
+  color: #0F0F0E;
+  line-height: 1.25;
+}
+
+.pdp-vc-item span {
+  font-size: 0.68rem;
+  color: #78716c;
+}
+
+/* 3-Step Visual COD Delivery Reassurance Strip */
+.pdp-cod-journey {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.pdp-journey-step {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: #ffffff;
+  border: 1px solid rgba(15, 15, 14, 0.09);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+}
+
+.pdp-journey-step .j-num {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #B85032;
+  flex-shrink: 0;
+}
+
+.pdp-journey-step strong {
+  display: block;
+  font-size: 0.78rem;
+  color: #0F0F0E;
+  line-height: 1.25;
+}
+
+.pdp-journey-step span {
+  display: block;
+  font-size: 0.7rem;
+  color: #6b625a;
+  margin-top: 0.1rem;
+}
+
+@media (max-width: 900px) {
+  .pdp-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .pdp-thumbs {
+    order: 2;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 0.55rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .pdp-thumb {
+    width: 68px;
+    flex-shrink: 0;
+  }
+
+  .pdp-mobile-dots {
+    display: flex;
+  }
+
+  .pdp-vc-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pdp-cod-journey {
+    grid-template-columns: 1fr;
+  }
+}

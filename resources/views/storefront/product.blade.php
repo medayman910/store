@@ -13,11 +13,27 @@
     $preorderNote = $product->localized('preorder_note', $locale)
         ?: ($isRtl ? 'يُجهّز في المشغل خلال 5–7 أيام · الدفع عند الاستلام' : 'Confection atelier sous 5–7 jours · Paiement à la livraison');
     $gallery = $product->gallery_images ?: array_values(array_filter([$product->primary_image, $product->secondary_image]));
+    $galleryUrls = array_values(array_map(fn ($p) => $product->imageUrl($p), $gallery));
     $whatsapp = preg_replace('/[^0-9]/', '', \App\Models\StoreSetting::getValue('whatsapp_number', '212600000000'));
     $formattedPrice = number_format((float) $product->price, 0, ',', ' ') . ' MAD';
     $recentViews = \App\Models\PageVisit::where('product_id', $product->id)
         ->where('created_at', '>=', now()->subDay())
         ->count();
+    $pdpShipping = \App\Models\ShippingZone::resolveForCity(null);
+    $pdpFreeShipping = (bool) ($pdpShipping['is_free'] ?? false);
+    $pdpShippingDays = $pdpShipping['estimated_days'] ?? '24–72h';
+    $slideCaptionsFr = [
+        'Vue signature · Silhouette structurée',
+        'Détails finitions & bouclerie raffinée',
+        'Porté & proportions réelles',
+        'Intérieur organisé & fermeture zippée',
+    ];
+    $slideCaptionsAr = [
+        'النظرة الكاملة · تصميم أنيق ومتوازن',
+        'تفاصيل الخياطة والإكسسوارات الفاخرة',
+        'الحجم الحقيقي عند الحمل اليومي',
+        'تنظيم داخلي عملي وسحاب آمن',
+    ];
 @endphp
 
 @section('title', ($product->meta_title ?: $product->localized('name', $locale)) . ' — ADRIN')
@@ -61,18 +77,136 @@
     data-formatted-price="{{ $formattedPrice }}"
 >
     <div class="container pdp-grid">
-        <div class="pdp-gallery">
-            <div class="pdp-thumbs">
-                @foreach($gallery as $idx => $imgPath)
-                    @php $url = $product->imageUrl($imgPath); @endphp
-                    <button type="button" class="pdp-thumb {{ $idx === 0 ? 'active' : '' }}" data-pdp-thumb="{{ $url }}">
-                        <img src="{{ $url }}" alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}" />
-                    </button>
-                @endforeach
+        <div class="pdp-visual-col">
+            <div class="pdp-gallery" id="pdpGallery" data-gallery-count="{{ count($galleryUrls) }}">
+                <div class="pdp-thumbs" id="pdpThumbs">
+                    @foreach($galleryUrls as $idx => $url)
+                        <button
+                            type="button"
+                            class="pdp-thumb {{ $idx === 0 ? 'active' : '' }}"
+                            data-pdp-thumb="{{ $url }}"
+                            data-pdp-index="{{ $idx }}"
+                            data-pdp-caption="{{ $isRtl ? ($slideCaptionsAr[$idx] ?? $slideCaptionsAr[0]) : ($slideCaptionsFr[$idx] ?? $slideCaptionsFr[0]) }}"
+                        >
+                            <img src="{{ $url }}" alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}" />
+                        </button>
+                    @endforeach
+                </div>
+
+                <div class="pdp-main-stage" id="pdpMainStage" data-zoom-src="{{ $galleryUrls[0] ?? $product->imageUrl($product->primary_image) }}">
+                    <img
+                        src="{{ $galleryUrls[0] ?? $product->imageUrl($product->primary_image) }}"
+                        alt="{{ $product->localized('name', $locale) }}"
+                        id="pdpMainImg"
+                        fetchpriority="high"
+                    />
+
+                    <!-- Top Visual Badges directly on the photo -->
+                    <div class="pdp-photo-top-bar">
+                        @if($pdpFreeShipping)
+                            <span class="pdp-photo-pill is-free">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>
+                                {{ $isRtl ? 'التوصيل بالمجان' : 'Livraison Offerte' }}
+                            </span>
+                        @else
+                            <span class="pdp-photo-pill">✦ {{ $isRtl ? 'مشغل المغرب' : 'Atelier Maroc' }}</span>
+                        @endif
+
+                        @if(count($galleryUrls) > 1)
+                            <span class="pdp-photo-counter" id="pdpPhotoCounter">1 / {{ count($galleryUrls) }}</span>
+                        @endif
+                    </div>
+
+                    @if(count($galleryUrls) > 1)
+                        <button type="button" class="pdp-stage-nav prev" id="pdpPrevPhoto" aria-label="{{ $isRtl ? 'الصورة السابقة' : 'Photo précédente' }}">‹</button>
+                        <button type="button" class="pdp-stage-nav next" id="pdpNextPhoto" aria-label="{{ $isRtl ? 'الصورة التالية' : 'Photo suivante' }}">›</button>
+                    @endif
+
+                    <!-- Bottom Visual Caption + Zoom Trigger -->
+                    <div class="pdp-photo-bottom-bar">
+                        <span class="pdp-photo-caption" id="pdpPhotoCaption">
+                            {{ $isRtl ? $slideCaptionsAr[0] : $slideCaptionsFr[0] }}
+                        </span>
+                        <span class="zoom-hint-v2">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>
+                            {{ $isRtl ? 'تكبير' : 'Zoom' }}
+                        </span>
+                    </div>
+                </div>
             </div>
-            <div class="pdp-main-stage" id="pdpMainStage" data-zoom-src="{{ $product->imageUrl($product->primary_image) }}">
-                <img src="{{ $product->imageUrl($product->primary_image) }}" alt="{{ $product->localized('name', $locale) }}" id="pdpMainImg" />
-                <span class="zoom-hint">{{ $isRtl ? 'تكبير +' : 'Agrandir +' }}</span>
+
+            @if(count($galleryUrls) > 1)
+                <!-- Mobile swipe indicator dots -->
+                <div class="pdp-mobile-dots" id="pdpMobileDots">
+                    @foreach($galleryUrls as $idx => $url)
+                        <button type="button" class="pdp-dot {{ $idx === 0 ? 'active' : '' }}" data-pdp-dot="{{ $idx }}" aria-label="Photo {{ $idx + 1 }}"></button>
+                    @endforeach
+                </div>
+            @endif
+
+            <!-- Visual "What Fits Inside" Persuasion Strip (Instant Scan, Zero Reading Friction) -->
+            <div class="pdp-visual-capacity">
+                <div class="pdp-vc-head">
+                    <span>{{ $isRtl ? 'ماذا تتسع له الحقيبة بسهولة؟' : 'Ce que vous emportez sans effort' }}</span>
+                    @if($product->localized('dimensions', $locale))
+                        <small>{{ $product->localized('dimensions', $locale) }}</small>
+                    @endif
+                </div>
+                <div class="pdp-vc-grid">
+                    <div class="pdp-vc-item">
+                        <span class="pdp-vc-ico">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+                        </span>
+                        <strong>{{ $isRtl ? 'حاسوب 14"' : 'PC 14 pouces' }}</strong>
+                        <span>{{ $isRtl ? 'حماية يومية' : 'Format bureau' }}</span>
+                    </div>
+                    <div class="pdp-vc-item">
+                        <span class="pdp-vc-ico">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+                        </span>
+                        <strong>{{ $isRtl ? 'هاتف ومحفظة' : 'Tél & Portefeuille' }}</strong>
+                        <span>{{ $isRtl ? 'جيب سريع' : 'Accès rapide' }}</span>
+                    </div>
+                    <div class="pdp-vc-item">
+                        <span class="pdp-vc-ico">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+                        </span>
+                        <strong>{{ $isRtl ? 'مستلزمات التجميل' : 'Trousse beauté' }}</strong>
+                        <span>{{ $isRtl ? 'سعة مريحة' : 'Volume souple' }}</span>
+                    </div>
+                    <div class="pdp-vc-item">
+                        <span class="pdp-vc-ico">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </span>
+                        <strong>{{ $isRtl ? 'سحاب علوي آمن' : 'Zip sécurisé' }}</strong>
+                        <span>{{ $isRtl ? 'إغلاق محكم' : 'Fermeture totale' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3-Step Visual COD Delivery Reassurance (Kills First-Time Buyer Hesitation) -->
+            <div class="pdp-cod-journey">
+                <div class="pdp-journey-step">
+                    <span class="j-num">01</span>
+                    <div>
+                        <strong>{{ $isRtl ? 'طلب بدون دفع مسبق' : 'Commande sans avance' }}</strong>
+                        <span>{{ $isRtl ? '0 درهم الآن · تأكيد سريع' : '0 MAD aujourd’hui' }}</span>
+                    </div>
+                </div>
+                <div class="pdp-journey-step">
+                    <span class="j-num">02</span>
+                    <div>
+                        <strong>{{ $isRtl ? 'تغليف فاخر + كيس حماية' : 'Écrin & pochon offerts' }}</strong>
+                        <span>{{ $isRtl ? "توصيل سريع ({$pdpShippingDays})" : "Expédition ({$pdpShippingDays})" }}</span>
+                    </div>
+                </div>
+                <div class="pdp-journey-step">
+                    <span class="j-num">03</span>
+                    <div>
+                        <strong>{{ $isRtl ? 'افحصي ثم ادفعي' : 'Vérifiez puis réglez' }}</strong>
+                        <span>{{ $isRtl ? 'نقداً عند الاستلام' : 'Espèces à la réception' }}</span>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -137,6 +271,7 @@
                             data-pdp-variant="{{ $variant->id }}"
                             data-pdp-color-label="{{ $vColor }}"
                             data-pdp-variant-stock="{{ $vStock }}"
+                            data-pdp-variant-image="{{ $variant->variant_image ? $product->imageUrl($variant->variant_image) : '' }}"
                             title="{{ $vColor }}"
                         >
                             <span class="v-dot" style="background:{{ $variant->color?->hex_code ?? '#30231F' }}"></span>

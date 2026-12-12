@@ -387,19 +387,67 @@
     });
   });
 
-  // PDP Gallery & Color Selection
-  document.querySelectorAll("[data-pdp-thumb]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const src = btn.dataset.pdpThumb;
-      document.getElementById("pdpMainImg").src = src;
-      document.getElementById("pdpMainStage").dataset.zoomSrc = src;
-      document.querySelectorAll("[data-pdp-thumb]").forEach((t) => t.classList.toggle("active", t === btn));
+  // PDP Interactive Gallery (Thumbs + Arrows + Touch Swipe + Counter + Variant Image Sync)
+  const pdpThumbs = Array.from(document.querySelectorAll("[data-pdp-thumb]"));
+  const pdpDots = Array.from(document.querySelectorAll("[data-pdp-dot]"));
+  const pdpMainImg = document.getElementById("pdpMainImg");
+  const pdpMainStage = document.getElementById("pdpMainStage");
+  const pdpPhotoCounter = document.getElementById("pdpPhotoCounter");
+  const pdpPhotoCaption = document.getElementById("pdpPhotoCaption");
+  let pdpSlideIdx = 0;
+
+  const setPdpSlide = (idx) => {
+    if (!pdpThumbs.length || !pdpMainImg || !pdpMainStage) return;
+    const target = ((idx % pdpThumbs.length) + pdpThumbs.length) % pdpThumbs.length;
+    pdpSlideIdx = target;
+    const btn = pdpThumbs[target];
+    const src = btn.dataset.pdpThumb;
+
+    pdpMainImg.classList.add("is-swapping");
+    setTimeout(() => {
+      pdpMainImg.src = src;
+      pdpMainStage.dataset.zoomSrc = src;
+      pdpMainImg.classList.remove("is-swapping");
+    }, 90);
+
+    pdpThumbs.forEach((t, i) => t.classList.toggle("active", i === target));
+    pdpDots.forEach((d, i) => d.classList.toggle("active", i === target));
+    if (pdpPhotoCounter) pdpPhotoCounter.textContent = `${target + 1} / ${pdpThumbs.length}`;
+    if (pdpPhotoCaption && btn.dataset.pdpCaption) pdpPhotoCaption.textContent = btn.dataset.pdpCaption;
+  };
+
+  pdpThumbs.forEach((btn, i) => btn.addEventListener("click", () => setPdpSlide(i)));
+  pdpDots.forEach((dot, i) => dot.addEventListener("click", () => setPdpSlide(i)));
+  document.getElementById("pdpPrevPhoto")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setPdpSlide(pdpSlideIdx - 1);
+  });
+  document.getElementById("pdpNextPhoto")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setPdpSlide(pdpSlideIdx + 1);
+  });
+
+  if (pdpMainStage) {
+    let pdpTouchX = 0;
+    pdpMainStage.addEventListener("touchstart", (e) => {
+      pdpTouchX = e.changedTouches[0]?.clientX || 0;
+    }, { passive: true });
+    pdpMainStage.addEventListener("touchend", (e) => {
+      const dx = (e.changedTouches[0]?.clientX || 0) - pdpTouchX;
+      if (Math.abs(dx) > 40 && pdpThumbs.length > 1) {
+        const isRtl = cfg.locale === "ar";
+        const dir = dx < 0 ? 1 : -1;
+        setPdpSlide(pdpSlideIdx + (isRtl ? -dir : dir));
+      }
+    }, { passive: true });
+
+    pdpMainStage.addEventListener("click", (e) => {
+      if (e.target.closest(".pdp-stage-nav")) return;
+      document.getElementById("lightboxImg").src = e.currentTarget.dataset.zoomSrc;
+      document.getElementById("lightboxOverlay").hidden = false;
     });
-  });
-  document.getElementById("pdpMainStage")?.addEventListener("click", (e) => {
-    document.getElementById("lightboxImg").src = e.currentTarget.dataset.zoomSrc;
-    document.getElementById("lightboxOverlay").hidden = false;
-  });
+  }
+
   document.querySelectorAll("[data-pdp-variant]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const root = document.getElementById("pdpRoot");
@@ -411,7 +459,15 @@
       const vid = btn.dataset.pdpVariant;
       const colorLabel = btn.dataset.pdpColorLabel;
       const stock = Number(btn.dataset.pdpVariantStock || 0);
+      const variantImg = btn.dataset.pdpVariantImage || "";
       const canBuy = stock > 0 || allowPreorder;
+
+      if (variantImg && pdpMainImg && pdpMainStage) {
+        pdpMainImg.src = variantImg;
+        pdpMainStage.dataset.zoomSrc = variantImg;
+        const buyBtn = document.getElementById("pdpBuyNowBtn");
+        if (buyBtn) buyBtn.dataset.productImage = variantImg;
+      }
 
       document.querySelectorAll("[data-pdp-variant]").forEach((b) => b.classList.toggle("active", b === btn));
       const colorNameEl = document.getElementById("pdpColorName");

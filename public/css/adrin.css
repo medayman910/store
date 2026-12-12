@@ -5685,3 +5685,420 @@ body.lang-ar .ql-nav {
     white-space: nowrap;
   }
 }
+
+/* ==================== MODERN CONTEMPORARY LUXURY PDP OVERRIDE ==================== */
+body .pdp-breadcrumb {
+  padding-top: 4.55rem;
+  padding-bottom: 0.45rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: #78716c;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pdp-main.section-ivory {
+  background: #FFFFFF;
+  padding-top: 0.35rem;
+  padding-bottom: 2.75rem;
+}
+
+.ql-pdp-grid {
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* Unified Modern Sans Typography */
+.ql-title {
+  font-family: 'Plus Jakarta Sans', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #111111;
+}
+
+.ql-hook {
+  margin: 0.3rem 0 0.55rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #52525b;
+}
+
+.ql-micro-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.ql-micro-tags span {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #27272a;
+  background: #F4F3F1;
+  border: 1px solid #E7E5E4;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+}
+
+.ql-rating-link {
+  margin-bottom: 0.55rem;
+  gap: 0.35rem;
+}
+
+.ql-stars {
+  font-size: 0.86rem;
+  color: #d4d4d8;
+}
+
+.ql-stars .is-filled {
+  color: #111111;
+}
+
+.ql-stars .is-muted {
+  color: #d4d4d8;
+}
+
+.ql-rating-text {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #52525b;
+}
+
+.ql-price-stack {
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid #E7E5E4;
+}
+
+.ql-price {
+  font-family: var(--font-sans, 'Manrope', sans-serif);
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+.ql-price-sub {
+  font-size: 0.74rem;
+  color: #71717a;
+}
+
+/* Modern Rounded Gallery (Desktop & Mobile Peek-Next) */
+.ql-stage {
+  border-radius: 14px !important;
+  overflow: hidden;
+  background: #F4F3F1;
+  border: 1px solid #ECEAE6;
+}
+
+.ql-thumb {
+  border-radius: 10px !important;
+  overflow: hidden;
+  border: 1.5px solid transparent !important;
+  opacity: 0.65;
+}
+
+.ql-thumb.active,
+.ql-thumb:hover {
+  opacity: 1;
+  border-color: #111111 !important;
+}
+
+.ql-counter {
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.72);
+  color: #ffffff;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.65rem;
+}
+
+.ql-nav {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+
+.ql-zoom-mark {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.ql-peek-track {
+  gap: 8px;
+  padding-inline-end: 12%;
+}
+
+.ql-peek-slide {
+  flex: 0 0 85%;
+  aspect-ratio: 4 / 4.4;
+  border-radius: 14px;
+  background: #F4F3F1;
+  border: 1px solid #ECEAE6;
+}
+
+.ql-peek-counter {
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.72);
+  color: #ffffff;
+  padding: 0.22rem 0.6rem;
+}
+
+.ql-mobile-thumbs {
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.ql-mthumb {
+  width: 54px;
+  height: 62px;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+}
+
+.ql-mthumb.active {
+  border-color: #111111;
+}
+
+/* Compact Modern Value Bullets */
+.ql-bullets {
+  gap: 0.32rem;
+  margin-bottom: 0.95rem;
+}
+
+.ql-bullets li {
+  font-size: 0.82rem;
+  color: #3f3f46;
+}
+
+.ql-bullets li::before {
+  color: #B85032;
+}
+
+/* Modern Swatches */
+.ql-color-section {
+  margin-bottom: 1rem;
+}
+
+.ql-color-meta {
+  font-size: 0.76rem;
+  color: #71717a;
+  margin-bottom: 0.5rem;
+}
+
+.ql-swatch-row {
+  gap: 0.6rem;
+}
+
+.ql-swatch {
+  width: 32px;
+  height: 32px;
+  border-color: #D4D4D8;
+}
+
+.ql-swatch.active {
+  border-color: #111111;
+  box-shadow: 0 0 0 1.5px #111111;
+}
+
+/* Modern Rounded Offer Card */
+.ql-offer-card {
+  border: 1.5px solid #111111;
+  border-radius: 12px;
+  background: #FAF9F8;
+  padding: 0.85rem 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.ql-offer-top {
+  margin-bottom: 0.55rem;
+}
+
+.ql-offer-title {
+  font-size: 0.8rem;
+  color: #111111;
+}
+
+.ql-offer-pillars {
+  padding-top: 0.55rem;
+  border-top-color: #E7E5E4;
+  font-size: 0.71rem;
+  color: #52525b;
+}
+
+/* Modern Qty + Primary CTA */
+.ql-buy-row {
+  grid-template-columns: 100px 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.ql-qty-box {
+  border-radius: 10px;
+  border: 1.5px solid #D4D4D8;
+  background: #FFFFFF;
+}
+
+.ql-btn-primary {
+  border-radius: 10px;
+  background: #111111;
+  border-color: #111111;
+  color: #FFFFFF;
+  padding: 0.9rem 1.1rem;
+  font-family: var(--font-sans, 'Manrope', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ql-btn-primary:hover:not(:disabled) {
+  background: #B85032;
+  border-color: #B85032;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(184, 80, 50, 0.24);
+}
+
+.ql-secondary-actions {
+  gap: 0.5rem;
+}
+
+.ql-btn-ghost {
+  border-radius: 10px;
+  border: 1.5px solid #E4E4E7;
+  background: #FFFFFF;
+  color: #18181b;
+  padding: 0.72rem 0.85rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.ql-btn-ghost:hover:not(:disabled) {
+  border-color: #111111;
+  background: #F4F3F1;
+}
+
+/* Modern Complimentary Gift Card */
+.ql-gift-card {
+  border-radius: 12px;
+  border: 1px dashed #D6D3D1;
+  background: #F6F5F3;
+  padding: 0.75rem 0.9rem;
+  margin: 0.85rem 0 0.5rem;
+}
+
+.ql-gift-ico {
+  border-radius: 9px;
+  border-color: #E7E5E4;
+  color: #B85032;
+}
+
+/* Modern Compact Accordions */
+.ql-accordions details {
+  border-bottom-color: #E7E5E4;
+}
+
+.ql-accordions summary {
+  padding-block: 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #111111;
+}
+
+.ql-acc-body {
+  padding-bottom: 0.95rem;
+  font-size: 0.84rem;
+  color: #52525b;
+}
+
+/* Tighter Lower Sections */
+.ql-reviews-section {
+  background: #F6F5F3;
+  padding-block: 2.5rem;
+}
+
+.ql-reviews-head {
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.25rem;
+}
+
+.ql-review-form {
+  background: #FFFFFF;
+  border-radius: 14px;
+  border-color: #E7E5E4;
+  padding: 1.25rem;
+  margin-bottom: 1.35rem;
+}
+
+.ql-review-form input,
+.ql-review-form textarea {
+  border-radius: 9px;
+  border-color: #D4D4D8;
+}
+
+.ql-review-card {
+  background: #FFFFFF;
+  border-radius: 12px;
+  border-color: #E7E5E4;
+  padding: 1.1rem;
+}
+
+.pdp-story {
+  padding-block: 2.75rem;
+}
+
+.pdp-related {
+  padding-block: 2.75rem;
+}
+
+@media (max-width: 900px) {
+  body .pdp-breadcrumb {
+    padding-top: 3.85rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .ql-pdp-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .ql-mobile-header,
+  .ql-gallery-wrap,
+  .ql-info {
+    min-width: 0;
+  }
+
+  .ql-price-stack {
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.25rem;
+    border-bottom: none;
+  }
+
+  .ql-secondary-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ql-buy-row .ql-btn-primary {
+    padding-inline: 0.7rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+}

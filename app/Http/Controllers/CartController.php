@@ -131,7 +131,7 @@ class CartController extends Controller
                 'is_preorder' => $variant->stock_quantity < $qty,
             ];
             $subtotal = $variant->effective_price * $qty;
-            $discountAmount = \App\Services\BundleOffer::discountFor((float) $subtotal, $qty);
+            $discountAmount = \App\Services\BundleOffer::discountForProduct($variant->product, (float) $subtotal, $qty);
             $discountCode = $discountAmount > 0 ? \App\Services\BundleOffer::LABEL : null;
         } else {
             $summary = $this->cart->summary();

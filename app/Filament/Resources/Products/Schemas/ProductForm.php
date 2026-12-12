@@ -42,6 +42,32 @@ class ProductForm
                         ->placeholder('مثال: يُجهّز في المشغل خلال 5–7 أيام · الدفع عند الاستلام'),
                 ]),
 
+            Section::make('Offre Duo / Remise Multi-pièces')
+                ->description('Activez ou désactivez l’offre spéciale pour ce modèle uniquement. Si désactivée, aucune offre n’apparaît sur la fiche produit.')
+                ->columns(3)
+                ->schema([
+                    Toggle::make('duo_offer_enabled')
+                        ->label('Activer l’offre sur ce produit')
+                        ->default(false)
+                        ->live()
+                        ->inline(false),
+                    TextInput::make('duo_offer_min_qty')
+                        ->label('Quantité minimale')
+                        ->numeric()
+                        ->minValue(2)
+                        ->maxValue(10)
+                        ->default(2)
+                        ->visible(fn ($get): bool => (bool) $get('duo_offer_enabled')),
+                    TextInput::make('duo_offer_percent')
+                        ->label('Remise (%)')
+                        ->numeric()
+                        ->minValue(1)
+                        ->maxValue(50)
+                        ->suffix('%')
+                        ->default(10)
+                        ->visible(fn ($get): bool => (bool) $get('duo_offer_enabled')),
+                ]),
+
             Section::make('Variantes, Couleurs, SKUs & Stock')
                 ->schema([
                     Repeater::make('variants')

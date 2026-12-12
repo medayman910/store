@@ -16,6 +16,7 @@ class Product extends Model
         'functional_details_fr', 'functional_details_ar', 'care_fr', 'care_ar',
         'primary_image', 'secondary_image', 'gallery_images', 'video_url', 'hotspots',
         'is_featured', 'is_new', 'is_active', 'allow_preorder', 'preorder_note_fr', 'preorder_note_ar',
+        'duo_offer_enabled', 'duo_offer_min_qty', 'duo_offer_percent',
         'meta_title', 'meta_description', 'sort_order',
     ];
 
@@ -28,6 +29,9 @@ class Product extends Model
         'is_new' => 'boolean',
         'is_active' => 'boolean',
         'allow_preorder' => 'boolean',
+        'duo_offer_enabled' => 'boolean',
+        'duo_offer_min_qty' => 'integer',
+        'duo_offer_percent' => 'decimal:2',
     ];
 
     public function collection(): BelongsTo

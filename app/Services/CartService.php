@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\DiscountCode;
+use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Support\Facades\Session;
 
@@ -128,7 +129,19 @@ class CartService
             $discount = $promo ? $promo->calculateDiscount($subtotal) : 0.0;
         }
 
-        $bundleDiscount = BundleOffer::discountFor($subtotal, $count);
+        $bundleDiscount = 0.0;
+        if (! empty($items)) {
+            $grouped = collect($items)->groupBy('product_id');
+            $products = Product::whereIn('id', $grouped->keys()->all())->get()->keyBy('id');
+            foreach ($grouped as $productId => $rows) {
+                $bundleDiscount += BundleOffer::discountForProduct(
+                    $products->get($productId),
+                    (float) $rows->sum('line_total'),
+                    (int) $rows->sum('quantity')
+                );
+            }
+            $bundleDiscount = round($bundleDiscount, 2);
+        }
         $totalDiscount = min($subtotal, $discount + $bundleDiscount);
 
         $codes = array_filter([

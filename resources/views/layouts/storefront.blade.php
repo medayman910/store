@@ -84,7 +84,6 @@
       window.ADRIN_CONFIG = {
         locale: @json($locale),
         csrf: @json(csrf_token()),
-        bundle: @json(\App\Services\BundleOffer::config()),
         routes: {
           cart: @json(route('cart.index')),
           cartAdd: @json(route('cart.add')),
@@ -406,7 +405,7 @@
                             <strong id="codSubtotal">0 MAD</strong>
                         </div>
                         <div class="recap-line" id="codDiscountRow" hidden style="color:#B85032;">
-                            <span id="codDiscountLabel">{{ $isRtl ? 'خصم عرض قطعتين' : 'Offre Duo' }}</span>
+                            <span id="codDiscountLabel">{{ $isRtl ? 'الخصم' : 'Remise' }}</span>
                             <strong id="codDiscountVal">-0 MAD</strong>
                         </div>
                         <div class="recap-line">

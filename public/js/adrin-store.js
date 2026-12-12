@@ -172,9 +172,9 @@
     const totalQty = directItem
       ? Number(directItem.quantity || 1)
       : Number(cartSummary.count ?? 0);
-    const bundleCfg = cfg.bundle || { enabled: false, min_qty: 2, percent: 10 };
-    const directDiscount = (directItem && bundleCfg.enabled && totalQty >= Number(bundleCfg.min_qty || 2))
-      ? Math.round(rawSubtotal * (Number(bundleCfg.percent || 10) / 100) * 100) / 100
+    const bundleCfg = directItem?.duo || { enabled: false, min_qty: 2, percent: 0 };
+    const directDiscount = (directItem && bundleCfg.enabled && Number(bundleCfg.percent || 0) > 0 && totalQty >= Number(bundleCfg.min_qty || 2))
+      ? Math.round(rawSubtotal * (Number(bundleCfg.percent) / 100) * 100) / 100
       : 0;
     const discountAmount = directItem ? directDiscount : Number(cartSummary.discount_amount ?? 0);
     const grandTotal = Math.max(0, rawSubtotal - discountAmount) + feeNum;

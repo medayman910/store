@@ -137,6 +137,11 @@
       price: unitPrice,
       image: selectedImage,
       quantity: selectedQty,
+      duo: {
+        enabled: duoEnabled,
+        min_qty: duoMinQty,
+        percent: duoPercent,
+      },
     });
   };
 

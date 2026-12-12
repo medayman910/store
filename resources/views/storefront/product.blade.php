@@ -13,14 +13,14 @@
     $leadImg = $galleryUrls[0] ?? $product->imageUrl($product->primary_image);
     $whatsapp = preg_replace('/[^0-9]/', '', \App\Models\StoreSetting::getValue('whatsapp_number', '212600000000'));
 
-    // Pricing & Server-Enforced Duo Offer
+    // Pricing & Per-Product Admin-Controlled Duo Offer
     $unitPrice = (float) $product->price;
     $formattedPrice = number_format($unitPrice, 0, ',', ' ') . ' MAD';
-    $duo = \App\Services\BundleOffer::config();
+    $duo = \App\Services\BundleOffer::forProduct($product);
     $duoQty = (int) $duo['min_qty'];
     $duoPct = (float) $duo['percent'];
     $duoRaw = $unitPrice * $duoQty;
-    $duoDiscount = \App\Services\BundleOffer::discountFor($duoRaw, $duoQty);
+    $duoDiscount = \App\Services\BundleOffer::discountForProduct($product, $duoRaw, $duoQty);
     $duoFinal = max(0, $duoRaw - $duoDiscount);
 
     // Shipping & Dynamic Estimated Delivery Date (Casablanca timezone)

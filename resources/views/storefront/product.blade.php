@@ -126,70 +126,50 @@
             </div>
         </div>
 
-        <!-- 5. PEEK-NEXT HORIZONTAL GALLERY (Mobile) / EDITORIAL STAGE (Desktop) -->
+        <!-- 5. EDITORIAL GALLERY: Polène/Jacquemus Vertical Stack (Desktop) + 100% Full-Bleed Swipe (Mobile) -->
         <div class="ql-gallery-wrap">
-            <!-- Desktop Architectural Stage -->
-            <div class="pdp-gallery ql-gallery ql-desktop-gallery" id="pdpGallery" data-gallery-count="{{ count($galleryUrls) }}">
-                <div class="pdp-thumbs ql-thumbs" id="pdpThumbs">
-                    @foreach($galleryUrls as $idx => $url)
-                        <button
-                            type="button"
-                            class="pdp-thumb ql-thumb {{ $idx === 0 ? 'active' : '' }}"
-                            data-pdp-thumb="{{ $url }}"
-                            data-pdp-index="{{ $idx }}"
-                        >
-                            <img src="{{ $url }}" alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}" />
-                        </button>
-                    @endforeach
-                </div>
-
-                <div class="pdp-main-stage ql-stage" id="pdpMainStage" data-zoom-src="{{ $galleryUrls[0] ?? $product->imageUrl($product->primary_image) }}">
-                    <img
-                        src="{{ $galleryUrls[0] ?? $product->imageUrl($product->primary_image) }}"
-                        alt="{{ $product->localized('name', $locale) }}"
-                        id="pdpMainImg"
-                        fetchpriority="high"
-                    />
-
-                    @if(count($galleryUrls) > 1)
-                        <span class="ql-counter" id="pdpPhotoCounter">1 / {{ count($galleryUrls) }}</span>
-                        <button type="button" class="ql-nav prev" id="pdpPrevPhoto" aria-label="{{ $isRtl ? 'الصورة السابقة' : 'Photo précédente' }}">‹</button>
-                        <button type="button" class="ql-nav next" id="pdpNextPhoto" aria-label="{{ $isRtl ? 'الصورة التالية' : 'Photo suivante' }}">›</button>
-                    @endif
-
-                    <span class="ql-zoom-mark" aria-hidden="true">+</span>
-                </div>
+            <!-- Desktop Editorial Vertical Stack (Hero + 2-Column Details) -->
+            <div class="ed-desktop-stack" id="pdpEditorialStack">
+                @foreach($galleryUrls as $idx => $url)
+                    <figure
+                        class="ed-photo-tile {{ $idx === 0 || ($idx > 0 && $idx % 3 === 0) ? 'is-full' : 'is-half' }}"
+                        data-ed-index="{{ $idx }}"
+                        data-zoom-src="{{ $url }}"
+                    >
+                        <img
+                            src="{{ $url }}"
+                            alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}"
+                            @if($idx === 0) id="pdpMainImg" fetchpriority="high" @else loading="lazy" @endif
+                        />
+                        <span class="ed-zoom-pill" aria-hidden="true">+</span>
+                    </figure>
+                @endforeach
             </div>
 
-            <!-- Mobile Peek-Next Swipe Track + Synced Thumbnail Strip -->
-            <div class="ql-mobile-carousel">
-                <div class="ql-peek-track" id="pdpPeekTrack">
+            <!-- Mobile 100% Full-Bleed Edge-to-Edge Swipe Carousel -->
+            <div class="ed-mobile-carousel">
+                <div class="ed-mobile-track" id="pdpMobileTrack">
                     @foreach($galleryUrls as $idx => $url)
-                        <div class="ql-peek-slide" data-peek-index="{{ $idx }}" data-zoom-src="{{ $url }}">
+                        <div class="ed-mobile-slide" data-slide-index="{{ $idx }}" data-zoom-src="{{ $url }}">
                             <img
                                 src="{{ $url }}"
                                 alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}"
-                                loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
-                                @if($idx === 0) fetchpriority="high" @endif
+                                @if($idx === 0) id="pdpMobileLeadImg" fetchpriority="high" @else loading="lazy" @endif
                             />
-                            @if($idx === 0 && count($galleryUrls) > 1)
-                                <span class="ql-peek-counter">{{ $idx + 1 }} / {{ count($galleryUrls) }}</span>
-                            @endif
                         </div>
                     @endforeach
                 </div>
 
                 @if(count($galleryUrls) > 1)
-                    <div class="ql-mobile-thumbs" id="pdpMobileThumbs">
+                    <span class="ed-mobile-counter" id="pdpMobileCounter">1 / {{ count($galleryUrls) }}</span>
+                    <div class="ed-mobile-bars" id="pdpMobileBars">
                         @foreach($galleryUrls as $idx => $url)
                             <button
                                 type="button"
-                                class="ql-mthumb {{ $idx === 0 ? 'active' : '' }}"
-                                data-peek-goto="{{ $idx }}"
+                                class="ed-mbar {{ $idx === 0 ? 'active' : '' }}"
+                                data-slide-goto="{{ $idx }}"
                                 aria-label="Photo {{ $idx + 1 }}"
-                            >
-                                <img src="{{ $url }}" alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}" loading="lazy" />
-                            </button>
+                            ></button>
                         @endforeach
                     </div>
                 @endif

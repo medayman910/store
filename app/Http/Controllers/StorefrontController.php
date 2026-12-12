@@ -160,4 +160,41 @@ class StorefrontController extends Controller
 
         return response()->json(['results' => $products]);
     }
+
+    public function storeReview(Request $request, Product $product)
+    {
+        // Silent honeypot anti-spam check
+        if (filled($request->input('website'))) {
+            return response()->json([
+                'ok' => true,
+                'message' => app()->getLocale() === 'ar'
+                    ? 'شكراً لكِ! سيتم نشر تقييمكِ بعد المراجعة.'
+                    : 'Merci ! Votre avis sera publié après validation.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'customer_name' => ['required', 'string', 'min:2', 'max:120'],
+            'city' => ['nullable', 'string', 'max:80'],
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'comment' => ['required', 'string', 'min:6', 'max:800'],
+        ]);
+
+        \App\Models\Review::create([
+            'product_id' => $product->id,
+            'customer_name' => trim($validated['customer_name']),
+            'city' => filled($validated['city'] ?? null) ? trim((string) $validated['city']) : null,
+            'rating' => (int) $validated['rating'],
+            'comment' => trim($validated['comment']),
+            'is_verified' => false,
+            'is_approved' => false,
+        ]);
+
+        return response()->json([
+            'ok' => true,
+            'message' => app()->getLocale() === 'ar'
+                ? 'شكراً لكِ! تم استلام تقييمكِ وسيظهر على الموقع فور الموافقة عليه.'
+                : 'Merci pour votre avis ! Il sera publié sur la fiche produit dès validation par notre équipe.',
+        ], 201);
+    }
 }

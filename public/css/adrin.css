@@ -5125,3 +5125,563 @@ body.lang-ar .ql-nav {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==================== 8-STEP QUIET LUXURY CRO PDP & MODERATED REVIEWS ==================== */
+.ql-mobile-header {
+  display: none;
+}
+
+.ql-desktop-header {
+  display: block;
+}
+
+.ql-micro-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+
+.ql-micro-tags span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #44403c;
+  background: #EFECE6;
+  padding: 0.24rem 0.62rem;
+  border-radius: 3px;
+}
+
+.ql-hook {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #57534e;
+}
+
+.ql-rating-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-decoration: none;
+  margin-bottom: 0.85rem;
+  color: #44403c;
+  font-size: 0.78rem;
+}
+
+.ql-rating-link:hover .ql-rating-text {
+  text-decoration: underline;
+}
+
+.ql-stars {
+  display: inline-flex;
+  gap: 1px;
+  font-size: 0.92rem;
+  color: #d6cfc5;
+  letter-spacing: 0.04em;
+}
+
+.ql-stars .is-filled {
+  color: #B88A44;
+}
+
+.ql-stars .is-muted {
+  color: #c8bfb2;
+}
+
+.ql-rating-text {
+  font-size: 0.76rem;
+  color: #57534e;
+  text-underline-offset: 3px;
+}
+
+.ql-price-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid rgba(15, 15, 14, 0.1);
+}
+
+.ql-price-sub {
+  font-size: 0.76rem;
+  color: #78716c;
+}
+
+/* Mobile Peek-Next Carousel */
+.ql-mobile-carousel {
+  display: none;
+}
+
+.ql-peek-track {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-inline-end: 14%;
+}
+
+.ql-peek-track::-webkit-scrollbar {
+  display: none;
+}
+
+.ql-peek-slide {
+  position: relative;
+  flex: 0 0 86%;
+  scroll-snap-align: start;
+  aspect-ratio: 3 / 3.7;
+  background: #EFECE6;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.ql-peek-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ql-peek-counter {
+  position: absolute;
+  bottom: 0.7rem;
+  inset-inline-end: 0.7rem;
+  background: rgba(250, 249, 247, 0.88);
+  color: #0F0F0E;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  padding: 0.22rem 0.55rem;
+  direction: ltr;
+}
+
+.ql-mobile-thumbs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  margin-top: 0.65rem;
+  scrollbar-width: none;
+}
+
+.ql-mobile-thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.ql-mthumb {
+  width: 58px;
+  height: 70px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  background: #EFECE6;
+  flex-shrink: 0;
+  overflow: hidden;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: opacity 0.18s ease, border-color 0.18s ease;
+}
+
+.ql-mthumb.active {
+  opacity: 1;
+  border-color: #0F0F0E;
+}
+
+.ql-mthumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 3 Scannable Quiet-Luxury Value Bullets */
+.ql-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.35rem;
+  display: grid;
+  gap: 0.42rem;
+}
+
+.ql-bullets li {
+  position: relative;
+  padding-inline-start: 0.95rem;
+  font-size: 0.83rem;
+  color: #44403c;
+  line-height: 1.45;
+}
+
+.ql-bullets li::before {
+  content: "›";
+  position: absolute;
+  inset-inline-start: 0;
+  color: #B85032;
+  font-weight: 700;
+}
+
+/* Structured Quiet-Luxury COD Offer Box */
+.ql-offer-card {
+  border: 1.5px solid #0F0F0E;
+  background: #ffffff;
+  padding: 0.95rem 1.05rem;
+  margin-bottom: 0.95rem;
+}
+
+.ql-offer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.ql-offer-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: #0F0F0E;
+}
+
+.ql-radio-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 4px solid #0F0F0E;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.ql-offer-price {
+  font-size: 0.96rem;
+  color: #0F0F0E;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.ql-offer-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(15, 15, 14, 0.08);
+  font-size: 0.72rem;
+  color: #57534e;
+  text-align: center;
+}
+
+.ql-offer-pillars span.is-free {
+  color: #065f46;
+  font-weight: 700;
+}
+
+/* Qty Stepper + Primary CTA Row */
+.ql-buy-row {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
+}
+
+.ql-qty-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(15, 15, 14, 0.28);
+  background: #ffffff;
+}
+
+.ql-qty-box button {
+  width: 34px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  font-size: 1.05rem;
+  color: #0F0F0E;
+  cursor: pointer;
+}
+
+.ql-qty-box button:hover {
+  background: #EFECE6;
+}
+
+.ql-qty-box span {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #0F0F0E;
+}
+
+/* Complimentary Gift Dashed Quiet-Luxury Frame */
+.ql-gift-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  border: 1px dashed rgba(15, 15, 14, 0.28);
+  background: rgba(239, 236, 230, 0.45);
+  padding: 0.85rem 1rem;
+  margin: 1.15rem 0 0.75rem;
+}
+
+.ql-gift-ico {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(15, 15, 14, 0.14);
+  background: #ffffff;
+  color: #0F0F0E;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ql-gift-card strong {
+  display: block;
+  font-size: 0.8rem;
+  color: #0F0F0E;
+  margin-bottom: 0.15rem;
+}
+
+.ql-gift-card span {
+  display: block;
+  font-size: 0.75rem;
+  color: #57534e;
+  line-height: 1.45;
+}
+
+/* Quiet Luxury Customer Reviews Section */
+.ql-reviews-section {
+  padding-block: 4rem;
+}
+
+.ql-reviews-container {
+  max-width: 980px;
+}
+
+.ql-reviews-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid rgba(15, 15, 14, 0.1);
+  margin-bottom: 2rem;
+}
+
+.ql-reviews-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: #0F0F0E;
+}
+
+.ql-write-review-btn {
+  padding-inline: 1.35rem;
+}
+
+.ql-review-form {
+  background: #FAF9F7;
+  border: 1px solid rgba(15, 15, 14, 0.12);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.ql-review-form[hidden] {
+  display: none !important;
+}
+
+.ql-rf-rating {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ql-rf-rating label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #0F0F0E;
+}
+
+.ql-star-picker {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.ql-star-btn {
+  border: none;
+  background: transparent;
+  font-size: 1.45rem;
+  line-height: 1;
+  color: #d6cfc5;
+  cursor: pointer;
+  padding: 0.1rem;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.ql-star-btn.active {
+  color: #B88A44;
+}
+
+.ql-star-btn:hover {
+  transform: scale(1.12);
+}
+
+.ql-rf-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.ql-review-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #292524;
+}
+
+.ql-review-form input,
+.ql-review-form textarea {
+  border: 1px solid rgba(15, 15, 14, 0.2);
+  background: #ffffff;
+  padding: 0.72rem 0.85rem;
+  font-size: 0.88rem;
+  color: #0F0F0E;
+  font-family: inherit;
+}
+
+.ql-review-form input:focus,
+.ql-review-form textarea:focus {
+  outline: none;
+  border-color: #0F0F0E;
+}
+
+.ql-rf-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.ql-rf-note {
+  font-size: 0.75rem;
+  color: #78716c;
+}
+
+.ql-rf-submit {
+  width: auto;
+  min-width: 190px;
+}
+
+.ql-rf-feedback {
+  padding: 0.75rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ql-rf-feedback.is-success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.ql-rf-feedback.is-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.ql-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.ql-review-card {
+  background: #FAF9F7;
+  border: 1px solid rgba(15, 15, 14, 0.08);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ql-rev-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ql-verified-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #065f46;
+  text-transform: uppercase;
+}
+
+.ql-rev-comment {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #292524;
+  flex: 1;
+}
+
+.ql-rev-author {
+  font-size: 0.78rem;
+  color: #78716c;
+}
+
+.ql-rev-author strong {
+  color: #0F0F0E;
+}
+
+.ql-reviews-empty {
+  font-size: 0.88rem;
+  color: #78716c;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .ql-mobile-header {
+    display: block;
+  }
+
+  .ql-desktop-header {
+    display: none;
+  }
+
+  .ql-desktop-gallery {
+    display: none !important;
+  }
+
+  .ql-mobile-carousel {
+    display: block;
+  }
+
+  .ql-pdp-grid {
+    gap: 1.35rem;
+  }
+
+  .ql-rf-grid,
+  .ql-reviews-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ql-buy-row .ql-btn-primary {
+    padding-inline: 0.75rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+}

@@ -26,6 +26,9 @@ Route::prefix('api/store')->middleware('throttle:60,1')->group(function () {
     Route::get('/shipping-estimate', [CartController::class, 'shippingEstimate'])->name('store.shipping');
     Route::post('/track', [CartController::class, 'trackEvent'])->name('store.track');
     Route::post('/checkout/cod', [CartController::class, 'placeCodOrder'])->middleware('throttle:8,1')->name('checkout.cod');
+    Route::post('/products/{product:slug}/reviews', [StorefrontController::class, 'storeReview'])
+        ->middleware('throttle:5,1')
+        ->name('store.reviews.store');
 });
 
 // Protected Admin Document & Print Center Routes (A4, A5, 100x150mm Thermal Labels, Manifest)

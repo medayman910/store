@@ -72,11 +72,17 @@ class ProductForm
                 ->schema([
                     Repeater::make('variants')
                         ->relationship()
-                        ->columns(4)
+                        ->columns(5)
                         ->schema([
                             Select::make('color_id')->relationship('color', 'name_fr')->label('Teinte')->required(),
                             TextInput::make('sku')->label('SKU')->required(),
                             TextInput::make('stock_quantity')->label('Stock')->numeric()->default(0)->required(),
+                            FileUpload::make('variant_image')
+                                ->label('Photo couleur')
+                                ->image()
+                                ->disk('public')
+                                ->visibility('public')
+                                ->directory('products/variants'),
                             Toggle::make('is_active')->label('Active')->default(true),
                         ])
                         ->addActionLabel('Ajouter une variante / teinte'),
@@ -98,8 +104,27 @@ class ProductForm
             Section::make('Médias & SEO')
                 ->columns(2)
                 ->schema([
-                    FileUpload::make('primary_image')->label('Image principale')->image()->directory('products'),
-                    FileUpload::make('secondary_image')->label('Image secondaire (Hover)')->image()->directory('products'),
+                    FileUpload::make('primary_image')
+                        ->label('Image principale')
+                        ->image()
+                        ->disk('public')
+                        ->visibility('public')
+                        ->directory('products'),
+                    FileUpload::make('secondary_image')
+                        ->label('Image secondaire (Hover)')
+                        ->image()
+                        ->disk('public')
+                        ->visibility('public')
+                        ->directory('products'),
+                    FileUpload::make('gallery_images')
+                        ->label('Galerie photos produit (plusieurs angles)')
+                        ->image()
+                        ->multiple()
+                        ->reorderable()
+                        ->disk('public')
+                        ->visibility('public')
+                        ->directory('products')
+                        ->columnSpanFull(),
                     TextInput::make('video_url')->label('URL Vidéo produit (optionnel)'),
                     TextInput::make('meta_title')->label('SEO Meta Title'),
                     Textarea::make('meta_description')->label('SEO Meta Description')->columnSpanFull(),

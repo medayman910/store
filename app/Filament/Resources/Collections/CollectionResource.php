@@ -41,7 +41,7 @@ class CollectionResource extends Resource
             TextInput::make('sort_order')->label('Ordre')->numeric()->default(0),
             Textarea::make('description_fr')->label('Description (FR)')->columnSpanFull(),
             Textarea::make('description_ar')->label('الوصف (AR)')->columnSpanFull(),
-            FileUpload::make('banner_image')->label('Bannière')->image()->directory('collections'),
+            FileUpload::make('banner_image')->label('Bannière')->image()->disk('public')->visibility('public')->directory('collections'),
             Toggle::make('is_active')->label('Active')->default(true),
         ]);
     }

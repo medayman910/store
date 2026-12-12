@@ -8,7 +8,11 @@
     $defaultStock = (int) ($defaultVariant?->stock_quantity ?? 0);
     $allowPreorder = (bool) $product->allow_preorder;
     $canBuyDefault = $defaultStock > 0 || $allowPreorder;
-    $gallery = $product->gallery_images ?: array_values(array_filter([$product->primary_image, $product->secondary_image]));
+    $gallery = array_values(array_unique(array_filter(array_merge(
+        [$product->primary_image],
+        is_array($product->gallery_images) ? $product->gallery_images : [],
+        [$product->secondary_image]
+    ))));
     $galleryUrls = array_values(array_map(fn ($p) => $product->imageUrl($p), $gallery));
     $leadImg = $galleryUrls[0] ?? $product->imageUrl($product->primary_image);
     $whatsapp = preg_replace('/[^0-9]/', '', \App\Models\StoreSetting::getValue('whatsapp_number', '212600000000'));

@@ -13,18 +13,18 @@
     $tiktokEnabled = ($settings['tiktok_pixel_enabled'] ?? '0') === '1' && filled($settings['tiktok_pixel_id'] ?? '');
     $transparentHeader = request()->routeIs('home');
     $brandName = $settings['brand_name'] ?? 'ADRIN';
-    $useImageLogo = ($settings['use_image_logo'] ?? '0') === '1';
+    $useImageLogo = ($settings['use_image_logo'] ?? '1') === '1';
     $resolveMedia = function (?string $path, ?string $fallback = null): ?string {
         if (!filled($path)) return $fallback;
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) return $path;
         if (str_starts_with($path, 'images/')) return asset($path);
         return asset('storage/' . ltrim($path, '/'));
     };
-    $brandLogoUrl = $resolveMedia($settings['brand_logo'] ?? null);
-    $brandLogoDarkUrl = $resolveMedia($settings['brand_logo_dark'] ?? null, $brandLogoUrl);
+    $brandLogoUrl = $resolveMedia($settings['brand_logo'] ?? null, asset('images/adrin/adrin-logo-dark.png'));
+    $brandLogoDarkUrl = $resolveMedia($settings['brand_logo_dark'] ?? null, asset('images/adrin/adrin-logo-light.png'));
     $brandMonogramUrl = $resolveMedia($settings['brand_monogram'] ?? null, asset('images/adrin/adrin-monogram.png'));
-    $logoHeightDesktop = max(16, min(72, (int) ($settings['brand_logo_height_desktop'] ?? 30)));
-    $logoHeightMobile = max(16, min(56, (int) ($settings['brand_logo_height_mobile'] ?? 24)));
+    $logoHeightDesktop = max(16, min(72, (int) ($settings['brand_logo_height_desktop'] ?? 38)));
+    $logoHeightMobile = max(16, min(56, (int) ($settings['brand_logo_height_mobile'] ?? 30)));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -169,7 +169,7 @@
     <!-- Mobile Navigation Drawer -->
     <aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
         <div class="mobile-drawer-head">
-            <span class="brand-wordmark small">ADRIN</span>
+            <img src="{{ $brandLogoUrl }}" alt="{{ $brandName }}" style="height:28px;width:auto;display:block;" />
             <button class="icon-trigger" id="mobileDrawerClose" aria-label="Fermer" type="button">✕</button>
         </div>
         <nav class="mobile-drawer-links">
@@ -193,7 +193,9 @@
     <footer class="site-footer section-espresso">
         <div class="container">
             <div class="footer-top-statement">
-                <div class="footer-wordmark">ADRIN</div>
+                <div class="footer-wordmark">
+                    <img src="{{ $brandLogoDarkUrl }}" alt="{{ $brandName }}" style="height:clamp(42px, 6vw, 68px);width:auto;display:block;" />
+                </div>
                 <p class="footer-tagline">
                     {{ $isRtl ? 'L’élégance en volume — دار مغربية للحقائب المعاصرة، مصممة ومشغولة في المغرب.' : 'L’élégance en volume — Maison marocaine de maroquinerie contemporaine, dessinée et façonnée au Maroc.' }}
                 </p>

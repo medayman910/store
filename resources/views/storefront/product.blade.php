@@ -46,6 +46,10 @@
 
     $editorialSub = $product->localized('subtitle', $locale)
         ?: \Illuminate\Support\Str::limit(strip_tags((string) $product->localized('description', $locale)), 95);
+
+    $angleLabels = $isRtl
+        ? ['01 · النظرة الكاملة', '02 · تفاصيل الحقيبة', '03 · الخياطة والإكسسوارات', '04 · الحجم والتفاصيل']
+        : ['01 · Vue signature', '02 · Volume & silhouette', '03 · Détails & finitions', '04 · Intérieur & atelier'];
 @endphp
 
 @section('title', ($product->meta_title ?: $product->localized('name', $locale)) . ' — ADRIN')
@@ -100,77 +104,85 @@
     data-default-image="{{ $leadImg }}"
     data-review-url="{{ route('store.reviews.store', $product->slug) }}"
 >
-    <!-- Compact Desktop Breadcrumb -->
-    <div class="apdp-crumb-bar">
-        <div class="container apdp-crumb-inner">
-            <div class="apdp-crumb-links">
-                <a href="{{ route('home') }}">{{ $isRtl ? 'الرئيسية' : 'Accueil' }}</a>
-                <span>/</span>
-                <a href="{{ route('collection.index') }}">{{ $isRtl ? 'المجموعات' : 'Collections' }}</a>
-                <span>/</span>
+    <!-- Flush High-Contrast Top Ribbon Directly Under Header (Zero Empty Gap on Mobile & Desktop) -->
+    <div class="apdp-top-ribbon">
+        <div class="container apdp-ribbon-inner">
+            <a href="{{ route('collection.index') }}" class="apdp-ribbon-back">
+                <span aria-hidden="true">{{ $isRtl ? '→' : '←' }}</span>
+                <span>{{ $isRtl ? 'المجموعات' : 'Collections' }}</span>
+                <span class="apdp-ribbon-sep">/</span>
                 <strong>{{ $product->localized('name', $locale) }}</strong>
-            </div>
-            <span>{{ $isRtl ? 'تصميم وصناعة مغربية · الدفع عند الاستلام' : 'DESIGNED & CRAFTED IN MOROCCO · COD' }}</span>
+            </a>
+
+            @if($pdpFreeShipping)
+                <span class="apdp-ribbon-perk is-free">✓ {{ $isRtl ? 'التوصيل بالمجان' : 'Livraison offerte' }}</span>
+            @elseif($duo['enabled'])
+                <button type="button" class="apdp-ribbon-perk" id="apdpRibbonDuoBtn">
+                    {{ $isRtl ? "عرض قطعتين −" . (int) $duoPct . "%" : "Offre Duo −" . (int) $duoPct . "%" }}
+                </button>
+            @else
+                <span class="apdp-ribbon-perk">{{ $isRtl ? 'الدفع عند الاستلام' : 'Paiement à la livraison' }}</span>
+            @endif
         </div>
     </div>
 
-    <!-- HERO SPLIT: IMMERSIVE PHOTOGRAPHY FIRST + HIGH-CONTRAST CONVERSION PANEL -->
+    <!-- HERO SPLIT: INTERACTIVE CINEMA GALLERY + HIGH-CONTRAST CONVERSION PANEL -->
     <section class="apdp-hero">
         <div class="container apdp-grid">
 
-            <!-- GALLERY COLUMN (Mobile Full-Bleed First / Desktop Asymmetric Lookbook Stack) -->
-            <div>
-                <!-- Desktop Lookbook Stack -->
-                <div class="apdp-desktop-gallery" id="apdpDesktopGallery">
-                    @foreach($galleryUrls as $idx => $url)
-                        <figure class="apdp-plate {{ $idx === 0 || ($idx > 0 && $idx % 3 === 0) ? 'is-hero' : 'is-detail' }}" data-zoom-src="{{ $url }}">
-                            <img
-                                src="{{ $url }}"
-                                alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}"
-                                @if($idx === 0) id="apdpHeroDesktopImg" fetchpriority="high" @else loading="lazy" @endif
-                            />
-                            @if($idx === 0)
-                                <span class="apdp-plate-badge {{ $pdpFreeShipping ? 'is-free' : '' }}">
-                                    {{ $pdpFreeShipping ? ($isRtl ? 'التوصيل بالمجان' : 'Livraison Offerte') : ($isRtl ? 'إصدار المشغل · المغرب' : 'Édition Atelier · Maroc') }}
-                                </span>
-                            @endif
-                            <span class="apdp-plate-num">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
-                            <span class="apdp-plate-zoom" aria-hidden="true">+</span>
-                        </figure>
-                    @endforeach
-                </div>
+            <!-- UNIFIED INTERACTIVE CINEMA GALLERY (Main Stage + Arrows + Swipe + Thumbnail Strip) -->
+            <div class="apdp-cinema-gallery" id="apdpCinemaGallery" data-total-slides="{{ count($galleryUrls) }}">
+                <div class="apdp-stage-frame" id="apdpStageFrame" data-zoom-src="{{ $leadImg }}">
+                    <img
+                        src="{{ $leadImg }}"
+                        alt="{{ $product->localized('name', $locale) }}"
+                        id="apdpHeroImg"
+                        fetchpriority="high"
+                    />
 
-                <!-- Mobile 100% Full-Bleed Edge-to-Edge Swipe -->
-                <div class="apdp-mobile-gallery">
-                    <div class="apdp-mtop-badges">
-                        <span class="apdp-mtag {{ $pdpFreeShipping ? 'is-free' : '' }}">
+                    <!-- Top Floating Editorial Plates -->
+                    <div class="apdp-stage-top">
+                        <span class="apdp-stage-tag {{ $pdpFreeShipping ? 'is-free' : '' }}">
                             {{ $pdpFreeShipping ? ($isRtl ? 'التوصيل بالمجان' : 'Livraison Offerte') : ($isRtl ? 'مشغل المغرب' : 'Atelier Maroc') }}
                         </span>
                         @if(count($galleryUrls) > 1)
-                            <span class="apdp-mcounter" id="apdpMobileCounter">01 / {{ str_pad((string) count($galleryUrls), 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="apdp-stage-counter" id="apdpStageCounter">01 / {{ str_pad((string) count($galleryUrls), 2, '0', STR_PAD_LEFT) }}</span>
                         @endif
                     </div>
 
-                    <div class="apdp-mtrack" id="apdpMobileTrack">
+                    @if(count($galleryUrls) > 1)
+                        <button type="button" class="apdp-arrow prev" id="apdpPrevBtn" aria-label="{{ $isRtl ? 'الصورة السابقة' : 'Photo précédente' }}">‹</button>
+                        <button type="button" class="apdp-arrow next" id="apdpNextBtn" aria-label="{{ $isRtl ? 'الصورة التالية' : 'Photo suivante' }}">›</button>
+                    @endif
+
+                    <!-- Bottom Editorial Caption + Zoom Trigger -->
+                    <div class="apdp-stage-foot">
+                        <span class="apdp-stage-caption" id="apdpStageCaption">{{ $angleLabels[0] }}</span>
+                        <span class="apdp-stage-zoom-btn">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>
+                            {{ $isRtl ? 'تكبير' : 'Zoom' }}
+                        </span>
+                    </div>
+                </div>
+
+                @if(count($galleryUrls) > 1)
+                    <!-- Equal-Grid Interactive Thumbnail Strip (Instant Visual Access to All Angles) -->
+                    <div class="apdp-thumb-strip" id="apdpThumbStrip">
                         @foreach($galleryUrls as $idx => $url)
-                            <div class="apdp-mslide" data-zoom-src="{{ $url }}">
-                                <img
-                                    src="{{ $url }}"
-                                    alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}"
-                                    @if($idx === 0) id="apdpHeroMobileImg" fetchpriority="high" @else loading="lazy" @endif
-                                />
-                            </div>
+                            <button
+                                type="button"
+                                class="apdp-thumb-btn {{ $idx === 0 ? 'active' : '' }}"
+                                data-apdp-slide="{{ $idx }}"
+                                data-apdp-src="{{ $url }}"
+                                data-apdp-caption="{{ $angleLabels[$idx] ?? ($angleLabels[0]) }}"
+                                aria-label="Photo {{ $idx + 1 }}"
+                            >
+                                <img src="{{ $url }}" alt="{{ $product->localized('name', $locale) }} {{ $idx + 1 }}" loading="{{ $idx === 0 ? 'eager' : 'lazy' }}" />
+                                <span class="apdp-thumb-idx">{{ str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                            </button>
                         @endforeach
                     </div>
-
-                    @if(count($galleryUrls) > 1)
-                        <div class="apdp-mprogress">
-                            @foreach($galleryUrls as $idx => $url)
-                                <button type="button" class="apdp-mbar {{ $idx === 0 ? 'active' : '' }}" data-apdp-goto="{{ $idx }}" aria-label="Photo {{ $idx + 1 }}"></button>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
+                @endif
             </div>
 
             <!-- HIGH-CONTRAST STICKY CONVERSION PANEL -->

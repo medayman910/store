@@ -109,10 +109,10 @@
       const vImg = btn.dataset.apdpImage || "";
       if (vImg) {
         selectedImage = vImg;
-        const heroDesktop = document.getElementById("apdpHeroDesktopImg");
-        const heroMobile = document.getElementById("apdpHeroMobileImg");
-        if (heroDesktop) heroDesktop.src = vImg;
-        if (heroMobile) heroMobile.src = vImg;
+        const heroImg = document.getElementById("apdpHeroImg");
+        const stageFrame = document.getElementById("apdpStageFrame");
+        if (heroImg) heroImg.src = vImg;
+        if (stageFrame) stageFrame.dataset.zoomSrc = vImg;
       }
       syncConversionUI();
     });
@@ -147,7 +147,7 @@
     store.addVariantToCart?.(selectedVariantId, root.dataset.productName || "", unitPrice, selectedQty);
   });
 
-  // 4. Desktop Lookbook Lightbox & Mobile Full-Bleed Swipe Sync
+  // 4. Unified Interactive Cinema Gallery (Thumbs + Arrows + Touch Swipe + Lightbox)
   const openLightbox = (src) => {
     const img = document.getElementById("lightboxImg");
     const overlay = document.getElementById("lightboxOverlay");
@@ -156,44 +156,73 @@
     overlay.hidden = false;
   };
 
-  document.querySelectorAll("#apdpDesktopGallery .apdp-plate").forEach((plate) => {
-    plate.addEventListener("click", () => openLightbox(plate.dataset.zoomSrc || plate.querySelector("img")?.src));
+  const heroImg = document.getElementById("apdpHeroImg");
+  const stageFrame = document.getElementById("apdpStageFrame");
+  const stageCounter = document.getElementById("apdpStageCounter");
+  const stageCaption = document.getElementById("apdpStageCaption");
+  const thumbBtns = Array.from(document.querySelectorAll("[data-apdp-slide]"));
+  let currentSlide = 0;
+
+  const goToSlide = (idx) => {
+    if (!thumbBtns.length || !heroImg || !stageFrame) return;
+    const target = ((idx % thumbBtns.length) + thumbBtns.length) % thumbBtns.length;
+    currentSlide = target;
+    const btn = thumbBtns[target];
+    const nextSrc = btn.dataset.apdpSrc;
+
+    heroImg.classList.add("is-fading");
+    setTimeout(() => {
+      heroImg.src = nextSrc;
+      stageFrame.dataset.zoomSrc = nextSrc;
+      heroImg.classList.remove("is-fading");
+    }, 85);
+
+    thumbBtns.forEach((b, i) => b.classList.toggle("active", i === target));
+    if (stageCounter) {
+      stageCounter.textContent = `${String(target + 1).padStart(2, "0")} / ${String(thumbBtns.length).padStart(2, "0")}`;
+    }
+    if (stageCaption && btn.dataset.apdpCaption) {
+      stageCaption.textContent = btn.dataset.apdpCaption;
+    }
+  };
+
+  thumbBtns.forEach((btn, i) => btn.addEventListener("click", () => goToSlide(i)));
+  document.getElementById("apdpPrevBtn")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    goToSlide(currentSlide - 1);
+  });
+  document.getElementById("apdpNextBtn")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    goToSlide(currentSlide + 1);
   });
 
-  const mTrack = document.getElementById("apdpMobileTrack");
-  const mBars = Array.from(document.querySelectorAll("[data-apdp-goto]"));
-  const mCounter = document.getElementById("apdpMobileCounter");
-  if (mTrack) {
-    const slides = Array.from(mTrack.querySelectorAll(".apdp-mslide"));
-    let tick = null;
-
-    const syncSlide = (idx) => {
-      mBars.forEach((b, i) => b.classList.toggle("active", i === idx));
-      if (mCounter) mCounter.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
-    };
-
-    mTrack.addEventListener("scroll", () => {
-      clearTimeout(tick);
-      tick = setTimeout(() => {
-        if (!slides.length) return;
-        const w = slides[0].offsetWidth || 1;
-        const idx = Math.min(slides.length - 1, Math.max(0, Math.round(Math.abs(mTrack.scrollLeft) / w)));
-        syncSlide(idx);
-      }, 45);
+  if (stageFrame) {
+    let touchStartX = 0;
+    stageFrame.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0]?.clientX || 0;
+    }, { passive: true });
+    stageFrame.addEventListener("touchend", (e) => {
+      const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+      if (Math.abs(dx) > 38 && thumbBtns.length > 1) {
+        const step = dx < 0 ? 1 : -1;
+        goToSlide(currentSlide + (isRtl ? -step : step));
+      }
     }, { passive: true });
 
-    mBars.forEach((bar) => {
-      bar.addEventListener("click", () => {
-        const idx = Number(bar.dataset.apdpGoto || 0);
-        slides[idx]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
-        syncSlide(idx);
-      });
-    });
-
-    slides.forEach((s) => {
-      s.addEventListener("click", () => openLightbox(s.dataset.zoomSrc || s.querySelector("img")?.src));
+    stageFrame.addEventListener("click", (e) => {
+      if (e.target.closest(".apdp-arrow")) return;
+      openLightbox(stageFrame.dataset.zoomSrc || heroImg?.src);
     });
   }
+
+  // Top Ribbon Duo Offer shortcut scrolls smoothly & selects 2-piece offer
+  document.getElementById("apdpRibbonDuoBtn")?.addEventListener("click", () => {
+    const duoCard = document.querySelector('[data-apdp-tier-qty="2"]');
+    if (duoCard) {
+      duoCard.click();
+      duoCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
 
   // 5. Moderated Customer Review Submission (Admin Approval Required)
   const reviewForm = document.getElementById("apdpReviewForm");

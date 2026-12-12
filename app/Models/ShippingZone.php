@@ -27,10 +27,12 @@ class ShippingZone extends Model
                 ));
                 foreach ($targets as $t) {
                     if ($t !== '' && (str_contains($clean, $t) || str_contains($t, $clean))) {
+                        $fee = (float) $zone->fee;
                         return [
                             'city' => trim((string) $cityInput),
-                            'fee' => (float) $zone->fee,
-                            'estimated_days' => $zone->estimated_days,
+                            'fee' => $fee,
+                            'is_free' => $fee <= 0,
+                            'estimated_days' => $zone->estimated_days ?: '24–72h',
                         ];
                     }
                 }
@@ -38,9 +40,11 @@ class ShippingZone extends Model
         }
 
         $default = $zones->firstWhere('is_default', true);
+        $defaultFee = (float) ($default?->fee ?? 35);
         return [
             'city' => trim((string) $cityInput) ?: 'Maroc',
-            'fee' => (float) ($default?->fee ?? 35),
+            'fee' => $defaultFee,
+            'is_free' => $defaultFee <= 0,
             'estimated_days' => $default?->estimated_days ?? '24–72h',
         ];
     }

@@ -3842,3 +3842,521 @@ body.lang-ar .hero-cinema-title .italic-serif {
 @media (max-width: 960px) {
   .brand-logo-img { height: var(--logo-h-m, 24px); max-width: 140px; }
 }
+
+/* ==================== COD CHECKOUT POPUP V2 (LUXURY CRO + FREE SHIPPING) ==================== */
+.bag-shipping-free {
+  color: #166534;
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.cod-overlay {
+  background: rgba(15, 15, 14, 0.72);
+  backdrop-filter: blur(6px);
+  padding: 1rem;
+}
+
+.cod-surface.cod-v2 {
+  width: min(600px, 100%);
+  padding: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #FAF9F7;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.34);
+  animation: codPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+}
+
+@keyframes codPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cod-v2-head {
+  background: #0F0F0E;
+  color: #FAF9F7;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.cod-v2-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #D8A48F;
+  margin-bottom: 0.3rem;
+}
+
+.cod-v2-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+}
+
+.cod-v2-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #FAF9F7;
+}
+
+.cod-v2-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 249, 247, 0.22);
+  background: rgba(250, 249, 247, 0.08);
+  color: #FAF9F7;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.cod-v2-close:hover {
+  background: rgba(250, 249, 247, 0.2);
+  transform: scale(1.05);
+}
+
+.cod-trust-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  background: #EFECE6;
+  border-bottom: 1px solid rgba(15, 15, 14, 0.08);
+  padding: 0.6rem 1.25rem;
+  flex-shrink: 0;
+}
+
+.cod-trust-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #2c2825;
+  white-space: nowrap;
+}
+
+.cod-trust-chip svg {
+  color: #B85032;
+  flex-shrink: 0;
+}
+
+.cod-v2-body {
+  padding: 1.25rem 1.5rem 1.5rem;
+  overflow-y: auto;
+  display: grid;
+  gap: 1rem;
+}
+
+/* Selected Product Preview Cards */
+.cod-product-preview {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.cod-item-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: #ffffff;
+  border: 1px solid rgba(15, 15, 14, 0.09);
+  border-radius: 12px;
+  padding: 0.65rem 0.85rem;
+}
+
+.cod-item-thumb {
+  width: 52px;
+  height: 62px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #EFECE6;
+  flex-shrink: 0;
+}
+
+.cod-item-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.cod-item-meta strong {
+  font-size: 0.9rem;
+  color: #0F0F0E;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cod-item-color {
+  font-size: 0.76rem;
+  color: #6b625a;
+}
+
+.cod-item-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.cod-item-price {
+  font-size: 0.88rem;
+  color: #0F0F0E;
+}
+
+.cod-item-qty-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #57534e;
+  background: #EFECE6;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+}
+
+.cod-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(15, 15, 14, 0.16);
+  border-radius: 8px;
+  background: #FAF9F7;
+  overflow: hidden;
+}
+
+.cod-qty-stepper button {
+  width: 26px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0F0F0E;
+  cursor: pointer;
+}
+
+.cod-qty-stepper button:hover {
+  background: #EFECE6;
+}
+
+.cod-qty-stepper span {
+  min-width: 22px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* Smart Shipping & Free-Shipping Celebration Banner */
+.cod-shipping-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  background: #EFECE6;
+  border: 1px solid rgba(15, 15, 14, 0.1);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.cod-shipping-notice.is-free {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #6ee7b7;
+}
+
+.cod-shipping-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.cod-shipping-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(15, 15, 14, 0.08);
+  color: #0F0F0E;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.cod-shipping-notice.is-free .cod-shipping-icon {
+  background: #059669;
+  color: #ffffff;
+}
+
+.cod-shipping-notice strong {
+  display: block;
+  font-size: 0.84rem;
+  color: #0F0F0E;
+}
+
+.cod-shipping-notice.is-free strong {
+  color: #065f46;
+}
+
+.cod-shipping-notice span#codShippingHint {
+  display: block;
+  font-size: 0.74rem;
+  color: #57534e;
+}
+
+.cod-shipping-notice.is-free span#codShippingHint {
+  color: #047857;
+}
+
+.cod-shipping-badge {
+  padding: 0.32rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  background: #0F0F0E;
+  color: #FAF9F7;
+  flex-shrink: 0;
+}
+
+.cod-shipping-badge.is-free {
+  background: #059669;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+}
+
+.is-free-text {
+  color: #059669 !important;
+  font-weight: 800 !important;
+}
+
+/* Upgraded Form Fields with Icons */
+.cod-v2-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.cod-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cod-field[hidden],
+.cod-notes-toggle[hidden] {
+  display: none !important;
+}
+
+.cod-item-price,
+#codSubtotal,
+#codTotal,
+#codSubmitPrice {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.cod-field-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #292524;
+  letter-spacing: 0.02em;
+}
+
+.cod-field-label em {
+  font-style: normal;
+  color: #B85032;
+}
+
+.cod-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cod-input-ico {
+  position: absolute;
+  inset-inline-start: 0.85rem;
+  color: #78716c;
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+
+.cod-v2-form input {
+  width: 100%;
+  border: 1.5px solid #DDD6CC;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 0.76rem 0.9rem;
+  padding-inline-start: 2.55rem;
+  font-size: 0.92rem;
+  color: #0F0F0E;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.cod-v2-form input::placeholder {
+  color: #a8a29e;
+  font-size: 0.84rem;
+}
+
+.cod-v2-form input:focus {
+  outline: none;
+  border-color: #B85032;
+  box-shadow: 0 0 0 3px rgba(184, 80, 50, 0.14);
+}
+
+.cod-input-wrap:focus-within .cod-input-ico {
+  color: #B85032;
+}
+
+.cod-notes-toggle {
+  border: none;
+  background: transparent;
+  padding: 0.1rem 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #6b625a;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cod-notes-toggle:hover {
+  color: #0F0F0E;
+}
+
+/* Crisp Totals Card */
+.cod-v2-recap {
+  background: #EFECE6;
+  border: 1px solid rgba(15, 15, 14, 0.08);
+  border-radius: 12px;
+  padding: 0.9rem 1.05rem;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+}
+
+.cod-v2-recap .recap-line.total {
+  border-top: 1px dashed rgba(15, 15, 14, 0.18);
+  padding-top: 0.6rem;
+  margin-top: 0.15rem;
+  font-size: 0.98rem;
+  color: #0F0F0E;
+}
+
+.cod-error-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* High-Conversion CTA Button */
+.cod-v2-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-radius: 12px;
+  padding: 0.98rem 1.25rem;
+  background: #0F0F0E;
+  color: #FAF9F7;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: 0 10px 26px rgba(15, 15, 14, 0.22);
+  transition: transform 0.16s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cod-v2-submit:hover:not(:disabled) {
+  background: #B85032;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(184, 80, 50, 0.28);
+}
+
+.cod-submit-price {
+  font-weight: 800;
+  opacity: 0.95;
+}
+
+.cod-security-foot {
+  margin: -0.25rem 0 0;
+  text-align: center;
+  font-size: 0.72rem;
+  color: #78716c;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .cod-overlay {
+    padding: 0.5rem;
+    align-items: end;
+  }
+
+  .cod-surface.cod-v2 {
+    border-radius: 18px 18px 12px 12px;
+    max-height: 94vh;
+  }
+
+  .cod-v2-head {
+    padding: 1rem 1.15rem;
+  }
+
+  .cod-v2-title {
+    font-size: 1.28rem;
+  }
+
+  .cod-trust-bar {
+    padding: 0.5rem 0.75rem;
+    gap: 0.25rem;
+  }
+
+  .cod-trust-chip {
+    font-size: 0.66rem;
+  }
+
+  .cod-v2-body {
+    padding: 1rem 1.1rem 1.2rem;
+    gap: 0.85rem;
+  }
+
+  .cod-fields-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .cod-v2-form input {
+    font-size: 16px;
+  }
+}

@@ -192,6 +192,7 @@
                     data-selected-variant="{{ $defaultVariant?->id }}"
                     data-product-name="{{ $product->localized('name', $locale) }}"
                     data-product-price="{{ (float) $product->price }}"
+                    data-product-image="{{ $product->imageUrl($product->primary_image) }}"
                     @disabled(! $canBuyDefault || ! $defaultVariant)
                 >
                     @if($defaultStock > 0)

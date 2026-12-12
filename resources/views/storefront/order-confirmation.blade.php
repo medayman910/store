@@ -22,8 +22,12 @@
                 </div>
             @endforeach
             <div class="recap-line">
-                <span>{{ $isRtl ? 'الشحن' : 'Livraison' }} ({{ $order->city }})</span>
-                <strong>{{ number_format((float) $order->shipping_fee, 0, ',', ' ') }} MAD</strong>
+                <span>{{ $isRtl ? 'التوصيل' : 'Livraison' }} ({{ $order->city }})</span>
+                @if((float) $order->shipping_fee <= 0)
+                    <strong class="is-free-text">{{ $isRtl ? 'مجاني · 0 MAD' : 'GRATUIT · 0 MAD' }}</strong>
+                @else
+                    <strong>{{ number_format((float) $order->shipping_fee, 0, ',', ' ') }} MAD</strong>
+                @endif
             </div>
             @if((float) $order->discount_amount > 0)
                 <div class="recap-line">

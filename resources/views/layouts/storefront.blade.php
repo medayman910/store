@@ -242,6 +242,13 @@
         </div>
     </footer>
 
+    @php
+        $defaultShipping = \App\Models\ShippingZone::resolveForCity(null);
+        $defaultShippingFree = (bool) ($defaultShipping['is_free'] ?? false);
+        $defaultShippingFee = (float) ($defaultShipping['fee'] ?? 35);
+        $defaultShippingDays = $defaultShipping['estimated_days'] ?? '24–72h';
+    @endphp
+
     <!-- Slide-Over Bag Drawer -->
     <div class="backdrop" id="drawerBackdrop" hidden></div>
     <aside class="bag-drawer" id="bagDrawer" aria-hidden="true">
@@ -266,73 +273,161 @@
                 <span>{{ $isRtl ? 'الخصم' : 'Remise' }}</span>
                 <strong id="bagDiscount">-0 MAD</strong>
             </div>
-            <p class="bag-shipping-note">{{ $isRtl ? 'يُحسب الشحن عند إدخال المدينة · الدفع عند الاستلام.' : 'Frais de livraison calculés à l’étape suivante · Paiement à la livraison.' }}</p>
+            @if($defaultShippingFree)
+                <p class="bag-shipping-note bag-shipping-free">
+                    ✓ {{ $isRtl ? "التوصيل بالمجان ({$defaultShippingDays}) · الدفع نقداً عند الاستلام." : "Livraison GRATUITE ({$defaultShippingDays}) · Paiement à la livraison." }}
+                </p>
+            @else
+                <p class="bag-shipping-note">{{ $isRtl ? 'يُحسب الشحن عند إدخال المدينة · الدفع عند الاستلام.' : 'Frais de livraison calculés à l’étape suivante · Paiement à la livraison.' }}</p>
+            @endif
             <button class="btn-editorial btn-espresso btn-full" id="openCodCheckoutBtn" type="button">{{ $isRtl ? 'إتمام الطلب الآن' : 'Passer la commande' }}</button>
         </div>
     </aside>
 
-    <!-- Moroccan COD Checkout Modal (Free-text City + External Shipping Notice) -->
-    <div class="modal-overlay" id="codModal" hidden>
-        <div class="modal-surface cod-surface" role="dialog" aria-modal="true">
-            <button class="modal-x" id="codCloseBtn" aria-label="Fermer" type="button">✕</button>
-            <span class="section-index">{{ $isRtl ? 'طلب سريع بدون حساب · المغرب' : 'COMMANDE SANS COMPTE · MAROC' }}</span>
-            <h2 class="editorial-h2">{{ $isRtl ? 'الدفع عند الاستلام' : 'Paiement à la livraison' }}</h2>
+    <!-- Upgraded High-Conversion Moroccan COD Checkout Modal -->
+    <div class="modal-overlay cod-overlay" id="codModal" hidden>
+        <div class="modal-surface cod-surface cod-v2" role="dialog" aria-modal="true" aria-labelledby="codModalTitle">
+            <!-- Luxury Obsidian Header -->
+            <div class="cod-v2-head">
+                <div>
+                    <span class="cod-v2-kicker">
+                        <span class="cod-v2-dot"></span>
+                        {{ $isRtl ? 'طلب سريع بدون حساب · 0 درهم مقدماً' : 'COMMANDE EXPRESS · 0 MAD À AVANCER' }}
+                    </span>
+                    <h2 class="cod-v2-title" id="codModalTitle">{{ $isRtl ? 'إتمام طلبك بكل أمان' : 'Finaliser votre commande' }}</h2>
+                </div>
+                <button class="cod-v2-close" id="codCloseBtn" aria-label="{{ $isRtl ? 'إغلاق' : 'Fermer' }}" type="button">✕</button>
+            </div>
 
-            <form id="codForm" class="cod-form">
-                <div class="cod-fields-grid">
-                    <label>{{ $isRtl ? 'الاسم الكامل *' : 'Nom complet *' }}
-                        <input type="text" id="codName" required placeholder="{{ $isRtl ? 'مثال: سلمى بناني' : 'Ex : Salma Bennani' }}" />
-                    </label>
-                    <label>{{ $isRtl ? 'رقم الهاتف *' : 'Téléphone (Maroc) *' }}
-                        <input type="tel" id="codPhone" required placeholder="06 XX XX XX XX" />
-                    </label>
+            <!-- Instant Trust & Security Strip -->
+            <div class="cod-trust-bar">
+                <div class="cod-trust-chip">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>{{ $isRtl ? 'بيانات آمنة 100%' : 'Données protégées' }}</span>
+                </div>
+                <div class="cod-trust-chip">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span>{{ $isRtl ? 'فحص قبل الدفع' : 'Vérification à réception' }}</span>
+                </div>
+                <div class="cod-trust-chip">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    <span>{{ $isRtl ? 'الدفع عند الاستلام' : 'Paiement à la livraison' }}</span>
+                </div>
+            </div>
+
+            <div class="cod-v2-body">
+                <!-- Dynamic Selected Product(s) Preview Card -->
+                <div class="cod-product-preview" id="codRecapItems"></div>
+
+                <!-- Dynamic Shipping & Free-Shipping Celebration Banner -->
+                <div class="cod-shipping-notice {{ $defaultShippingFree ? 'is-free' : '' }}" id="codShippingNotice">
+                    <div class="cod-shipping-left">
+                        <span class="cod-shipping-icon" id="codShippingIcon">
+                            @if($defaultShippingFree)
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                            @else
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                            @endif
+                        </span>
+                        <div>
+                            <strong id="codShippingTitle">
+                                {{ $defaultShippingFree ? ($isRtl ? 'التوصيل بالمجان مفعّل!' : 'Livraison OFFERTE !') : ($isRtl ? 'التوصيل السريع داخل المغرب' : 'Livraison rapide au Maroc') }}
+                            </strong>
+                            <span id="codShippingHint">
+                                {{ $defaultShippingFree ? ($isRtl ? "توصيل مجاني إلى باب منزلك ({$defaultShippingDays})" : "Expédition offerte jusqu’à votre porte ({$defaultShippingDays})") : ($isRtl ? "توصيل سريع إلى جميع المدن ({$defaultShippingDays})" : "Expédition rapide partout au Maroc ({$defaultShippingDays})") }}
+                            </span>
+                        </div>
+                    </div>
+                    <span class="cod-shipping-badge {{ $defaultShippingFree ? 'is-free' : '' }}" id="codShippingBadge">
+                        {{ $defaultShippingFree ? ($isRtl ? 'مجاني' : 'GRATUIT') : (number_format($defaultShippingFee, 0, ',', ' ') . ' MAD') }}
+                    </span>
                 </div>
 
-                <div class="cod-fields-grid">
-                    <label>{{ $isRtl ? 'المدينة *' : 'Ville de livraison *' }}
-                        <input type="text" id="codCity" required placeholder="{{ $isRtl ? 'اكتبي مدينتك (الدار البيضاء، الرباط...)' : 'Ex : Casablanca, Rabat, Marrakech...' }}" autocomplete="address-level2" />
-                    </label>
-                    <label>{{ $isRtl ? 'عنوان التوصيل *' : 'Adresse de livraison *' }}
-                        <input type="text" id="codAddress" required placeholder="{{ $isRtl ? 'الحي، الشارع، الإقامة...' : 'Quartier, rue, résidence...' }}" />
-                    </label>
-                </div>
+                <form id="codForm" class="cod-form cod-v2-form">
+                    <div class="cod-fields-grid">
+                        <label class="cod-field">
+                            <span class="cod-field-label">{{ $isRtl ? 'الاسم الكامل' : 'Nom complet' }} <em>*</em></span>
+                            <div class="cod-input-wrap">
+                                <svg class="cod-input-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <input type="text" id="codName" required autocomplete="name" placeholder="{{ $isRtl ? 'مثال: سلمى بناني' : 'Ex : Salma Bennani' }}" />
+                            </div>
+                        </label>
 
-                <label>{{ $isRtl ? 'ملاحظات (اختياري)' : 'Remarques (optionnel)' }}
-                    <input type="text" id="codNotes" placeholder="{{ $isRtl ? 'توقيت مناسب أو إشارة للموزع' : 'Créneau souhaité ou indication livreur' }}" />
-                </label>
+                        <label class="cod-field">
+                            <span class="cod-field-label">{{ $isRtl ? 'رقم الهاتف (المغرب)' : 'Téléphone (Maroc)' }} <em>*</em></span>
+                            <div class="cod-input-wrap">
+                                <svg class="cod-input-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                <input type="tel" id="codPhone" required autocomplete="tel" dir="ltr" placeholder="06 XX XX XX XX" />
+                            </div>
+                        </label>
+                    </div>
 
-                <!-- Shipping clearly displayed outside input fields -->
-                <div class="cod-shipping-notice" id="codShippingNotice">
-                    <div>
-                        <strong>{{ $isRtl ? 'التوصيل داخل المغرب' : 'Livraison au Maroc' }}</strong>
-                        <span id="codShippingHint">{{ $isRtl ? 'الدار البيضاء: 25 MAD · باقي المدن: 35 MAD (24–72 ساعة)' : 'Casablanca : 25 MAD · Autres villes : 35 MAD (24–72h)' }}</span>
-                    </div>
-                    <span class="cod-shipping-badge" id="codShippingBadge">35 MAD</span>
-                </div>
+                    <div class="cod-fields-grid">
+                        <label class="cod-field">
+                            <span class="cod-field-label">{{ $isRtl ? 'المدينة' : 'Ville de livraison' }} <em>*</em></span>
+                            <div class="cod-input-wrap">
+                                <svg class="cod-input-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <input type="text" id="codCity" required placeholder="{{ $isRtl ? 'الدار البيضاء، الرباط، مراكش...' : 'Casablanca, Rabat, Marrakech...' }}" autocomplete="address-level2" />
+                            </div>
+                        </label>
 
-                <div class="cod-recap-box">
-                    <div id="codRecapItems"></div>
-                    <div class="recap-line">
-                        <span>{{ $isRtl ? 'المجموع الفرعي' : 'Sous-total produits' }}</span>
-                        <strong id="codSubtotal">0 MAD</strong>
+                        <label class="cod-field">
+                            <span class="cod-field-label">{{ $isRtl ? 'عنوان التوصيل' : 'Adresse complète' }} <em>*</em></span>
+                            <div class="cod-input-wrap">
+                                <svg class="cod-input-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                                <input type="text" id="codAddress" required autocomplete="street-address" placeholder="{{ $isRtl ? 'الحي، الشارع، رقم الإقامة...' : 'Quartier, rue, résidence...' }}" />
+                            </div>
+                        </label>
                     </div>
-                    <div class="recap-line">
-                        <span>{{ $isRtl ? 'الشحن' : 'Livraison' }} (<span id="codCityLabel">Maroc</span>)</span>
-                        <strong id="codShippingFee">35 MAD</strong>
-                    </div>
-                    <div class="recap-line">
-                        <span>{{ $isRtl ? 'طريقة الدفع' : 'Paiement' }}</span>
-                        <strong>{{ $isRtl ? 'الدفع نقداً عند الاستلام' : 'Paiement à la livraison (Espèces)' }}</strong>
-                    </div>
-                    <div class="recap-line total">
-                        <span>{{ $isRtl ? 'الإجمالي عند الاستلام' : 'Total à payer à la réception' }}</span>
-                        <strong id="codTotal">0 MAD</strong>
-                    </div>
-                </div>
 
-                <div id="codErrorMsg" style="color:#8b1e24;font-size:0.84rem;" hidden></div>
-                <button type="submit" class="btn-editorial btn-espresso btn-full" id="codSubmitBtn">{{ $isRtl ? 'تأكيد طلبي' : 'Confirmer ma commande' }}</button>
-            </form>
+                    <!-- Progressive disclosure for optional delivery notes -->
+                    <div class="cod-notes-toggle-wrap">
+                        <button type="button" class="cod-notes-toggle" id="codNotesToggle">
+                            <span>+ {{ $isRtl ? 'إضافة ملاحظة للموزع (اختياري)' : 'Ajouter une remarque pour le livreur (optionnel)' }}</span>
+                        </button>
+                        <div class="cod-field" id="codNotesWrap" hidden>
+                            <div class="cod-input-wrap">
+                                <svg class="cod-input-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                <input type="text" id="codNotes" placeholder="{{ $isRtl ? 'توقيت مناسب أو إشارة للموزع...' : 'Créneau horaire souhaité ou indication...' }}" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Crisp Totals Recap Card -->
+                    <div class="cod-recap-box cod-v2-recap">
+                        <div class="recap-line">
+                            <span>{{ $isRtl ? 'المجموع الفرعي' : 'Sous-total produits' }}</span>
+                            <strong id="codSubtotal">0 MAD</strong>
+                        </div>
+                        <div class="recap-line">
+                            <span>{{ $isRtl ? 'التوصيل' : 'Livraison' }} (<span id="codCityLabel">Maroc</span>)</span>
+                            <strong id="codShippingFee" class="{{ $defaultShippingFree ? 'is-free-text' : '' }}">
+                                {{ $defaultShippingFree ? ($isRtl ? 'مجاني · 0 MAD' : 'GRATUIT · 0 MAD') : (number_format($defaultShippingFee, 0, ',', ' ') . ' MAD') }}
+                            </strong>
+                        </div>
+                        <div class="recap-line">
+                            <span>{{ $isRtl ? 'طريقة الدفع' : 'Mode de règlement' }}</span>
+                            <strong>{{ $isRtl ? 'نقداً عند الاستلام' : 'Espèces à la livraison' }}</strong>
+                        </div>
+                        <div class="recap-line total">
+                            <span>{{ $isRtl ? 'الإجمالي عند الاستلام' : 'Total à payer à la réception' }}</span>
+                            <strong id="codTotal">0 MAD</strong>
+                        </div>
+                    </div>
+
+                    <div id="codErrorMsg" class="cod-error-box" hidden></div>
+
+                    <button type="submit" class="btn-editorial btn-espresso btn-full cod-v2-submit" id="codSubmitBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span id="codSubmitLabel">{{ $isRtl ? 'تأكيد طلبي الآن' : 'Confirmer ma commande' }}</span>
+                        <span class="cod-submit-price" id="codSubmitPrice"></span>
+                    </button>
+
+                    <p class="cod-security-foot">
+                        {{ $isRtl ? 'لا حاجة لبطاقة بنكية · استبدال خلال 7 أيام · خصوصية بياناتك مضمونة 100%' : 'Aucune carte bancaire requise · Échange sous 7 jours · Confidentialité garantie' }}
+                    </p>
+                </form>
+            </div>
         </div>
     </div>
 

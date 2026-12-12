@@ -154,30 +154,97 @@
   }
 
   async function updateCodTotals() {
+    const isRtl = cfg.locale === "ar";
     const cityVal = document.getElementById("codCity")?.value || "";
-    let shipping = { city: cityVal || "Maroc", fee: 35 };
+    let shipping = { city: cityVal || "Maroc", fee: 35, is_free: false, estimated_days: "24–72h" };
     try {
       shipping = await api(`${cfg.routes.shipping}?city=${encodeURIComponent(cityVal)}`);
     } catch {}
+
+    const feeNum = Math.max(0, Number(shipping.fee ?? 0));
+    const isFree = feeNum <= 0 || shipping.is_free === true;
+    const days = shipping.estimated_days || "24–72h";
 
     const items = directItem ? [directItem] : cartSummary.items || [];
     const subtotal = directItem
       ? Number(directItem.price) * Number(directItem.quantity)
       : Number(cartSummary.after_discount ?? cartSummary.subtotal ?? 0);
+    const grandTotal = subtotal + feeNum;
+
+    const noticeEl = document.getElementById("codShippingNotice");
+    const badgeEl = document.getElementById("codShippingBadge");
+    const titleEl = document.getElementById("codShippingTitle");
+    const hintEl = document.getElementById("codShippingHint");
+    const iconEl = document.getElementById("codShippingIcon");
+    const feeEl = document.getElementById("codShippingFee");
+
+    noticeEl?.classList.toggle("is-free", isFree);
+    badgeEl?.classList.toggle("is-free", isFree);
+    feeEl?.classList.toggle("is-free-text", isFree);
+
+    if (iconEl) {
+      iconEl.innerHTML = isFree
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
+    }
+    if (titleEl) {
+      titleEl.textContent = isFree
+        ? (isRtl ? "التوصيل بالمجان مفعّل!" : "Livraison OFFERTE !")
+        : (isRtl ? "التوصيل السريع داخل المغرب" : "Livraison rapide au Maroc");
+    }
+    if (hintEl) {
+      hintEl.textContent = isFree
+        ? (isRtl ? `توصيل مجاني إلى باب منزلك (${days})` : `Expédition offerte jusqu’à votre porte (${days})`)
+        : (isRtl ? `توصيل إلى ${shipping.city || "المغرب"} خلال ${days}` : `Expédition vers ${shipping.city || "Maroc"} sous ${days}`);
+    }
+    if (badgeEl) {
+      badgeEl.textContent = isFree ? (isRtl ? "مجاني" : "GRATUIT") : formatMAD(feeNum);
+    }
+    if (feeEl) {
+      feeEl.textContent = isFree ? (isRtl ? "مجاني · 0 MAD" : "GRATUIT · 0 MAD") : formatMAD(feeNum);
+    }
 
     document.getElementById("codCityLabel").textContent = shipping.city || "Maroc";
-    document.getElementById("codShippingBadge").textContent = formatMAD(shipping.fee);
-    document.getElementById("codShippingFee").textContent = formatMAD(shipping.fee);
     document.getElementById("codSubtotal").textContent = formatMAD(subtotal);
-    document.getElementById("codTotal").textContent = formatMAD(subtotal + Number(shipping.fee));
-    document.getElementById("codRecapItems").innerHTML = items
-      .map(
-        (i) =>
-          `<div class="recap-line"><span>${i.name}${i.color ? " · " + i.color : ""} × ${i.quantity}</span><span>${formatMAD(
-            i.line_total ?? i.price * i.quantity
-          )}</span></div>`
-      )
-      .join("");
+    document.getElementById("codTotal").textContent = formatMAD(grandTotal);
+
+    const submitPriceEl = document.getElementById("codSubmitPrice");
+    if (submitPriceEl) {
+      submitPriceEl.textContent = `· ${formatMAD(grandTotal)}`;
+    }
+
+    const recapEl = document.getElementById("codRecapItems");
+    if (recapEl) {
+      recapEl.innerHTML = items
+        .map((i) => {
+          const lineTotal = i.line_total ?? Number(i.price) * Number(i.quantity);
+          const thumbHtml = i.image
+            ? `<img src="${i.image}" alt="${i.name}" class="cod-item-thumb" />`
+            : "";
+          const qtyControl = directItem
+            ? `<div class="cod-qty-stepper">
+                 <button type="button" data-cod-qty="-1" aria-label="Moins">−</button>
+                 <span>${i.quantity}</span>
+                 <button type="button" data-cod-qty="1" aria-label="Plus">+</button>
+               </div>`
+            : `<span class="cod-item-qty-pill">× ${i.quantity}</span>`;
+
+          return `
+            <div class="cod-item-card">
+              ${thumbHtml}
+              <div class="cod-item-meta">
+                <strong>${i.name}</strong>
+                ${i.color ? `<span class="cod-item-color">${i.color}</span>` : ""}
+              </div>
+              <div class="cod-item-right">
+                ${qtyControl}
+                <strong class="cod-item-price">${formatMAD(lineTotal)}</strong>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
   }
 
   function openCodModal(directPayload = null) {
@@ -447,6 +514,7 @@
       name: btn.dataset.productName,
       color: document.getElementById("pdpColorName")?.textContent || "",
       price: Number(btn.dataset.productPrice),
+      image: btn.dataset.productImage || document.getElementById("pdpMainImg")?.src || "",
       quantity: 1
     });
   };
@@ -513,6 +581,24 @@
   document.getElementById("mobileDrawerClose")?.addEventListener("click", closeDrawers);
   document.getElementById("openCodCheckoutBtn")?.addEventListener("click", () => openCodModal(null));
   document.getElementById("codCloseBtn")?.addEventListener("click", () => (document.getElementById("codModal").hidden = true));
+  document.getElementById("codModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "codModal") document.getElementById("codModal").hidden = true;
+  });
+  document.getElementById("codNotesToggle")?.addEventListener("click", () => {
+    const wrap = document.getElementById("codNotesWrap");
+    const btn = document.getElementById("codNotesToggle");
+    if (!wrap) return;
+    wrap.hidden = false;
+    if (btn) btn.hidden = true;
+    document.getElementById("codNotes")?.focus();
+  });
+  document.getElementById("codRecapItems")?.addEventListener("click", (e) => {
+    const qBtn = e.target.closest("[data-cod-qty]");
+    if (!qBtn || !directItem) return;
+    const delta = Number(qBtn.dataset.codQty || 0);
+    directItem.quantity = Math.max(1, Math.min(10, Number(directItem.quantity || 1) + delta));
+    updateCodTotals();
+  });
   document.getElementById("lightboxCloseBtn")?.addEventListener("click", () => (document.getElementById("lightboxOverlay").hidden = true));
 
   document.getElementById("bagPromoBtn")?.addEventListener("click", async () => {

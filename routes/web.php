@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\OrderDocumentController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\PilotageSyncController;
 use App\Http\Controllers\StorefrontController;
+use App\Http\Controllers\WhatsAppWebhookController;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StorefrontController::class, 'home'])->name('home');
@@ -49,3 +51,11 @@ Route::prefix('admin/push')->middleware(['auth'])->group(function () {
 Route::get('/api/pilotage/orders', [PilotageSyncController::class, 'orders'])
     ->middleware('throttle:30,1')
     ->name('api.pilotage.orders');
+
+// Official Meta WhatsApp Cloud API Webhook (Verification + Inbound Auto-Confirmation)
+Route::get('/api/whatsapp/webhook', [WhatsAppWebhookController::class, 'verify'])
+    ->name('api.whatsapp.webhook.verify');
+Route::post('/api/whatsapp/webhook', [WhatsAppWebhookController::class, 'handle'])
+    ->withoutMiddleware([VerifyCsrfToken::class])
+    ->middleware('throttle:120,1')
+    ->name('api.whatsapp.webhook.handle');

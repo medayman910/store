@@ -118,6 +118,13 @@ class OrderNotificationService
         } catch (\Throwable $e) {
             Log::warning('Admin WebPush order notification failed: ' . $e->getMessage());
         }
+
+        // 4. Official Meta WhatsApp Cloud API Auto-Confirmation to Customer
+        try {
+            app(WhatsAppCloudService::class)->sendOrderConfirmation($order);
+        } catch (\Throwable $e) {
+            Log::warning('WhatsApp Cloud order confirmation failed: ' . $e->getMessage());
+        }
     }
 
     public function sendTestTelegram(): array

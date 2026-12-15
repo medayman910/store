@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\AutomationLog;
 use App\Models\StoreSetting;
+use App\Services\MetaConversionsService;
 use App\Services\StoreAutomationService;
 use App\Services\WhatsAppCloudService;
 use BackedEnum;
@@ -62,12 +63,18 @@ class AutomationCenter extends Page implements HasForms
             'auto_review_request_enabled' => StoreSetting::getValue('auto_review_request_enabled', '0') === '1',
             'auto_review_delay_hours' => StoreSetting::getValue('auto_review_delay_hours', '48'),
             'auto_daily_digest_enabled' => StoreSetting::getValue('auto_daily_digest_enabled', '1') === '1',
+            'meta_pixel_enabled' => StoreSetting::getValue('meta_pixel_enabled', '0') === '1',
+            'meta_pixel_id' => StoreSetting::getValue('meta_pixel_id', ''),
+            'meta_capi_enabled' => StoreSetting::getValue('meta_capi_enabled', '0') === '1',
+            'meta_capi_access_token' => '',
+            'meta_capi_test_event_code' => StoreSetting::getValue('meta_capi_test_event_code', ''),
         ]);
     }
 
     public function form(Schema $schema): Schema
     {
         $hasToken = app(WhatsAppCloudService::class)->getAccessToken() !== '';
+        $hasCapiToken = app(MetaConversionsService::class)->getAccessToken() !== '';
 
         return $schema
             ->statePath('data')
@@ -161,6 +168,30 @@ class AutomationCenter extends Page implements HasForms
                             ->inline(false)
                             ->columnSpanFull(),
                     ]),
+
+                Section::make('Meta Pixel & Conversions API (CAPI + Advanced Matching fbc / fbp / SHA-256)')
+                    ->description('Déduplication exacte (event_id) entre Navigateur et Serveur + envoi chiffré SHA-256 (téléphone, nom, ville, pays MA, fbc, fbp) pour maximiser l’Event Match Quality (EMQ).')
+                    ->columns(2)
+                    ->schema([
+                        Toggle::make('meta_pixel_enabled')
+                            ->label('Activer Meta Pixel (Navigateur)')
+                            ->inline(false),
+                        Toggle::make('meta_capi_enabled')
+                            ->label('Activer Meta Conversions API (Serveur CAPI)')
+                            ->inline(false),
+                        TextInput::make('meta_pixel_id')
+                            ->label('Meta Pixel / Dataset ID')
+                            ->placeholder('Ex : 1852066435938259'),
+                        TextInput::make('meta_capi_access_token')
+                            ->label('CAPI Access Token (Meta Events Manager → Paramètres)')
+                            ->password()
+                            ->revealable()
+                            ->placeholder($hasCapiToken ? '•••••••• (déjà enregistré — laisser vide pour conserver)' : 'Collez le Token CAPI généré dans Meta'),
+                        TextInput::make('meta_capi_test_event_code')
+                            ->label('Test Event Code (optionnel — ex : TEST46036)')
+                            ->helperText('Remplissez uniquement pendant vos tests dans « Événements de test », puis videz ce champ pour la production.')
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 
@@ -195,6 +226,20 @@ class AutomationCenter extends Page implements HasForms
                         ->send();
                 }),
 
+            Action::make('test_capi')
+                ->label('Tester Meta CAPI')
+                ->icon('heroicon-o-signal')
+                ->color('info')
+                ->action(function (MetaConversionsService $capi): void {
+                    $this->save(silent: true);
+                    $res = $capi->sendTestEvent(request());
+                    Notification::make()
+                        ->title($res['ok'] ? 'Meta CAPI connecté !' : 'Échec Meta CAPI')
+                        ->body($res['message'])
+                        ->status($res['ok'] ? 'success' : 'danger')
+                        ->send();
+                }),
+
             Action::make('send_digest')
                 ->label('Bilan du jour (Telegram)')
                 ->icon('heroicon-o-paper-airplane')
@@ -223,8 +268,10 @@ class AutomationCenter extends Page implements HasForms
             'auto_cancel_unreachable_enabled',
             'auto_review_request_enabled',
             'auto_daily_digest_enabled',
+            'meta_pixel_enabled',
+            'meta_capi_enabled',
         ] as $boolKey) {
-            StoreSetting::setValue($boolKey, ! empty($state[$boolKey]) ? '1' : '0', 'automation');
+            StoreSetting::setValue($boolKey, ! empty($state[$boolKey]) ? '1' : '0', str_starts_with($boolKey, 'meta_') ? 'pixels' : 'automation');
         }
 
         foreach ([
@@ -239,14 +286,22 @@ class AutomationCenter extends Page implements HasForms
             'auto_low_stock_threshold',
             'auto_cancel_unreachable_hours',
             'auto_review_delay_hours',
+            'meta_pixel_id',
+            'meta_capi_test_event_code',
         ] as $textKey) {
-            StoreSetting::setValue($textKey, trim((string) ($state[$textKey] ?? '')), 'automation');
+            StoreSetting::setValue($textKey, trim((string) ($state[$textKey] ?? '')), str_starts_with($textKey, 'meta_') ? 'pixels' : 'automation');
         }
 
         $newToken = trim((string) ($state['wa_cloud_access_token'] ?? ''));
         if ($newToken !== '') {
             StoreSetting::setValue('wa_cloud_access_token', Crypt::encryptString($newToken), 'automation');
             $this->data['wa_cloud_access_token'] = '';
+        }
+
+        $newCapiToken = trim((string) ($state['meta_capi_access_token'] ?? ''));
+        if ($newCapiToken !== '') {
+            StoreSetting::setValue('meta_capi_access_token', Crypt::encryptString($newCapiToken), 'pixels');
+            $this->data['meta_capi_access_token'] = '';
         }
 
         if (! $silent) {

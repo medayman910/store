@@ -50,4 +50,8 @@ return [
         'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
     ],
 
+    'meta' => [
+        'capi_token' => env('META_CAPI_ACCESS_TOKEN'),
+    ],
+
 ];

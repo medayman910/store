@@ -53,14 +53,36 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 
     @if($metaEnabled)
-    <!-- Meta Pixel -->
+    @php
+        if (request()->filled('fbclid')) {
+            session([
+                'adrin_fbclid' => trim((string) request()->query('fbclid')),
+                'adrin_fbclid_ts' => (int) round(microtime(true) * 1000),
+            ]);
+        }
+        $metaAmPayload = isset($metaAdvancedMatching) && is_array($metaAdvancedMatching)
+            ? $metaAdvancedMatching
+            : (session('adrin_meta_am') ?: ['country' => 'ma', 'external_id' => session()->getId()]);
+    @endphp
+    <!-- Meta Pixel + First-Party _fbc Persistence + Advanced Matching -->
     <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var fbclid = params.get('fbclid');
+          if (fbclid) {
+            var fbcVal = 'fb.1.' + Date.now() + '.' + fbclid;
+            var exp = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toUTCString();
+            document.cookie = '_fbc=' + encodeURIComponent(fbcVal) + '; expires=' + exp + '; path=/; SameSite=Lax';
+          }
+        } catch (e) {}
+      })();
       !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
       n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
       n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
       t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
       document,'script','https://connect.facebook.net/en_US/fbevents.js');
-      fbq('init', '{{ e($settings['meta_pixel_id']) }}');
+      fbq('init', '{{ e($settings['meta_pixel_id']) }}', @json($metaAmPayload));
       fbq('track', 'PageView');
     </script>
     @endif
@@ -96,10 +118,15 @@
           track: @json(route('store.track')),
         }
       };
-      window.adrinTrack = function(eventName, data = {}) {
+      window.adrinTrack = function(eventName, data = {}, eventId = null) {
         try {
           if (typeof window.fbq === 'function') {
-            window.fbq('track', eventName, Object.assign({ currency: 'MAD' }, data));
+            var payload = Object.assign({ currency: 'MAD' }, data);
+            if (eventId) {
+              window.fbq('track', eventName, payload, { eventID: String(eventId) });
+            } else {
+              window.fbq('track', eventName, payload);
+            }
           }
           if (window.ttq && typeof window.ttq.track === 'function') {
             window.ttq.track(eventName, Object.assign({ currency: 'MAD' }, data));

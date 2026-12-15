@@ -135,9 +135,15 @@
     if (bd) bd.hidden = true;
   }
 
+  function makeEventId(prefix) {
+    return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  }
+
   async function addVariantToCart(variantId, name = "", price = 0, quantity = 1) {
     try {
-      const res = await api(cfg.routes.cartAdd, "POST", { variant_id: Number(variantId), quantity: Math.max(1, Number(quantity || 1)) });
+      const evId = makeEventId("atc");
+      const qty = Math.max(1, Number(quantity || 1));
+      const res = await api(cfg.routes.cartAdd, "POST", { variant_id: Number(variantId), quantity: qty, event_id: evId });
       renderBag(res.summary);
       const bagBtn = document.getElementById("bagOpenBtn");
       if (bagBtn) {
@@ -145,7 +151,7 @@
         void bagBtn.offsetWidth;
         bagBtn.classList.add("bag-bounce");
       }
-      window.adrinTrack?.("AddToCart", { content_name: name, value: Number(price || 0) });
+      window.adrinTrack?.("AddToCart", { content_name: name, value: Number(price || 0) * qty }, evId);
       showToast(`${name || "Création ADRIN"} ajouté au panier`);
       openBagDrawer();
     } catch (e) {
@@ -275,10 +281,10 @@
     document.getElementById("codErrorMsg").hidden = true;
     document.getElementById("codModal").hidden = false;
     updateCodTotals();
-    api(cfg.routes.track, "POST", { event_type: "initiate_checkout" }).catch(() => {});
-    window.adrinTrack?.("InitiateCheckout", {
-      value: directItem ? directItem.price : cartSummary.subtotal || 0
-    });
+    const icEventId = makeEventId("ic");
+    const icValue = directItem ? Number(directItem.price) * Number(directItem.quantity || 1) : (cartSummary.subtotal || 0);
+    api(cfg.routes.track, "POST", { event_type: "initiate_checkout", event_id: icEventId, value: icValue }).catch(() => {});
+    window.adrinTrack?.("InitiateCheckout", { value: icValue }, icEventId);
   }
 
   // Sticky Header scroll

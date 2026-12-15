@@ -53,11 +53,12 @@
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     window.adrinTrack('Purchase', {
-      event_id: @json($order->reference),
-      value: {{ (float) $order->total }},
+      value: {{ round((float) $order->total, 2) }},
       content_type: 'product',
       content_ids: @json($order->items->pluck('sku')->filter()->values()),
-    });
+      num_items: {{ (int) $order->items->sum('quantity') }},
+      order_id: @json($order->reference),
+    }, @json('purchase_' . $order->reference));
   });
 </script>
 @endpush

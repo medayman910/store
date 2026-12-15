@@ -36,7 +36,7 @@ class CartController extends Controller
 
         try {
             $summary = $this->cart->add($data['variant_id'], $data['quantity'] ?? 1);
-            $variant = ProductVariant::find($data['variant_id']);
+            $variant = ProductVariant::with('product')->find($data['variant_id']);
 
             PageVisit::create([
                 'session_id' => $request->session()->getId(),
@@ -47,6 +47,20 @@ class CartController extends Controller
                 'device_type' => str_contains(strtolower((string) $request->userAgent()), 'mobile') ? 'mobile' : 'desktop',
                 'created_at' => now(),
             ]);
+
+            if ($variant?->product) {
+                app(\App\Services\MetaConversionsService::class)->sendEvent(
+                    eventName: 'AddToCart',
+                    eventId: trim((string) $request->input('event_id', '')) ?: ('atc_' . \Illuminate\Support\Str::uuid()->toString()),
+                    customData: [
+                        'content_ids' => [$variant->sku ?: $variant->product->slug],
+                        'content_name' => $variant->product->name_fr,
+                        'content_type' => 'product',
+                        'value' => round((float) $variant->effective_price * (int) ($data['quantity'] ?? 1), 2),
+                    ],
+                    request: $request
+                );
+            }
 
             return response()->json(['ok' => true, 'summary' => $summary]);
         } catch (\RuntimeException $e) {
@@ -99,6 +113,18 @@ class CartController extends Controller
             'device_type' => str_contains(strtolower((string) $request->userAgent()), 'mobile') ? 'mobile' : 'desktop',
             'created_at' => now(),
         ]);
+
+        if ($type === 'initiate_checkout') {
+            app(\App\Services\MetaConversionsService::class)->sendEvent(
+                eventName: 'InitiateCheckout',
+                eventId: trim((string) $request->input('event_id', '')) ?: ('ic_' . \Illuminate\Support\Str::uuid()->toString()),
+                customData: [
+                    'value' => round((float) $request->input('value', 0), 2),
+                    'content_type' => 'product',
+                ],
+                request: $request
+            );
+        }
 
         return response()->json(['ok' => true]);
     }
@@ -282,6 +308,16 @@ class CartController extends Controller
         }
 
         $this->notifier->notifyNewOrder($order);
+
+        // Fire deduplicated Server-Side Meta Conversions API (CAPI) Purchase + persist browser AM session
+        $metaCapi = app(\App\Services\MetaConversionsService::class);
+        $metaCapi->sendPurchase($order, $request);
+        $request->session()->put('adrin_meta_am', $metaCapi->buildBrowserAdvancedMatching([
+            'phone' => $order->customer_phone,
+            'name' => $order->customer_name,
+            'city' => $order->city,
+            'external_id' => $order->customer_id ? "adrin_c_{$order->customer_id}" : $order->reference,
+        ]));
 
         return response()->json([
             'ok' => true,

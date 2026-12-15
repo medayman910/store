@@ -14,6 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->encryptCookies(except: [
+            '_fbc',
+            '_fbp',
+        ]);
         $middleware->web(append: [
             SecurityHeaders::class,
             SetLocale::class,

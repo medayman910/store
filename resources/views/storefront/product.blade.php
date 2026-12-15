@@ -609,7 +609,7 @@
       content_name: @json($product->name_fr),
       content_type: 'product',
       value: {{ $unitPrice }},
-    });
+    }, @json($viewContentEventId ?? null));
   });
 </script>
 @endpush

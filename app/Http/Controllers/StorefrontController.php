@@ -94,14 +94,33 @@ class StorefrontController extends Controller
             ->take(3)
             ->get();
 
-        return view('storefront.product', compact('product', 'related'));
+        $viewContentEventId = 'vc_' . \Illuminate\Support\Str::uuid()->toString();
+        app(\App\Services\MetaConversionsService::class)->sendEvent(
+            eventName: 'ViewContent',
+            eventId: $viewContentEventId,
+            customData: [
+                'content_ids' => [$product->slug],
+                'content_name' => $product->name_fr,
+                'content_type' => 'product',
+                'value' => round((float) $product->price, 2),
+            ],
+            request: request()
+        );
+
+        return view('storefront.product', compact('product', 'related', 'viewContentEventId'));
     }
 
     public function orderConfirmation(string $reference)
     {
         $order = Order::with('items')->where('reference', $reference)->firstOrFail();
+        $metaAdvancedMatching = app(\App\Services\MetaConversionsService::class)->buildBrowserAdvancedMatching([
+            'phone' => $order->customer_phone,
+            'name' => $order->customer_name,
+            'city' => $order->city,
+            'external_id' => $order->customer_id ? "adrin_c_{$order->customer_id}" : $order->reference,
+        ]);
 
-        return view('storefront.order-confirmation', compact('order'));
+        return view('storefront.order-confirmation', compact('order', 'metaAdvancedMatching'));
     }
 
     public function tracking(Request $request)

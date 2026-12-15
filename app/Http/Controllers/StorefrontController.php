@@ -95,7 +95,7 @@ class StorefrontController extends Controller
             ->get();
 
         $viewContentEventId = 'vc_' . \Illuminate\Support\Str::uuid()->toString();
-        app(\App\Services\MetaConversionsService::class)->sendEvent(
+        app(\App\Services\MetaConversionsService::class)->deferEvent(
             eventName: 'ViewContent',
             eventId: $viewContentEventId,
             customData: [

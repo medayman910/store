@@ -23,21 +23,25 @@ class TrackStorefrontVisit
                 $isMobile = str_contains($ua, 'mobile') || str_contains($ua, 'android') || str_contains($ua, 'iphone');
                 $product = $request->route('product');
 
-                try {
-                    PageVisit::create([
-                        'session_id' => $request->session()->getId(),
-                        'path' => '/' . ltrim($request->path(), '/'),
-                        'route_name' => $request->route()?->getName(),
-                        'product_id' => is_object($product) ? $product->id : null,
-                        'event_type' => is_object($product) ? 'view_content' : 'page_view',
-                        'referrer' => $request->headers->get('referer'),
-                        'device_type' => $isMobile ? 'mobile' : 'desktop',
-                        'ip_hash' => hash('sha256', (string) $request->ip() . config('app.key')),
-                        'created_at' => now(),
-                    ]);
-                } catch (\Throwable) {
-                    // Never interrupt storefront rendering for analytics
-                }
+                $visitData = [
+                    'session_id' => $request->session()->getId(),
+                    'path' => '/' . ltrim($request->path(), '/'),
+                    'route_name' => $request->route()?->getName(),
+                    'product_id' => is_object($product) ? $product->id : null,
+                    'event_type' => is_object($product) ? 'view_content' : 'page_view',
+                    'referrer' => $request->headers->get('referer'),
+                    'device_type' => $isMobile ? 'mobile' : 'desktop',
+                    'ip_hash' => hash('sha256', (string) $request->ip() . config('app.key')),
+                    'created_at' => now(),
+                ];
+
+                defer(static function () use ($visitData): void {
+                    try {
+                        PageVisit::create($visitData);
+                    } catch (\Throwable) {
+                        // Never interrupt storefront rendering for analytics
+                    }
+                })->name('track-storefront-visit');
             }
         }
 

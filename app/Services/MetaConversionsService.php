@@ -212,6 +212,51 @@ class MetaConversionsService
         ?string $sourceUrl = null,
         bool $force = false
     ): array {
+        if (! $force && ! $this->isEnabled()) {
+            return ['ok' => false, 'skipped' => true, 'message' => 'Meta CAPI désactivé.'];
+        }
+
+        return $this->sendPreparedEvent(
+            eventName: $eventName,
+            eventId: $eventId,
+            customData: $customData,
+            userData: $this->buildUserData($request, $customer),
+            sourceUrl: $sourceUrl ?: $request->fullUrl(),
+            force: $force
+        );
+    }
+
+    /**
+     * Dispatches a Meta CAPI event AFTER the HTTP response has been sent to the visitor (0ms TTFB impact).
+     */
+    public function deferEvent(
+        string $eventName,
+        string $eventId,
+        array $customData,
+        Request $request,
+        array $customer = [],
+        ?string $sourceUrl = null
+    ): void {
+        if (! $this->isEnabled()) {
+            return;
+        }
+
+        $userData = $this->buildUserData($request, $customer);
+        $resolvedUrl = $sourceUrl ?: $request->fullUrl();
+
+        defer(function () use ($eventName, $eventId, $customData, $userData, $resolvedUrl): void {
+            $this->sendPreparedEvent($eventName, $eventId, $customData, $userData, $resolvedUrl);
+        })->name('meta-capi-' . strtolower($eventName));
+    }
+
+    public function sendPreparedEvent(
+        string $eventName,
+        string $eventId,
+        array $customData,
+        array $userData,
+        string $sourceUrl,
+        bool $force = false
+    ): array {
         $pixelId = $this->getPixelId();
         $token = $this->getAccessToken();
 
@@ -227,8 +272,8 @@ class MetaConversionsService
             'event_time' => time(),
             'event_id' => $eventId,
             'action_source' => 'website',
-            'event_source_url' => $sourceUrl ?: $request->fullUrl(),
-            'user_data' => $this->buildUserData($request, $customer),
+            'event_source_url' => $sourceUrl,
+            'user_data' => $userData,
         ];
 
         if ($customData !== []) {
@@ -303,6 +348,50 @@ class MetaConversionsService
         }
 
         return $res;
+    }
+
+    /**
+     * Dispatches Purchase CAPI event AFTER checkout response is sent so customer redirect is instant.
+     */
+    public function deferPurchase(Order $order, Request $request): void
+    {
+        if (! $this->isEnabled()) {
+            return;
+        }
+
+        $order->loadMissing('items');
+        $eventId = 'purchase_' . $order->reference;
+        $customData = [
+            'value' => round((float) $order->total, 2),
+            'currency' => 'MAD',
+            'content_type' => 'product',
+            'content_ids' => $order->items->pluck('sku')->filter()->values()->all(),
+            'num_items' => (int) $order->items->sum('quantity'),
+            'order_id' => $order->reference,
+        ];
+        $userData = $this->buildUserData($request, [
+            'phone' => $order->customer_phone,
+            'name' => $order->customer_name,
+            'city' => $order->city,
+            'external_id' => $order->customer_id ? "adrin_c_{$order->customer_id}" : $order->reference,
+        ]);
+        $sourceUrl = route('order.confirmation', $order->reference);
+        $orderId = $order->id;
+        $pixelId = $this->getPixelId();
+
+        defer(function () use ($eventId, $customData, $userData, $sourceUrl, $orderId, $pixelId): void {
+            $res = $this->sendPreparedEvent('Purchase', $eventId, $customData, $userData, $sourceUrl);
+            if (! ($res['skipped'] ?? false)) {
+                AutomationLog::record(
+                    rule: 'meta_capi_purchase',
+                    channel: 'meta_capi',
+                    status: ($res['ok'] ?? false) ? 'sent' : 'failed',
+                    message: $res['message'] ?? 'Meta CAPI Purchase',
+                    orderId: $orderId,
+                    recipient: $pixelId
+                );
+            }
+        })->name('meta-capi-purchase');
     }
 
     public function sendTestEvent(Request $request): array

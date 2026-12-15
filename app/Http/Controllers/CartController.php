@@ -39,7 +39,7 @@ class CartController extends Controller
             $summary = $this->cart->add($data['variant_id'], $data['quantity'] ?? 1);
             $variant = ProductVariant::with('product')->find($data['variant_id']);
 
-            PageVisit::create([
+            $visitData = [
                 'session_id' => $request->session()->getId(),
                 'path' => '/cart/add',
                 'route_name' => 'cart.add',
@@ -47,10 +47,11 @@ class CartController extends Controller
                 'event_type' => 'add_to_cart',
                 'device_type' => str_contains(strtolower((string) $request->userAgent()), 'mobile') ? 'mobile' : 'desktop',
                 'created_at' => now(),
-            ]);
+            ];
+            defer(static fn () => PageVisit::create($visitData))->name('track-add-to-cart');
 
             if ($variant?->product) {
-                app(\App\Services\MetaConversionsService::class)->sendEvent(
+                app(\App\Services\MetaConversionsService::class)->deferEvent(
                     eventName: 'AddToCart',
                     eventId: trim((string) $request->input('event_id', '')) ?: ('atc_' . \Illuminate\Support\Str::uuid()->toString()),
                     customData: [
@@ -105,7 +106,7 @@ class CartController extends Controller
             ? $request->input('event_type')
             : 'initiate_checkout';
 
-        PageVisit::create([
+        $visitData = [
             'session_id' => $request->session()->getId(),
             'path' => '/' . ltrim((string) $request->input('path', 'checkout'), '/'),
             'route_name' => $type,
@@ -113,10 +114,11 @@ class CartController extends Controller
             'event_type' => $type,
             'device_type' => str_contains(strtolower((string) $request->userAgent()), 'mobile') ? 'mobile' : 'desktop',
             'created_at' => now(),
-        ]);
+        ];
+        defer(static fn () => PageVisit::create($visitData))->name('track-store-event');
 
         if ($type === 'initiate_checkout') {
-            app(\App\Services\MetaConversionsService::class)->sendEvent(
+            app(\App\Services\MetaConversionsService::class)->deferEvent(
                 eventName: 'InitiateCheckout',
                 eventId: trim((string) $request->input('event_id', '')) ?: ('ic_' . \Illuminate\Support\Str::uuid()->toString()),
                 customData: [
@@ -441,17 +443,20 @@ class CartController extends Controller
                 'converted_order_id' => $order->id,
             ]);
 
-        $this->notifier->notifyNewOrder($order);
-
-        // Fire deduplicated Server-Side Meta Conversions API (CAPI) Purchase + persist browser AM session
+        // Persist browser Advanced Matching session BEFORE response flush
         $metaCapi = app(\App\Services\MetaConversionsService::class);
-        $metaCapi->sendPurchase($order, $request);
         $request->session()->put('adrin_meta_am', $metaCapi->buildBrowserAdvancedMatching([
             'phone' => $order->customer_phone,
             'name' => $order->customer_name,
             'city' => $order->city,
             'external_id' => $order->customer_id ? "adrin_c_{$order->customer_id}" : $order->reference,
         ]));
+
+        // Defer external HTTP dispatches (Telegram, Web Push, WhatsApp Cloud API, Meta CAPI Purchase)
+        // so the shopper redirects to the confirmation page instantly (~0ms external wait)
+        $notifier = $this->notifier;
+        defer(static fn () => $notifier->notifyNewOrder($order))->name('order-notifications');
+        $metaCapi->deferPurchase($order, $request);
 
         return response()->json([
             'ok' => true,

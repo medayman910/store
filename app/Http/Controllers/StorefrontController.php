@@ -76,8 +76,16 @@ class StorefrontController extends Controller
         };
 
         $products = $query->get();
-        $collections = Collection::where('is_active', true)->orderBy('sort_order')->get();
-        $colors = Color::orderBy('sort_order')->get();
+        $collections = Cache::remember(
+            \App\Services\StoreCacheService::KEY_COLLECTIONS,
+            600,
+            fn () => Collection::where('is_active', true)->orderBy('sort_order')->get()
+        );
+        $colors = Cache::remember(
+            \App\Services\StoreCacheService::KEY_COLORS,
+            600,
+            fn () => Color::orderBy('sort_order')->get()
+        );
 
         return view('storefront.collection', compact('products', 'collections', 'colors'));
     }
@@ -85,14 +93,23 @@ class StorefrontController extends Controller
     public function product(Product $product)
     {
         abort_unless($product->is_active, 404);
-        $product->load(['collection', 'variants.color', 'reviews']);
 
-        $related = Product::with(['collection', 'variants.color'])
-            ->where('is_active', true)
-            ->where('id', '!=', $product->id)
-            ->orderBy('sort_order')
-            ->take(3)
-            ->get();
+        $pdpData = Cache::remember(\App\Services\StoreCacheService::pdpKey($product->slug), 600, function () use ($product) {
+            $loaded = Product::with(['collection', 'variants.color', 'reviews'])
+                ->findOrFail($product->id);
+
+            $related = Product::with(['collection', 'variants.color'])
+                ->where('is_active', true)
+                ->where('id', '!=', $product->id)
+                ->orderBy('sort_order')
+                ->take(3)
+                ->get();
+
+            return compact('loaded', 'related');
+        });
+
+        $product = $pdpData['loaded'];
+        $related = $pdpData['related'];
 
         $viewContentEventId = 'vc_' . \Illuminate\Support\Str::uuid()->toString();
         app(\App\Services\MetaConversionsService::class)->deferEvent(

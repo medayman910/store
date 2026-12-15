@@ -3,6 +3,8 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Order;
+use App\Services\StoreCacheService;
+use Filament\Notifications\Notification;
 use Filament\Widgets\Widget;
 
 class AdminCommandBanner extends Widget
@@ -18,5 +20,16 @@ class AdminCommandBanner extends Widget
         return Order::whereNull('archived_at')
             ->whereIn('commercial_status', ['new', 'confirmation_pending'])
             ->count();
+    }
+
+    public function refreshStoreCache(): void
+    {
+        $res = app(StoreCacheService::class)->clearAndWarmAll();
+
+        Notification::make()
+            ->title('Cache vidé & réchauffé !')
+            ->body($res['message'])
+            ->success()
+            ->send();
     }
 }

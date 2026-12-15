@@ -6,6 +6,7 @@ use App\Models\AutomationLog;
 use App\Models\StoreSetting;
 use App\Services\MetaConversionsService;
 use App\Services\StoreAutomationService;
+use App\Services\StoreCacheService;
 use App\Services\WhatsAppCloudService;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -261,6 +262,19 @@ class AutomationCenter extends Page implements HasForms
                         ->title($res['ok'] ? 'Bilan envoyé' : 'Telegram requis')
                         ->body($res['message'])
                         ->status($res['ok'] ? 'success' : 'warning')
+                        ->send();
+                }),
+
+            Action::make('refresh_cache')
+                ->label('Vider & Réchauffer Cache')
+                ->icon('heroicon-o-arrow-path')
+                ->color('warning')
+                ->action(function (StoreCacheService $cache): void {
+                    $res = $cache->clearAndWarmAll();
+                    Notification::make()
+                        ->title('Cache vidé & réchauffé !')
+                        ->body($res['message'])
+                        ->success()
                         ->send();
                 }),
         ];

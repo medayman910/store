@@ -17,6 +17,10 @@
             <a href="{{ url('/admin/orders') }}" class="cmd-btn">Commandes</a>
             <a href="{{ url('/admin/print-center') }}" class="cmd-btn">Factures & Impression</a>
             <a href="{{ url('/admin/brand-identity-settings') }}" class="cmd-btn">Logo & Identité</a>
+            <button type="button" wire:click="refreshStoreCache" wire:loading.attr="disabled" class="cmd-btn" title="Vider et réchauffer le cache sans ralentir la boutique">
+                <span wire:loading.remove wire:target="refreshStoreCache">⚡ Cache</span>
+                <span wire:loading wire:target="refreshStoreCache">Réchauffage...</span>
+            </button>
             <a href="{{ url('/') }}" target="_blank" class="cmd-btn cmd-btn-ghost">Boutique ↗</a>
         </div>
     </div>

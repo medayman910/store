@@ -62,6 +62,8 @@ class AutomationCenter extends Page implements HasForms
             'auto_cancel_unreachable_hours' => StoreSetting::getValue('auto_cancel_unreachable_hours', '72'),
             'auto_review_request_enabled' => StoreSetting::getValue('auto_review_request_enabled', '0') === '1',
             'auto_review_delay_hours' => StoreSetting::getValue('auto_review_delay_hours', '48'),
+            'auto_abandoned_alert_enabled' => StoreSetting::getValue('auto_abandoned_alert_enabled', '1') === '1',
+            'auto_abandoned_minutes' => StoreSetting::getValue('auto_abandoned_minutes', '30'),
             'auto_daily_digest_enabled' => StoreSetting::getValue('auto_daily_digest_enabled', '1') === '1',
             'meta_pixel_enabled' => StoreSetting::getValue('meta_pixel_enabled', '0') === '1',
             'meta_pixel_id' => StoreSetting::getValue('meta_pixel_id', ''),
@@ -163,6 +165,15 @@ class AutomationCenter extends Page implements HasForms
                             ->minValue(12)
                             ->default(48),
 
+                        Toggle::make('auto_abandoned_alert_enabled')
+                            ->label('Alerte panier abandonné (Telegram + Push Mobile)')
+                            ->inline(false),
+                        TextInput::make('auto_abandoned_minutes')
+                            ->label('Délai panier abandonné (minutes)')
+                            ->numeric()
+                            ->minValue(10)
+                            ->default(30),
+
                         Toggle::make('auto_daily_digest_enabled')
                             ->label('Bilan quotidien automatique à 21h00 sur Telegram')
                             ->inline(false)
@@ -221,7 +232,7 @@ class AutomationCenter extends Page implements HasForms
                     $summary = $svc->runScheduledRules();
                     Notification::make()
                         ->title('Automations exécutées')
-                        ->body("Retards: {$summary['late_orders']} · Stock bas: {$summary['low_stock']} · Annulées: {$summary['auto_cancelled']} · Avis: {$summary['review_requests']}")
+                        ->body("Retards: {$summary['late_orders']} · Stock bas: {$summary['low_stock']} · Annulées: {$summary['auto_cancelled']} · Avis: {$summary['review_requests']} · Abandonnés: " . ($summary['abandoned_alerts'] ?? 0))
                         ->success()
                         ->send();
                 }),
@@ -267,6 +278,7 @@ class AutomationCenter extends Page implements HasForms
             'auto_low_stock_enabled',
             'auto_cancel_unreachable_enabled',
             'auto_review_request_enabled',
+            'auto_abandoned_alert_enabled',
             'auto_daily_digest_enabled',
             'meta_pixel_enabled',
             'meta_capi_enabled',
@@ -286,6 +298,7 @@ class AutomationCenter extends Page implements HasForms
             'auto_low_stock_threshold',
             'auto_cancel_unreachable_hours',
             'auto_review_delay_hours',
+            'auto_abandoned_minutes',
             'meta_pixel_id',
             'meta_capi_test_event_code',
         ] as $textKey) {

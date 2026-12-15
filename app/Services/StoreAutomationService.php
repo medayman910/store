@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AbandonedCheckout;
 use App\Models\AutomationLog;
 use App\Models\Order;
 use App\Models\ProductVariant;
@@ -24,7 +25,68 @@ class StoreAutomationService
             'low_stock' => $this->runLowStockAlerts(),
             'auto_cancelled' => $this->runAutoCancelUnreachable(),
             'review_requests' => $this->runPostDeliveryReviewRequests(),
+            'abandoned_alerts' => $this->runAbandonedCheckoutAlerts(),
         ];
+    }
+
+    public function runAbandonedCheckoutAlerts(): int
+    {
+        if (StoreSetting::getValue('auto_abandoned_alert_enabled', '1') !== '1') {
+            return 0;
+        }
+
+        $minutes = max(10, (int) StoreSetting::getValue('auto_abandoned_minutes', 30));
+        $cutoff = now()->subMinutes($minutes);
+
+        $drafts = AbandonedCheckout::query()
+            ->where('status', 'abandoned')
+            ->where('last_activity_at', '<=', $cutoff)
+            ->where('last_activity_at', '>=', now()->subHours(24))
+            ->get();
+
+        $alerted = 0;
+        foreach ($drafts as $draft) {
+            $already = AutomationLog::where('rule', 'abandoned_checkout_alert')
+                ->where('recipient', (string) $draft->id)
+                ->exists();
+            if ($already) {
+                continue;
+            }
+
+            $totalFmt = number_format((float) $draft->estimated_total, 0, ',', ' ');
+            $name = $draft->customer_name ?: 'Client';
+            $city = $draft->city ?: 'Maroc';
+            $waUrl = $draft->buildWhatsAppRecoveryUrl();
+
+            $this->sendTelegram(
+                "🛒 <b>Panier abandonné ADRIN (+{$minutes} min)</b>\n"
+                . "Client : <b>" . e($name) . "</b> (" . e($city) . ")\n"
+                . "Tél : <code>" . e($draft->customer_phone) . "</code>\n"
+                . "Modèle : " . e($draft->primary_item_summary ?: 'Sélection ADRIN') . "\n"
+                . "Valeur : <b>{$totalFmt} MAD</b>\n"
+                . "💬 <a href=\"{$waUrl}\">Relancer sur WhatsApp en 1 clic</a>"
+            );
+
+            $this->push->sendToSubscriptions(\App\Models\PushSubscription::all(), [
+                'title' => "🛒 Panier abandonné ({$totalFmt} MAD)",
+                'body' => "{$name} ({$draft->customer_phone}) — " . ($draft->primary_item_summary ?: 'Panier ADRIN'),
+                'url' => url('/admin/abandoned-checkouts'),
+                'tag' => "abandoned-{$draft->id}",
+                'icon' => asset('images/admin-pwa-icon-192.png'),
+                'badge' => asset('images/admin-pwa-icon-192.png'),
+            ]);
+
+            AutomationLog::record(
+                rule: 'abandoned_checkout_alert',
+                channel: 'telegram+push',
+                status: 'sent',
+                message: "Alerte panier abandonné envoyée pour {$name} ({$draft->customer_phone}) — {$totalFmt} MAD.",
+                recipient: (string) $draft->id
+            );
+            $alerted++;
+        }
+
+        return $alerted;
     }
 
     public function runLateOrderAlerts(): int

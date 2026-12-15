@@ -17,7 +17,10 @@
     $resolveMedia = function (?string $path, ?string $fallback = null): ?string {
         if (!filled($path)) return $fallback;
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) return $path;
-        if (str_starts_with($path, 'images/')) return asset($path);
+        if (str_starts_with($path, 'images/')) {
+            $ver = @filemtime(public_path($path)) ?: 1;
+            return asset($path) . '?v=' . $ver;
+        }
         return asset('storage/' . ltrim($path, '/'));
     };
     $logoDarkVer = @filemtime(public_path('images/adrin/adrin-logo-dark.png')) ?: 1;
@@ -25,8 +28,8 @@
     $brandLogoUrl = $resolveMedia($settings['brand_logo'] ?? null, asset('images/adrin/adrin-logo-dark.png') . '?v=' . $logoDarkVer);
     $brandLogoDarkUrl = $resolveMedia($settings['brand_logo_dark'] ?? null, asset('images/adrin/adrin-logo-light.png') . '?v=' . $logoLightVer);
     $brandMonogramUrl = $resolveMedia($settings['brand_monogram'] ?? null, asset('images/adrin/adrin-monogram.png'));
-    $logoHeightDesktop = max(16, min(72, (int) ($settings['brand_logo_height_desktop'] ?? 30)));
-    $logoHeightMobile = max(16, min(56, (int) ($settings['brand_logo_height_mobile'] ?? 22)));
+    $logoHeightDesktop = max(16, min(72, (int) ($settings['brand_logo_height_desktop'] ?? 23)));
+    $logoHeightMobile = max(14, min(56, (int) ($settings['brand_logo_height_mobile'] ?? 17)));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -113,6 +116,7 @@
           cartRemove: @json(route('cart.remove')),
           cartPromo: @json(route('cart.promo')),
           shipping: @json(route('store.shipping')),
+          checkoutDraft: @json(route('checkout.draft')),
           checkoutCod: @json(route('checkout.cod')),
           search: @json(route('store.search')),
           track: @json(route('store.track')),
@@ -206,6 +210,8 @@
             <a href="{{ route('collection.index', ['line' => 'new']) }}">{{ $isRtl ? 'وصلنا حديثاً' : 'Nouveautés' }}</a>
             <a href="{{ route('home') }}#atelier">{{ $isRtl ? 'مشغلنا' : 'Notre Atelier' }}</a>
             <a href="{{ route('tracking') }}">{{ $isRtl ? 'تتبع الطلب' : 'Suivi de commande' }}</a>
+            <a href="{{ route('legal.shipping') }}">{{ $isRtl ? 'التوصيل والاستبدال' : 'Livraison & Retours' }}</a>
+            <a href="{{ route('legal.privacy') }}">{{ $isRtl ? 'سياسة الخصوصية' : 'Confidentialité' }}</a>
         </nav>
         <div class="mobile-drawer-foot">
             <p>Designed &amp; Crafted in Morocco</p>
@@ -222,7 +228,7 @@
         <div class="container">
             <div class="footer-top-statement">
                 <div class="footer-wordmark">
-                    <img src="{{ $brandLogoDarkUrl }}" alt="{{ $brandName }}" style="height:clamp(42px, 6vw, 68px);width:auto;display:block;" />
+                    <img src="{{ $brandLogoDarkUrl }}" alt="{{ $brandName }}" style="height:clamp(24px, 3.1vw, 36px);width:auto;display:block;" />
                 </div>
                 <p class="footer-tagline">
                     {{ $isRtl ? 'L’élégance en volume — دار مغربية للحقائب المعاصرة، مصممة ومشغولة في المغرب.' : 'L’élégance en volume — Maison marocaine de maroquinerie contemporaine, dessinée et façonnée au Maroc.' }}
@@ -240,11 +246,13 @@
                     </ul>
                 </div>
                 <div>
-                    <h4>{{ $isRtl ? 'الدار والخدمات' : 'Maison & Services' }}</h4>
+                    <h4>{{ $isRtl ? 'السياسات والقانون' : 'Politiques & Légal' }}</h4>
                     <ul>
-                        <li><a href="{{ route('home') }}#atelier">{{ $isRtl ? 'مشغلنا' : 'Notre Atelier' }}</a></li>
+                        <li><a href="{{ route('legal.shipping') }}">{{ $isRtl ? 'التوصيل والاستبدال (7 أيام)' : 'Livraison & Retours' }}</a></li>
+                        <li><a href="{{ route('legal.privacy') }}">{{ $isRtl ? 'سياسة الخصوصية' : 'Politique de confidentialité' }}</a></li>
+                        <li><a href="{{ route('legal.terms') }}">{{ $isRtl ? 'الشروط والأحكام (CGV)' : 'Conditions générales (CGV)' }}</a></li>
+                        <li><a href="{{ route('legal.imprint') }}">{{ $isRtl ? 'البيانات القانونية' : 'Mentions légales' }}</a></li>
                         <li><a href="{{ route('tracking') }}">{{ $isRtl ? 'تتبع الطلب' : 'Suivi de commande' }}</a></li>
-                        <li><a href="{{ url('/admin') }}">{{ $isRtl ? 'لوحة الإدارة' : 'Espace Atelier' }}</a></li>
                     </ul>
                 </div>
                 <div>
@@ -460,7 +468,10 @@
                     </button>
 
                     <p class="cod-security-foot">
-                        {{ $isRtl ? 'لا حاجة لبطاقة بنكية · استبدال خلال 7 أيام · خصوصية بياناتك مضمونة 100%' : 'Aucune carte bancaire requise · Échange sous 7 jours · Confidentialité garantie' }}
+                        {{ $isRtl ? 'لا حاجة لبطاقة بنكية · استبدال خلال 7 أيام · ' : 'Aucune carte bancaire requise · Échange sous 7 jours · ' }}
+                        <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">{{ $isRtl ? 'سياسة الخصوصية' : 'Confidentialité' }}</a>
+                        ·
+                        <a href="{{ route('legal.shipping') }}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">{{ $isRtl ? 'التوصيل والارجاع' : 'Livraison & Retours' }}</a>
                     </p>
                 </form>
             </div>

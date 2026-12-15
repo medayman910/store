@@ -14,6 +14,10 @@ Route::get('/collections', [StorefrontController::class, 'collection'])->name('c
 Route::get('/produit/{product:slug}', [StorefrontController::class, 'product'])->name('product.show');
 Route::get('/commande/{reference}', [StorefrontController::class, 'orderConfirmation'])->name('order.confirmation');
 Route::get('/suivi', [StorefrontController::class, 'tracking'])->middleware('throttle:30,1')->name('tracking');
+Route::get('/politique-confidentialite', [StorefrontController::class, 'legal'])->defaults('pageKey', 'privacy')->name('legal.privacy');
+Route::get('/livraison-et-retours', [StorefrontController::class, 'legal'])->defaults('pageKey', 'shipping')->name('legal.shipping');
+Route::get('/conditions-generales', [StorefrontController::class, 'legal'])->defaults('pageKey', 'terms')->name('legal.terms');
+Route::get('/mentions-legales', [StorefrontController::class, 'legal'])->defaults('pageKey', 'imprint')->name('legal.imprint');
 Route::get('/lang/{locale}', [StorefrontController::class, 'setLocale'])->name('locale.switch');
 Route::get('/sitemap.xml', [StorefrontController::class, 'sitemap'])->name('sitemap');
 
@@ -27,6 +31,7 @@ Route::prefix('api/store')->middleware('throttle:60,1')->group(function () {
     Route::post('/cart/promo', [CartController::class, 'applyPromo'])->middleware('throttle:15,1')->name('cart.promo');
     Route::get('/shipping-estimate', [CartController::class, 'shippingEstimate'])->name('store.shipping');
     Route::post('/track', [CartController::class, 'trackEvent'])->name('store.track');
+    Route::post('/checkout/draft', [CartController::class, 'saveCheckoutDraft'])->middleware('throttle:30,1')->name('checkout.draft');
     Route::post('/checkout/cod', [CartController::class, 'placeCodOrder'])->middleware('throttle:8,1')->name('checkout.cod');
     Route::post('/products/{product:slug}/reviews', [StorefrontController::class, 'storeReview'])
         ->middleware('throttle:5,1')

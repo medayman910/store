@@ -542,6 +542,56 @@
     }
   });
 
+  let draftTimer = null;
+  let lastDraftSignature = "";
+  let codFormSubmitted = false;
+
+  function collectDraftPayload() {
+    const phone = document.getElementById("codPhone")?.value?.trim() || "";
+    const digits = phone.replace(/[^0-9]/g, "");
+    if (digits.length < 8 || codFormSubmitted) return null;
+
+    const payload = {
+      customer_name: document.getElementById("codName")?.value?.trim() || "",
+      customer_phone: phone,
+      city: document.getElementById("codCity")?.value?.trim() || "",
+      address: document.getElementById("codAddress")?.value?.trim() || "",
+      notes: document.getElementById("codNotes")?.value?.trim() || "",
+      source_url: window.location.href
+    };
+    if (directItem) {
+      payload.direct_variant_id = directItem.variant_id;
+      payload.direct_quantity = directItem.quantity || 1;
+    }
+    return payload;
+  }
+
+  function flushCheckoutDraft() {
+    if (!cfg.routes.checkoutDraft) return;
+    const payload = collectDraftPayload();
+    if (!payload) return;
+    const sig = JSON.stringify(payload);
+    if (sig === lastDraftSignature) return;
+    lastDraftSignature = sig;
+    api(cfg.routes.checkoutDraft, "POST", payload).catch(() => {});
+  }
+
+  function scheduleCheckoutDraft(immediate = false) {
+    clearTimeout(draftTimer);
+    if (immediate) {
+      flushCheckoutDraft();
+      return;
+    }
+    draftTimer = setTimeout(flushCheckoutDraft, 900);
+  }
+
+  ["codName", "codPhone", "codCity", "codAddress", "codNotes"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", () => scheduleCheckoutDraft(false));
+    el.addEventListener("blur", () => scheduleCheckoutDraft(true));
+  });
+
   document.getElementById("codCity")?.addEventListener("input", () => {
     clearTimeout(shippingTimer);
     shippingTimer = setTimeout(updateCodTotals, 180);
@@ -549,6 +599,8 @@
 
   document.getElementById("codForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    clearTimeout(draftTimer);
+    codFormSubmitted = true;
     const errEl = document.getElementById("codErrorMsg");
     const submitBtn = document.getElementById("codSubmitBtn");
     errEl.hidden = true;
@@ -572,6 +624,7 @@
         window.location.href = res.redirect_url;
       }
     } catch (err) {
+      codFormSubmitted = false;
       errEl.textContent = err.message;
       errEl.hidden = false;
       submitBtn.disabled = false;

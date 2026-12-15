@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AbandonedCheckout;
 use App\Models\Customer;
 use App\Models\DiscountCode;
 use App\Models\Order;
@@ -127,6 +128,123 @@ class CartController extends Controller
         }
 
         return response()->json(['ok' => true]);
+    }
+
+    public function saveCheckoutDraft(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'customer_name' => ['nullable', 'string', 'max:120'],
+            'customer_phone' => ['required', 'string', 'max:40'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:500'],
+            'source_url' => ['nullable', 'string', 'max:255'],
+            'direct_variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'direct_quantity' => ['nullable', 'integer', 'min:1', 'max:10'],
+        ]);
+
+        $normPhone = AbandonedCheckout::normalizePhone((string) $data['customer_phone']);
+        if (strlen($normPhone) < 8) {
+            return response()->json(['ok' => true, 'saved' => false]);
+        }
+
+        // Skip if this customer just placed a real order in the last 10 minutes
+        $antiFake = app(\App\Services\OrderAntiFakeService::class);
+        if ($antiFake->findRecentDuplicate($data['customer_phone'], 10)) {
+            return response()->json(['ok' => true, 'saved' => false]);
+        }
+
+        $items = [];
+        $subtotal = 0.0;
+        $discount = 0.0;
+
+        if (! empty($data['direct_variant_id'])) {
+            $variant = ProductVariant::with(['product', 'color'])->find($data['direct_variant_id']);
+            if ($variant && $variant->product) {
+                $qty = max(1, (int) ($data['direct_quantity'] ?? 1));
+                $price = (float) $variant->effective_price;
+                $subtotal = $price * $qty;
+                $discount = \App\Services\BundleOffer::discountForProduct($variant->product, $subtotal, $qty);
+                $items[] = [
+                    'variant_id' => $variant->id,
+                    'product_id' => $variant->product_id,
+                    'name' => $variant->product->name_fr,
+                    'color' => $variant->color?->name_fr,
+                    'sku' => $variant->sku,
+                    'price' => $price,
+                    'quantity' => $qty,
+                ];
+            }
+        } else {
+            $summary = $this->cart->summary();
+            foreach ($summary['items'] ?? [] as $ci) {
+                $items[] = [
+                    'variant_id' => $ci['variant_id'] ?? null,
+                    'product_id' => $ci['product_id'] ?? null,
+                    'name' => $ci['name'] ?? 'Pièce ADRIN',
+                    'color' => $ci['color'] ?? null,
+                    'sku' => $ci['sku'] ?? null,
+                    'price' => (float) ($ci['price'] ?? 0),
+                    'quantity' => (int) ($ci['quantity'] ?? 1),
+                ];
+            }
+            $subtotal = (float) ($summary['subtotal'] ?? 0);
+            $discount = (float) ($summary['discount_amount'] ?? 0);
+        }
+
+        $shipping = ShippingZone::resolveForCity($data['city'] ?? null);
+        $estimatedTotal = max(0, $subtotal - $discount) + (float) ($shipping['fee'] ?? 0);
+
+        $summaryParts = array_map(function (array $it): string {
+            $label = $it['name'];
+            if (! empty($it['color'])) {
+                $label .= " ({$it['color']})";
+            }
+            return "{$label} × {$it['quantity']}";
+        }, array_slice($items, 0, 2));
+        $primarySummary = implode(' + ', $summaryParts);
+        if (count($items) > 2) {
+            $primarySummary .= ' (+' . (count($items) - 2) . ')';
+        }
+
+        $sessionId = $request->session()->getId();
+        $existing = AbandonedCheckout::query()
+            ->whereIn('status', ['abandoned', 'contacted'])
+            ->whereNull('converted_order_id')
+            ->where('created_at', '>=', now()->subHours(24))
+            ->where(function ($q) use ($sessionId, $normPhone) {
+                $q->where('session_id', $sessionId)
+                    ->orWhere('normalized_phone', $normPhone);
+            })
+            ->latest('id')
+            ->first();
+
+        $attrs = [
+            'session_id' => $sessionId,
+            'customer_name' => filled($data['customer_name'] ?? null) ? trim((string) $data['customer_name']) : ($existing?->customer_name),
+            'customer_phone' => trim((string) $data['customer_phone']),
+            'normalized_phone' => $normPhone,
+            'city' => filled($data['city'] ?? null) ? trim((string) $data['city']) : ($existing?->city),
+            'address' => filled($data['address'] ?? null) ? trim((string) $data['address']) : ($existing?->address),
+            'notes' => filled($data['notes'] ?? null) ? trim((string) $data['notes']) : ($existing?->notes),
+            'locale' => app()->getLocale(),
+            'items_json' => $items !== [] ? $items : ($existing?->items_json ?? []),
+            'primary_item_summary' => $primarySummary !== '' ? $primarySummary : ($existing?->primary_item_summary),
+            'estimated_total' => $estimatedTotal > 0 ? $estimatedTotal : ($existing?->estimated_total ?? 0),
+            'source_url' => filled($data['source_url'] ?? null) ? substr((string) $data['source_url'], 0, 255) : ($existing?->source_url),
+            'source_ip' => $request->ip(),
+            'last_activity_at' => now(),
+        ];
+
+        if ($existing) {
+            $existing->update($attrs);
+            $draftId = $existing->id;
+        } else {
+            $draft = AbandonedCheckout::create(array_merge($attrs, ['status' => 'abandoned']));
+            $draftId = $draft->id;
+        }
+
+        return response()->json(['ok' => true, 'saved' => true, 'draft_id' => $draftId]);
     }
 
     public function placeCodOrder(Request $request): JsonResponse
@@ -306,6 +424,22 @@ class CartController extends Controller
         if (! $isDirect) {
             $this->cart->clear();
         }
+
+        // Automatically mark any matching abandoned checkout draft as recovered
+        $normPhone = AbandonedCheckout::normalizePhone($order->customer_phone);
+        AbandonedCheckout::query()
+            ->where('status', '!=', 'recovered')
+            ->where('created_at', '>=', now()->subDays(7))
+            ->where(function ($q) use ($request, $normPhone) {
+                $q->where('session_id', $request->session()->getId());
+                if ($normPhone !== '') {
+                    $q->orWhere('normalized_phone', $normPhone);
+                }
+            })
+            ->update([
+                'status' => 'recovered',
+                'converted_order_id' => $order->id,
+            ]);
 
         $this->notifier->notifyNewOrder($order);
 

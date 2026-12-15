@@ -134,6 +134,13 @@ class StorefrontController extends Controller
         return view('storefront.tracking', compact('order', 'searched'));
     }
 
+    public function legal(string $pageKey = 'privacy')
+    {
+        abort_unless(in_array($pageKey, ['privacy', 'shipping', 'terms', 'imprint'], true), 404);
+
+        return view('storefront.legal', ['pageKey' => $pageKey]);
+    }
+
     public function setLocale(Request $request, string $locale)
     {
         if (in_array($locale, ['fr', 'ar'], true)) {

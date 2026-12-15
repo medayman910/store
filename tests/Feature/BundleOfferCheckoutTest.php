@@ -56,7 +56,7 @@ class BundleOfferCheckoutTest extends TestCase
         // Ordering 2 pieces must NOT get a discount
         $resNoOffer = $this->postJson('/api/store/checkout/cod', [
             'customer_name' => 'Nadia Test',
-            'customer_phone' => '0611111111',
+            'customer_phone' => '0622334455',
             'city' => 'Casablanca',
             'address' => 'Anfa, Casablanca',
             'direct_variant_id' => $noOfferVariant->id,

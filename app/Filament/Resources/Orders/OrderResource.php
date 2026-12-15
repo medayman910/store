@@ -8,6 +8,7 @@ use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Models\Order;
 use App\Models\ProductVariant;
+use App\Services\OrderAntiFakeService;
 use App\Services\OrderLifecycleService;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -212,6 +213,21 @@ class OrderResource extends Resource
                         default => 'gray',
                     }),
 
+                TextColumn::make('risk_level')
+                    ->label('Fiabilité')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state, Order $record): string => match ($state) {
+                        'high' => "🚨 Risque ({$record->risk_score})",
+                        'medium' => "⚠️ À vérifier ({$record->risk_score})",
+                        default => '✓ Fiable',
+                    })
+                    ->color(fn (?string $state): string => match ($state) {
+                        'high' => 'danger',
+                        'medium' => 'warning',
+                        default => 'success',
+                    })
+                    ->tooltip(fn (Order $record): ?string => ! empty($record->risk_flags) ? implode(' · ', (array) $record->risk_flags) : null),
+
                 TextColumn::make('financial_status')
                     ->label('Finance')
                     ->badge()
@@ -230,6 +246,7 @@ class OrderResource extends Resource
                 SelectFilter::make('logistics_status')->label('Logistique')->options(Order::LOGISTICS_STATUSES),
                 SelectFilter::make('financial_status')->label('Finance COD')->options(Order::FINANCIAL_STATUSES),
                 SelectFilter::make('order_type')->label('Canal')->options(Order::ORDER_TYPES),
+                SelectFilter::make('risk_level')->label('Fiabilité / Risque')->options(Order::RISK_LEVELS),
                 Filter::make('created_range')
                     ->label('Période')
                     ->form([
@@ -278,6 +295,31 @@ class OrderResource extends Resource
                     ->action(function (Order $record, array $data, OrderLifecycleService $service): void {
                         $service->cancelAndArchive($record, $data['reason'], true);
                         Notification::make()->title("Commande {$record->reference} archivée")->warning()->send();
+                    }),
+                Action::make('blacklist_client')
+                    ->label('Blacklister')
+                    ->color('danger')
+                    ->icon('heroicon-o-no-symbol')
+                    ->requiresConfirmation()
+                    ->modalHeading('Bloquer ce client (Liste Noire Anti-Fake)')
+                    ->form([
+                        TextInput::make('reason')
+                            ->label('Motif du blocage')
+                            ->default('Fausse commande / Retours répétés')
+                            ->required(),
+                        \Filament\Forms\Components\Toggle::make('also_cancel')
+                            ->label('Annuler et archiver aussi cette commande (restaurer le stock)')
+                            ->default(true),
+                    ])
+                    ->action(function (Order $record, array $data, OrderAntiFakeService $antiFake, OrderLifecycleService $lifecycle): void {
+                        $antiFake->blacklistPhone((string) $record->customer_phone, $data['reason'], $record->source_ip);
+                        if (! empty($data['also_cancel']) && is_null($record->archived_at)) {
+                            $lifecycle->cancelAndArchive($record, 'Client blacklisté : ' . $data['reason'], true);
+                        }
+                        Notification::make()
+                            ->title("Numéro {$record->customer_phone} ajouté à la Liste Noire")
+                            ->danger()
+                            ->send();
                     }),
             ])
             ->toolbarActions([

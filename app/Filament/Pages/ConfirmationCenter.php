@@ -100,4 +100,23 @@ class ConfirmationCenter extends Page
             ->warning()
             ->send();
     }
+
+    public function blacklistOrder(int $orderId): void
+    {
+        $order = Order::findOrFail($orderId);
+        $reason = $this->cancelReasons[$orderId] ?? 'Fausse commande / Client à risque';
+
+        app(\App\Services\OrderAntiFakeService::class)->blacklistPhone(
+            (string) $order->customer_phone,
+            $reason,
+            $order->source_ip
+        );
+        app(OrderLifecycleService::class)->cancelAndArchive($order, 'Blacklisté : ' . $reason, true);
+
+        Notification::make()
+            ->title("Client bloqué ({$order->customer_phone})")
+            ->body("Ajouté à la Liste Noire Anti-Fake et commande {$order->reference} annulée (stock restauré).")
+            ->danger()
+            ->send();
+    }
 }

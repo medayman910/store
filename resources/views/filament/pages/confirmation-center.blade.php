@@ -50,10 +50,20 @@
                             <div class="ops-badge-warn">Doublon téléphone détecté dans la file</div>
                         @endif
 
+                        @if($order->risk_level === 'high')
+                            <div class="ops-badge-danger">
+                                🚨 Risque élevé ({{ $order->risk_score }}/100) — {{ implode(' · ', (array) ($order->risk_flags ?? [])) }}
+                            </div>
+                        @elseif($order->risk_level === 'medium')
+                            <div class="ops-badge-warn">
+                                ⚠️ À vérifier ({{ $order->risk_score }}/100) — {{ implode(' · ', (array) ($order->risk_flags ?? [])) }}
+                            </div>
+                        @endif
+
                         @if($refusedCount > 0)
                             <div class="ops-badge-danger">Historique client : {{ $refusedCount }} refus / retour</div>
                         @elseif($deliveredCount > 0)
-                            <div class="ops-badge-ok">Client fidèle : {{ $deliveredCount }} commande(s) livrée(s)</div>
+                            <div class="ops-badge-ok">✓ Client fidèle : {{ $deliveredCount }} commande(s) livrée(s)</div>
                         @endif
 
                         <div class="ops-confirm-product">
@@ -95,6 +105,16 @@
                             </select>
                             <button type="button" wire:click="cancelOrder({{ $order->id }})" class="ops-action-btn cancel">
                                 Annuler
+                            </button>
+                            <button
+                                type="button"
+                                wire:click="blacklistOrder({{ $order->id }})"
+                                wire:confirm="Bloquer définitivement ce numéro et annuler cette commande ?"
+                                class="ops-action-btn cancel"
+                                style="background:#7f1d1d;color:#fff;border-color:#7f1d1d;"
+                                title="Ajouter à la Liste Noire Anti-Fake"
+                            >
+                                🚫 Bloquer
                             </button>
                         </div>
                     </article>

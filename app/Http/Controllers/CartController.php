@@ -115,6 +115,32 @@ class CartController extends Controller
             'direct_quantity' => ['nullable', 'integer', 'min:1', 'max:10'],
         ]);
 
+        // Anti-Fake COD Protection: Blacklist + Phone Integrity + Anti-Duplicate + Risk Assessment
+        $antiFake = app(\App\Services\OrderAntiFakeService::class);
+        if ($antiFake->checkBlacklist($data['customer_phone'], $request->ip())) {
+            return response()->json([
+                'ok' => false,
+                'message' => app()->getLocale() === 'ar'
+                    ? 'تعذر تسجيل الطلب حالياً. يرجى التواصل مع خدمة الزبناء عبر واتساب.'
+                    : 'Impossible de valider votre commande en ligne. Veuillez contacter notre conciergerie WhatsApp.',
+            ], 422);
+        }
+
+        if ($phoneError = $antiFake->validatePhoneIntegrity($data['customer_phone'])) {
+            return response()->json(['ok' => false, 'message' => $phoneError], 422);
+        }
+
+        if ($dup = $antiFake->findRecentDuplicate($data['customer_phone'], 10)) {
+            return response()->json([
+                'ok' => false,
+                'message' => app()->getLocale() === 'ar'
+                    ? "تم تسجيل طلبك بالفعل برقم {$dup->reference}. سنتواصل معك قريباً لتأكيده."
+                    : "Votre commande ({$dup->reference}) a déjà été enregistrée il y a quelques instants. Notre équipe vous contactera rapidement.",
+            ], 422);
+        }
+
+        $risk = $antiFake->assessOrderRisk($data['customer_phone'], $data['address'], $request->ip());
+
         $orderItemsPayload = [];
         $isDirect = ! empty($data['direct_variant_id']);
 
@@ -160,7 +186,7 @@ class CartController extends Controller
         $total = max(0, $subtotal - $discountAmount) + $shippingFee;
 
         $order = DB::transaction(function () use (
-            $data, $orderItemsPayload, $subtotal, $shippingFee, $discountAmount, $discountCode, $total, $request
+            $data, $orderItemsPayload, $subtotal, $shippingFee, $discountAmount, $discountCode, $total, $request, $risk
         ) {
             $customer = Customer::firstOrCreate(
                 ['phone' => trim($data['customer_phone'])],
@@ -189,6 +215,9 @@ class CartController extends Controller
                 'total' => $total,
                 'total_cost' => 0,
                 'source_ip' => $request->ip(),
+                'risk_score' => $risk['risk_score'],
+                'risk_level' => $risk['risk_level'],
+                'risk_flags' => $risk['risk_flags'],
             ]);
 
             foreach ($orderItemsPayload as $row) {

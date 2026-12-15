@@ -67,7 +67,16 @@ class OrderNotificationService
                     ->implode("\n");
 
                 $totalFmt = number_format((float) $order->total, 0, ',', ' ');
-                $message = "🛍 <b>Nouvelle commande ADRIN</b>\n"
+                $riskBanner = '';
+                if ($order->risk_level === 'high') {
+                    $flagsStr = implode(' · ', (array) ($order->risk_flags ?? []));
+                    $riskBanner = "🚨 <b>ALERTE RISQUE ÉLEVÉ ({$order->risk_score}/100)</b>\n" . ($flagsStr ? "⚠️ " . e($flagsStr) . "\n" : '') . "━━━━━━━━━━━━━━━\n";
+                } elseif ($order->risk_level === 'medium') {
+                    $flagsStr = implode(' · ', (array) ($order->risk_flags ?? []));
+                    $riskBanner = "⚠️ <b>À vérifier ({$order->risk_score}/100)</b>" . ($flagsStr ? ' · ' . e($flagsStr) : '') . "\n";
+                }
+                $message = $riskBanner
+                    . "🛍 <b>Nouvelle commande ADRIN</b>\n"
                     . "━━━━━━━━━━━━━━━\n"
                     . "📌 <b>Réf :</b> <code>" . e($order->reference) . "</code>\n"
                     . "👤 <b>Client :</b> " . e($order->customer_name) . "\n"

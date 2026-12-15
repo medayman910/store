@@ -83,12 +83,19 @@ class Order extends Model
         'atelier' => 'Téléphone / Atelier',
     ];
 
+    public const RISK_LEVELS = [
+        'low' => 'Fiable',
+        'medium' => 'À vérifier',
+        'high' => 'Risque élevé',
+    ];
+
     protected $fillable = [
         'reference', 'customer_id', 'customer_name', 'customer_phone', 'city', 'address',
         'notes', 'status', 'commercial_status', 'fulfillment_status', 'logistics_status', 'financial_status',
         'carrier_name', 'tracking_number', 'confirmation_attempts', 'callback_at', 'cancellation_reason', 'archived_at',
         'order_type', 'payment_method', 'subtotal', 'shipping_fee', 'discount_amount',
         'discount_code', 'total', 'total_cost', 'source_ip',
+        'risk_score', 'risk_level', 'risk_flags',
     ];
 
     protected $casts = [
@@ -99,6 +106,8 @@ class Order extends Model
         'total_cost' => 'decimal:2',
         'callback_at' => 'datetime',
         'archived_at' => 'datetime',
+        'risk_score' => 'integer',
+        'risk_flags' => 'array',
     ];
 
     protected static function booted(): void

@@ -12,68 +12,53 @@
 
     $campaignSlides = [
         [
-            'image' => asset('images/adrin/hero-motion-poster.jpg'),
-            'motion_gif' => asset('images/adrin/hero-motion.gif'),
+            'image' => asset('images/adrin/hero-gt-poster.jpg'),
+            'motion_gif' => asset('images/adrin/hero-gt-motion.webp'),
             'is_motion' => true,
-            'obj_pos' => '50% 50%',
-            'kicker_fr' => 'DESIGN · CHARACTER · CRAFTSMANSHIP',
-            'kicker_ar' => 'التصميم · الشخصية · الحرفية',
-            'title_fr' => $hero['title_fr'] ?? 'Sculpted',
-            'italic_fr' => $hero['italic_fr'] ?? 'for Movement.',
-            'title_ar' => $hero['title_ar'] ?? 'منحوتة',
-            'italic_ar' => $hero['italic_ar'] ?? 'للحركة.',
-            'lead_fr' => $hero['lead_fr'] ?? 'Bagagerie de déplacement et de voyage court, dessinée et façonnée au Maroc selon une grammaire formelle inspirée du Grand Tourisme.',
-            'lead_ar' => $hero['lead_ar'] ?? 'حقائب للتنقل والسفر القصير، مصممة ومصنوعة في المغرب بلغة تصميمية مستوحاة من عالم السيارات الفاخرة.',
-            'chapter_fr' => 'Design',
-            'chapter_ar' => 'التصميم',
+            'obj_pos' => '50% 52%',
+            'kicker_fr' => 'COLLECTION 001 · CONTROLLED LUXURY',
+            'title_fr' => 'Sculpted',
+            'italic_fr' => 'for Movement.',
+            'lead_fr' => 'Bagagerie de déplacement et de voyage court, dessinée et façonnée au Maroc selon une grammaire formelle inspirée du Grand Tourisme.',
+            'chapter_fr' => 'Motion',
             'product' => $p0,
         ],
         [
-            'image' => asset('images/adrin/gt-collection-001.jpg'),
-            'obj_pos' => '50% 48%',
-            'kicker_fr' => 'GRAND TOURING COLLECTION 001 · CONTROLLED LUXURY',
-            'kicker_ar' => 'GRAND TOURING COLLECTION 001',
+            'image' => asset('images/adrin/hero-gt-slide-2.jpg'),
+            'obj_pos' => '50% 62%',
+            'kicker_fr' => 'DESIGN · CHARACTER · CRAFTSMANSHIP',
             'title_fr' => 'Lignes tendues.',
             'italic_fr' => 'Caractère assumé.',
-            'title_ar' => 'Lignes tendues.',
-            'italic_ar' => 'Caractère assumé.',
-            'lead_fr' => 'Six éditions architecturales — SCULPT GT, GRAND TOURER, AERO, VECTOR, HERITAGE & TURISMO — calibrées pour le Business & Travel.',
-            'lead_ar' => 'Six éditions architecturales calibrées pour le Business & Travel.',
+            'lead_fr' => 'Structure Monocoque V4.1 et volumes calibrés pour accompagner vos trajets Business & Travel avec une tenue irréprochable.',
             'chapter_fr' => 'Character',
-            'chapter_ar' => 'Character',
             'product' => $p1,
         ],
         [
-            'image' => asset('images/adrin/gt-05-heritage.jpg'),
-            'obj_pos' => '50% 45%',
-            'kicker_fr' => 'DESIGNED & CRAFTED IN MOROCCO',
-            'kicker_ar' => 'DESIGNED & CRAFTED IN MOROCCO',
-            'title_fr' => 'Maîtrise marocaine.',
-            'italic_fr' => 'Esprit Grand Tourisme.',
-            'title_ar' => 'Maîtrise marocaine.',
-            'italic_ar' => 'Esprit Grand Tourisme.',
-            'lead_fr' => 'Structure Monocoque V4.1, Puffy Sculptural et organisation intelligente : une nouvelle signature marocaine de mobilité contemporaine.',
-            'lead_ar' => 'Structure Monocoque V4.1 et organisation intelligente.',
-            'chapter_fr' => 'Craftsmanship',
-            'chapter_ar' => 'Craftsmanship',
+            'image' => asset('images/adrin/hero-gt-slide-3.jpg'),
+            'obj_pos' => '50% 52%',
+            'kicker_fr' => 'TURISMO RIBBED EDITION · MAROC',
+            'title_fr' => 'Controlled',
+            'italic_fr' => 'Luxury.',
+            'lead_fr' => 'Designed & Crafted in Morocco — finitions haut de gamme, nervures sculpturales et organisation intelligente pour vos départs 48h.',
+            'chapter_fr' => 'Turismo',
             'product' => $p2,
         ],
     ];
 @endphp
 
-<!-- Cinematic Grand Touring Hero -->
-<section class="hero-campaign-cinema" id="hero" aria-label="ADRIN Grand Touring">
+<!-- Cinematic Grand Touring Split Hero (Unobstructed Motion Stage + Repositioned Editorial Copy) -->
+<section class="hero-campaign-cinema gt-split-hero" id="hero" aria-label="ADRIN Grand Touring">
     <div class="hero-cinema-slides" id="heroCinemaSlides">
         @foreach($campaignSlides as $idx => $cs)
             @php
-                $slideKicker = $isRtl ? $cs['kicker_ar'] : $cs['kicker_fr'];
-                $slideTitle = $isRtl ? $cs['title_ar'] : $cs['title_fr'];
-                $slideItalic = $isRtl ? $cs['italic_ar'] : $cs['italic_fr'];
-                $slideLead = $isRtl ? $cs['lead_ar'] : $cs['lead_fr'];
+                $slideKicker = $cs['kicker_fr'];
+                $slideTitle = $cs['title_fr'];
+                $slideItalic = $cs['italic_fr'];
+                $slideLead = $cs['lead_fr'];
             @endphp
             <article class="hero-cinema-slide {{ $idx === 0 ? 'is-active' : '' }}" data-cinema-slide="{{ $idx }}" aria-hidden="{{ $idx === 0 ? 'false' : 'true' }}">
-                <!-- Instant 26KB Poster + Zero-LCP Deferred Motion Layer -->
-                <div class="hero-cinema-media {{ ! empty($cs['is_motion']) ? 'is-motion-frame' : '' }}">
+                <!-- Visual Motion / Photography Stage (Right Split on Desktop, Full Frame on Mobile) -->
+                <div class="hero-cinema-media {{ ! empty($cs['is_motion']) ? 'is-gt-motion' : '' }}">
                     <img
                         src="{{ $cs['image'] }}"
                         alt="{{ $slideTitle }} {{ $slideItalic }}"
@@ -93,7 +78,7 @@
                     <div class="hero-cinema-scrim" aria-hidden="true"></div>
                 </div>
 
-                <!-- Grand Touring Editorial Typography -->
+                <!-- Repositioned Grand Touring Editorial Typography (Left Cockpit Panel on Desktop, Clean Bottom Dock on Mobile) -->
                 <div class="container hero-cinema-content">
                     <div class="hero-cinema-copy">
                         <div class="gt-hero-emblem" dir="ltr">
@@ -124,8 +109,8 @@
                         <div class="hero-cinema-actions">
                             <a href="#signature" class="btn-editorial btn-ivory-solid">{{ $heroCta }}</a>
                             <a href="#notre-histoire" class="hero-ghost-link">
-                                {{ $isRtl ? 'فلسفة ADRIN' : 'Philosophie GT' }}
-                                <span aria-hidden="true">{{ $isRtl ? '←' : '→' }}</span>
+                                Philosophie GT
+                                <span aria-hidden="true">→</span>
                             </a>
                         </div>
                     </div>
@@ -148,7 +133,7 @@
                     >
                         <span class="chapter-head">
                             <span class="chapter-num">0{{ $idx + 1 }}</span>
-                            <span class="chapter-label">{{ $isRtl ? $cs['chapter_ar'] : $cs['chapter_fr'] }}</span>
+                            <span class="chapter-label">{{ $cs['chapter_fr'] }}</span>
                         </span>
                         <span class="chapter-bar"><span class="chapter-fill"></span></span>
                     </button>
@@ -156,12 +141,8 @@
             </div>
 
             <div class="hero-arrow-group">
-                <button type="button" class="hero-nav-circle" id="heroPrevBtn" aria-label="{{ $isRtl ? 'السابق' : 'Précédent' }}">
-                    {{ $isRtl ? '→' : '←' }}
-                </button>
-                <button type="button" class="hero-nav-circle" id="heroNextBtn" aria-label="{{ $isRtl ? 'التالي' : 'Suivant' }}">
-                    {{ $isRtl ? '←' : '→' }}
-                </button>
+                <button type="button" class="hero-nav-circle" id="heroPrevBtn" aria-label="Précédent">←</button>
+                <button type="button" class="hero-nav-circle" id="heroNextBtn" aria-label="Suivant">→</button>
             </div>
         </div>
     </div>

@@ -124,19 +124,54 @@
   color: #FFFFFF;
 }
 
-/* --- Grand Touring Hero Cinema --- */
-.hero-campaign-cinema {
+/* --- Grand Touring Split Hero (Unobstructed Motion Stage + Repositioned Copy) --- */
+.hero-campaign-cinema.gt-split-hero {
   background: var(--gt-carbon);
+  min-height: clamp(620px, 88vh, 840px);
 }
-.hero-cinema-scrim {
-  background:
-    linear-gradient(96deg, rgba(8, 9, 12, 0.86) 0%, rgba(8, 9, 12, 0.56) 48%, rgba(8, 9, 12, 0.22) 100%),
-    linear-gradient(180deg, rgba(8, 9, 12, 0.42) 0%, rgba(8, 9, 12, 0) 28%, rgba(8, 9, 12, 0.82) 100%);
+.gt-split-hero .hero-cinema-media {
+  left: 46%;
+  width: 54%;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
 }
-body.lang-ar .hero-cinema-scrim {
+/* Ensure new portrait GT motion WebP fills stage cleanly without letterbox zoom-clipping */
+.gt-split-hero .hero-cinema-media.is-gt-motion .hero-model-img,
+.gt-split-hero .hero-cinema-media.is-gt-motion .hero-motion-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none !important;
+  animation: none !important;
+}
+.gt-split-hero .hero-cinema-media.is-gt-motion .hero-motion-layer {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.gt-split-hero .hero-cinema-media.is-gt-motion .hero-motion-layer.is-loaded {
+  opacity: 1;
+}
+.gt-split-hero .hero-cinema-scrim {
   background:
-    linear-gradient(264deg, rgba(8, 9, 12, 0.88) 0%, rgba(8, 9, 12, 0.56) 48%, rgba(8, 9, 12, 0.22) 100%),
-    linear-gradient(180deg, rgba(8, 9, 12, 0.42) 0%, rgba(8, 9, 12, 0) 28%, rgba(8, 9, 12, 0.82) 100%);
+    linear-gradient(90deg, #0A0B0D 0%, rgba(10, 11, 13, 0.72) 10%, rgba(10, 11, 13, 0) 28%),
+    linear-gradient(180deg, rgba(10, 11, 13, 0.42) 0%, rgba(10, 11, 13, 0) 22%, rgba(10, 11, 13, 0.65) 100%);
+}
+.gt-split-hero .hero-cinema-content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding-top: 4.5rem;
+  padding-bottom: 5.5rem;
+}
+.gt-split-hero .hero-cinema-copy {
+  max-width: 44%;
+  padding-inline-end: 2rem;
 }
 .gt-hero-emblem {
   display: inline-flex;
@@ -145,7 +180,7 @@ body.lang-ar .hero-cinema-scrim {
   margin-bottom: 1.35rem;
   padding: 0.42rem 0.9rem;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(10, 11, 13, 0.52);
+  background: rgba(255, 255, 255, 0.04);
   backdrop-filter: blur(8px);
 }
 .gt-emblem-brand {
@@ -186,12 +221,12 @@ body.lang-ar .hero-cinema-scrim {
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
 }
 .hero-cinema-lead {
-  color: rgba(255, 255, 255, 0.8);
-  max-width: 50ch;
+  color: rgba(255, 255, 255, 0.78);
+  max-width: 44ch;
 }
 .hero-cinema-footer {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  background: linear-gradient(180deg, rgba(10, 11, 13, 0) 0%, rgba(10, 11, 13, 0.75) 100%);
+  background: linear-gradient(180deg, rgba(10, 11, 13, 0) 0%, rgba(10, 11, 13, 0.88) 100%);
 }
 .hero-chapter-btn .chapter-num {
   color: var(--gt-copper-soft);
@@ -486,6 +521,38 @@ body.lang-ar .hero-cinema-scrim {
 @media (max-width: 640px) {
   .signature-grid {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 960px) {
+  .hero-campaign-cinema.gt-split-hero {
+    min-height: 94svh;
+  }
+  .gt-split-hero .hero-cinema-media {
+    left: 0;
+    width: 100%;
+    height: 49%;
+    bottom: auto;
+  }
+  .gt-split-hero .hero-cinema-scrim {
+    background:
+      linear-gradient(180deg, rgba(10, 11, 13, 0.52) 0%, rgba(10, 11, 13, 0) 24%, rgba(10, 11, 13, 0.18) 76%, #0A0B0D 100%);
+  }
+  .gt-split-hero .hero-cinema-content {
+    align-items: flex-end;
+    padding-top: 0;
+    padding-bottom: 5.2rem;
+  }
+  .gt-split-hero .hero-cinema-copy {
+    max-width: 100%;
+    padding-inline-end: 0;
+  }
+  .gt-split-hero .hero-cinema-title {
+    font-size: clamp(2.1rem, 8.8vw, 2.9rem);
+    margin-bottom: 0.65rem;
+  }
+  .gt-split-hero .hero-cinema-lead {
+    font-size: 0.88rem;
+    margin-bottom: 1.15rem;
   }
 }
 @media (max-width: 900px) {

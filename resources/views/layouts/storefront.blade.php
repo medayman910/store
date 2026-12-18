@@ -51,7 +51,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
     @if(request()->routeIs('home'))
-        <link rel="preload" as="image" href="{{ asset('images/adrin/hero-motion-poster.jpg') }}" fetchpriority="high" />
+        <link rel="preload" as="image" href="{{ asset('images/adrin/hero-gt-poster.jpg') }}" fetchpriority="high" />
     @endif
     <link rel="stylesheet" href="{{ asset('css/adrin.css') }}?v={{ @filemtime(public_path('css/adrin.css')) ?: 1 }}" />
     <link rel="stylesheet" href="{{ asset('css/adrin-gt.css') }}?v={{ @filemtime(public_path('css/adrin-gt.css')) ?: 1 }}" />

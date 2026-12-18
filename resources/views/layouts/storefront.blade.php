@@ -6,8 +6,8 @@
     $settings = StoreSetting::allAsMap();
     $annBlock = HomepageSection::getBlock('announcement');
     $annMessages = $isRtl
-        ? ($annBlock['messages_ar'] ?? ['التوصيل لجميع مدن المغرب', 'الدفع عند الاستلام', 'صُممت وصُنعت في المغرب'])
-        : ($annBlock['messages_fr'] ?? ['Livraison partout au Maroc', 'Paiement à la livraison', 'Designed & Crafted in Morocco']);
+        ? ($annBlock['messages_ar'] ?? ['ADRIN · GRAND TOURING', 'منحوتة للحركة', 'DESIGN · CHARACTER · CRAFTSMANSHIP', 'صُممت وصُنعت في المغرب', 'التوصيل لجميع مدن المغرب · الدفع عند الاستلام'])
+        : ($annBlock['messages_fr'] ?? ['ADRIN · GRAND TOURING', 'Sculpted for Movement.', 'DESIGN · CHARACTER · CRAFTSMANSHIP', 'Designed & Crafted in Morocco', 'Livraison Maroc · Paiement à la livraison']);
     $whatsapp = preg_replace('/[^0-9]/', '', $settings['whatsapp_number'] ?? '212600000000');
     $metaEnabled = ($settings['meta_pixel_enabled'] ?? '0') === '1' && filled($settings['meta_pixel_id'] ?? '');
     $tiktokEnabled = ($settings['tiktok_pixel_enabled'] ?? '0') === '1' && filled($settings['tiktok_pixel_id'] ?? '');
@@ -37,8 +37,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <title>@yield('title', $settings['seo_title'] ?? 'ADRIN — L’élégance en volume | Designed & Crafted in Morocco')</title>
-    <meta name="description" content="@yield('meta_description', $settings['seo_description'] ?? 'Maison marocaine indépendante de sacs cabas sculpturaux.')" />
+    <title>@yield('title', $settings['seo_title'] ?? 'ADRIN — GRAND TOURING · Sculpted for Movement. | Designed & Crafted in Morocco')</title>
+    <meta name="description" content="@yield('meta_description', $settings['seo_description'] ?? 'ADRIN GRAND TOURING — Maison marocaine de bagagerie de déplacement et de voyage court, sculptée pour le mouvement.')" />
     <meta property="og:title" content="@yield('title', $settings['seo_title'] ?? 'ADRIN')" />
     <meta property="og:description" content="@yield('meta_description', $settings['seo_description'] ?? '')" />
     <meta property="og:type" content="@yield('og_type', 'website')" />
@@ -54,6 +54,7 @@
         <link rel="preload" as="image" href="{{ asset('images/adrin/hero-motion-poster.jpg') }}" fetchpriority="high" />
     @endif
     <link rel="stylesheet" href="{{ asset('css/adrin.css') }}?v={{ @filemtime(public_path('css/adrin.css')) ?: 1 }}" />
+    <link rel="stylesheet" href="{{ asset('css/adrin-gt.css') }}?v={{ @filemtime(public_path('css/adrin-gt.css')) ?: 1 }}" />
     @stack('styles')
 
     @if($metaEnabled)
@@ -230,9 +231,10 @@
             <div class="footer-top-statement">
                 <div class="footer-wordmark">
                     <img src="{{ $brandLogoDarkUrl }}" alt="{{ $brandName }}" style="height:clamp(24px, 3.1vw, 36px);width:auto;display:block;" />
+                    <span class="footer-gt-sub">GRAND TOURING · SCULPTED FOR MOVEMENT.</span>
                 </div>
                 <p class="footer-tagline">
-                    {{ $isRtl ? 'L’élégance en volume — دار مغربية للحقائب المعاصرة، مصممة ومشغولة في المغرب.' : 'L’élégance en volume — Maison marocaine de maroquinerie contemporaine, dessinée et façonnée au Maroc.' }}
+                    {{ $isRtl ? 'دار مغربية متخصصة في تصميم وصناعة حقائب التنقل والسفر القصير، بلغة تصميمية مستوحاة من عالم السيارات الفاخرة.' : 'Maison marocaine dédiée aux sacs de déplacement et de voyage court, guidée par le langage sculptural du Grand Tourisme.' }}
                 </p>
             </div>
 
@@ -261,7 +263,7 @@
                     <ul>
                         <li><a href="{{ $settings['instagram_url'] ?? 'https://instagram.com' }}" target="_blank" rel="noopener">Instagram · @adrin.maison</a></li>
                         <li><a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener">WhatsApp · +{{ $whatsapp }}</a></li>
-                        <li><span>{{ $settings['policy_delivery'] ?? 'Livraison 24–72h au Maroc' }}</span></li>
+                        <li><span>{{ $isRtl ? 'التوصيل لجميع مدن المغرب خلال 24–72 ساعة · الدفع نقداً عند الاستلام.' : ($settings['policy_delivery'] ?? 'Livraison 24–72h au Maroc') }}</span></li>
                     </ul>
                 </div>
                 <div>
@@ -277,8 +279,8 @@
             <div class="footer-giant-mark" aria-hidden="true">ADRIN</div>
 
             <div class="footer-bottom">
-                <span>© {{ date('Y') }} ADRIN. Designed &amp; Crafted in Morocco.</span>
-                <span>Volume &amp; Purpose — Contemporary Moroccan House</span>
+                <span dir="ltr">© {{ date('Y') }} A D R I N · GRAND TOURING. Designed &amp; Crafted in Morocco.</span>
+                <span dir="ltr">DESIGN · CHARACTER · CRAFTSMANSHIP</span>
             </div>
         </div>
     </footer>

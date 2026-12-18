@@ -10,11 +10,11 @@
     if ($inStock) {
         $badgeText = $isRtl ? "متوفر ({$product->total_stock})" : "Disponible ({$product->total_stock})";
         $badgeClass = '';
-        $btnText = $isRtl ? '+ أضيفي للسلة' : '+ Panier';
+        $btnText = $isRtl ? '+ أضف للسلة' : '+ Panier';
     } elseif ($canPreorder) {
         $badgeText = $isRtl ? 'متاح للحجز' : 'Sur réservation';
         $badgeClass = 'preorder';
-        $btnText = $isRtl ? 'احجزي الآن' : 'Réserver';
+        $btnText = $isRtl ? 'احجز الآن' : 'Réserver';
     } else {
         $badgeText = $isRtl ? 'نفد المخزون' : 'Rupture de stock';
         $badgeClass = 'out';
@@ -34,7 +34,7 @@
         <h3 class="tile-name">
             <a href="{{ route('product.show', $product->slug) }}">{{ $product->localized('name', $locale) }}</a>
         </h3>
-        <span class="tile-price">{{ number_format((float) $product->price, 0, ',', ' ') }} MAD</span>
+        <span class="tile-price" dir="ltr">{{ number_format((float) $product->price, 0, ',', ' ') }} MAD</span>
     </div>
     <p class="tile-sub">{{ $product->localized('subtitle', $locale) }}</p>
 

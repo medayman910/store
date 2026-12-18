@@ -1,0 +1,498 @@
+/* ==========================================================================
+   ADRIN — GRAND TOURING · "Sculpted for Movement."
+   Automotive-Inspired Architectural Luxury Design System (Storefront Style)
+   Strictly scoped to Storefront Layout & Home — leaves PDP & COD Modal intact
+   ========================================================================== */
+
+:root {
+  --espresso: #0A0B0D;
+  --ivory: #F7F6F3;
+  --taupe: #8A8D93;
+  --sand: #ECEAE4;
+  --charcoal: #111214;
+  --champagne: #B85032;
+
+  --gt-carbon: #0A0B0D;
+  --gt-tarmac: #131519;
+  --gt-steel: #1D2026;
+  --gt-titanium: #8E939B;
+  --gt-silver: #D5D7DB;
+  --gt-alabaster: #F7F6F3;
+  --gt-stone: #ECEAE4;
+  --gt-copper: #B85032;
+  --gt-copper-soft: #D06C4E;
+
+  --espresso-soft: rgba(17, 18, 20, 0.66);
+  --border-dark: rgba(17, 18, 20, 0.12);
+  --border-light: rgba(255, 255, 255, 0.12);
+}
+
+/* Remove vintage sepia filter for cool automotive studio contrast */
+.espresso-grade {
+  filter: contrast(1.06) saturate(0.88) brightness(0.95);
+}
+
+/* --- Announcement Bar: Carbon Precision Ticker --- */
+.announcement-bar {
+  background: var(--gt-carbon);
+  color: rgba(255, 255, 255, 0.86);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-display);
+  letter-spacing: 0.22em;
+  font-size: 0.68rem;
+}
+.announcement-bar .sep {
+  color: var(--gt-copper);
+  opacity: 0.95;
+}
+
+/* --- Header: Architectural Glass & Obsidian --- */
+.site-header.transparent {
+  background: linear-gradient(180deg, rgba(10, 11, 13, 0.72) 0%, rgba(10, 11, 13, 0) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.site-header.solid {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(10, 11, 13, 0.08);
+  box-shadow: none;
+}
+.site-header .nav-item {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.site-header .lang-pill {
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* --- Editorial Section Indices & Headings --- */
+.editorial-kicker,
+.section-index {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--gt-copper);
+}
+.section-index.light {
+  color: var(--gt-copper-soft);
+}
+.editorial-h1,
+.editorial-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+}
+.italic-serif {
+  font-family: var(--font-italic);
+  font-weight: 400;
+}
+
+/* --- Sharp Grand Touring Buttons --- */
+.btn-editorial {
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  padding: 1rem 2.15rem;
+}
+.btn-ivory-solid {
+  background: #FFFFFF;
+  color: var(--gt-carbon);
+  border: 1px solid #FFFFFF;
+}
+.btn-ivory-solid:hover {
+  background: var(--gt-copper);
+  border-color: var(--gt-copper);
+  color: #FFFFFF;
+}
+.btn-espresso {
+  background: var(--gt-carbon);
+  color: #FFFFFF;
+  border: 1px solid var(--gt-carbon);
+}
+.btn-espresso:hover {
+  background: var(--gt-copper);
+  border-color: var(--gt-copper);
+  color: #FFFFFF;
+}
+
+/* --- Grand Touring Hero Cinema --- */
+.hero-campaign-cinema {
+  background: var(--gt-carbon);
+}
+.hero-cinema-scrim {
+  background:
+    linear-gradient(96deg, rgba(8, 9, 12, 0.86) 0%, rgba(8, 9, 12, 0.56) 48%, rgba(8, 9, 12, 0.22) 100%),
+    linear-gradient(180deg, rgba(8, 9, 12, 0.42) 0%, rgba(8, 9, 12, 0) 28%, rgba(8, 9, 12, 0.82) 100%);
+}
+body.lang-ar .hero-cinema-scrim {
+  background:
+    linear-gradient(264deg, rgba(8, 9, 12, 0.88) 0%, rgba(8, 9, 12, 0.56) 48%, rgba(8, 9, 12, 0.22) 100%),
+    linear-gradient(180deg, rgba(8, 9, 12, 0.42) 0%, rgba(8, 9, 12, 0) 28%, rgba(8, 9, 12, 0.82) 100%);
+}
+.gt-hero-emblem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.35rem;
+  padding: 0.42rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 11, 13, 0.52);
+  backdrop-filter: blur(8px);
+}
+.gt-emblem-brand {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  color: #FFFFFF;
+}
+.gt-emblem-sep {
+  width: 1px;
+  height: 11px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.gt-emblem-sub {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  color: var(--gt-copper-soft);
+}
+.hero-gold-rule {
+  background: var(--gt-copper) !important;
+  height: 1.5px;
+}
+.hero-cinema-kicker {
+  font-family: var(--font-display);
+  letter-spacing: 0.24em;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.72rem;
+}
+.hero-cinema-title {
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+.hero-cinema-title .italic-serif {
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+.hero-cinema-lead {
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 50ch;
+}
+.hero-cinema-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(10, 11, 13, 0) 0%, rgba(10, 11, 13, 0.75) 100%);
+}
+.hero-chapter-btn .chapter-num {
+  color: var(--gt-copper-soft);
+}
+.hero-chapter-btn.is-active .chapter-fill {
+  background: var(--gt-copper);
+}
+.hero-nav-circle {
+  border-radius: 0;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.hero-nav-circle:hover {
+  background: #FFFFFF;
+  color: var(--gt-carbon);
+  border-color: #FFFFFF;
+}
+
+/* --- Precision Telemetry Pillars Bar directly below Hero --- */
+.gt-telemetry-bar {
+  background: var(--gt-carbon);
+  color: #FFFFFF;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.gt-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gt-telemetry-cell {
+  padding: 1.55rem 1.75rem;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.gt-telemetry-cell:first-child {
+  padding-inline-start: 0;
+}
+.gt-telemetry-cell:last-child {
+  border-inline-end: none;
+  padding-inline-end: 0;
+}
+.gt-telemetry-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+}
+.gt-telemetry-kicker em {
+  font-style: normal;
+  color: var(--gt-copper-soft);
+}
+.gt-telemetry-cell p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.62);
+  line-height: 1.5;
+}
+
+/* --- Signature Collection: Architectural Gallery --- */
+.signature-section {
+  background: var(--gt-alabaster);
+  padding-block: clamp(3.6rem, 6vw, 5.5rem);
+}
+.signature-quick-tabs .q-tab {
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid rgba(10, 11, 13, 0.12);
+  background: transparent;
+  color: #3A3D42;
+}
+.signature-quick-tabs .q-tab.active,
+.signature-quick-tabs .q-tab:hover {
+  background: var(--gt-carbon);
+  border-color: var(--gt-carbon);
+  color: #FFFFFF;
+}
+
+/* --- Product Tile: Sharp Architectural Precision --- */
+.product-tile {
+  background: #FFFFFF;
+  border: 1px solid rgba(10, 11, 13, 0.08);
+  padding: 0.85rem;
+  transition: border-color 0.28s ease, transform 0.32s var(--ease-luxury), box-shadow 0.32s ease;
+}
+.product-tile:hover {
+  border-color: rgba(10, 11, 13, 0.26);
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px -24px rgba(10, 11, 13, 0.22);
+}
+.product-tile .tile-media {
+  background: #F1EFEA;
+  border-radius: 0;
+}
+.product-tile .tile-avail {
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgba(10, 11, 13, 0.84);
+  color: #FFFFFF;
+  backdrop-filter: blur(6px);
+}
+.product-tile .tile-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.product-tile .tile-price {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--gt-carbon);
+}
+.product-tile .tile-add-btn {
+  border-radius: 0;
+  background: var(--gt-carbon);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.product-tile .tile-add-btn:hover:not(:disabled) {
+  background: var(--gt-copper);
+}
+.product-tile .tile-pdp-btn {
+  border-radius: 0;
+  border: 1px solid rgba(10, 11, 13, 0.16);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gt-carbon);
+}
+.product-tile .tile-pdp-btn:hover {
+  background: #F3F1ED;
+  border-color: var(--gt-carbon);
+}
+
+/* --- Band 2: Grand Touring Philosophy & Craftsmanship (Carbon Dark) --- */
+.compact-atelier-band.section-espresso {
+  background: var(--gt-carbon);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.compact-atelier-band .atelier-mini-grid > div {
+  background: var(--gt-tarmac);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 2px solid var(--gt-copper);
+  padding: 1.05rem 1.1rem;
+  border-radius: 0;
+}
+.compact-atelier-band .atelier-mini-grid strong {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+}
+.compact-atelier-band .atelier-mini-grid span {
+  color: rgba(255, 255, 255, 0.65);
+}
+.compact-atelier-band .mosaic-large img,
+.compact-atelier-band .mosaic-side img {
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* --- Band 3: Grand Touring Manifesto (Architectural Stone) --- */
+.story-global-section.section-sand {
+  background: var(--gt-stone);
+}
+.story-global-media {
+  border-radius: 0;
+}
+.story-origin-tag {
+  background: var(--gt-carbon);
+  color: #FFFFFF;
+  border-radius: 0;
+  border-inline-start: 3px solid var(--gt-copper);
+}
+.story-origin-tag span {
+  color: var(--gt-copper-soft);
+  letter-spacing: 0.2em;
+}
+.story-pillars-row > div {
+  border-top: 1px solid rgba(10, 11, 13, 0.16);
+  padding-top: 0.85rem;
+}
+.story-pillars-row strong {
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gt-carbon);
+}
+
+/* --- Lookbook Bento --- */
+.bento-card {
+  border-radius: 0;
+}
+.bento-overlay {
+  background: linear-gradient(180deg, rgba(10, 11, 13, 0.05) 15%, rgba(10, 11, 13, 0.92) 100%);
+}
+.bento-tag {
+  color: #EA987C;
+  letter-spacing: 0.22em;
+}
+.tile-price,
+.bento-price {
+  unicode-bidi: isolate;
+}
+
+/* --- Services Reassurance --- */
+.reassurance-section {
+  background: #FFFFFF;
+  border-top: 1px solid rgba(10, 11, 13, 0.08);
+}
+.reassurance-item {
+  border-top: 2px solid rgba(10, 11, 13, 0.1);
+  padding-top: 1.15rem;
+  transition: border-color 0.25s ease;
+}
+.reassurance-item:hover {
+  border-top-color: var(--gt-copper);
+}
+.reassurance-item .r-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--gt-copper);
+}
+.reassurance-item h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--gt-carbon);
+}
+
+/* --- Footer: Carbon Obsidian Grand Touring Signature --- */
+.site-footer.section-espresso {
+  background: var(--gt-carbon);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.footer-gt-sub {
+  display: inline-block;
+  margin-top: 0.65rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gt-copper-soft);
+}
+.footer-giant-mark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.045);
+}
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.56);
+}
+
+/* --- Mobile Responsiveness --- */
+@media (max-width: 900px) {
+  .gt-telemetry-grid {
+    grid-template-columns: 1fr;
+  }
+  .gt-telemetry-cell {
+    padding: 1.05rem 0;
+    border-inline-end: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .gt-telemetry-cell:last-child {
+    border-bottom: none;
+  }
+  .gt-hero-emblem {
+    gap: 0.55rem;
+    padding: 0.34rem 0.7rem;
+    margin-bottom: 1rem;
+  }
+  .gt-emblem-brand {
+    font-size: 0.6rem;
+    letter-spacing: 0.32em;
+  }
+  .gt-emblem-sub {
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+  }
+}

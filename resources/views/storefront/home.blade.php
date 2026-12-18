@@ -29,33 +29,33 @@
             'product' => $p0,
         ],
         [
-            'image' => asset('images/adrin/hero-campaign-2.jpg'),
-            'obj_pos' => '50% 45%',
-            'kicker_fr' => 'GRAND TOURING · PROPORTIONS & TENUE',
-            'kicker_ar' => 'GRAND TOURING · الهندسة والثبات',
+            'image' => asset('images/adrin/gt-collection-001.jpg'),
+            'obj_pos' => '50% 48%',
+            'kicker_fr' => 'GRAND TOURING COLLECTION 001 · CONTROLLED LUXURY',
+            'kicker_ar' => 'GRAND TOURING COLLECTION 001',
             'title_fr' => 'Lignes tendues.',
             'italic_fr' => 'Caractère assumé.',
-            'title_ar' => 'خطوط مشدودة.',
-            'italic_ar' => 'شخصية واضحة.',
-            'lead_fr' => 'Des volumes calibrés pour accompagner vos trajets quotidiens comme vos escapades de 48 heures — sans compromis sur la tenue.',
-            'lead_ar' => 'أحجام متوازنة ترافقك في تنقلاتك اليومية ورحلات نهاية الأسبوع بكل ثبات وأناقة معاصرة.',
+            'title_ar' => 'Lignes tendues.',
+            'italic_ar' => 'Caractère assumé.',
+            'lead_fr' => 'Six éditions architecturales — SCULPT GT, GRAND TOURER, AERO, VECTOR, HERITAGE & TURISMO — calibrées pour le Business & Travel.',
+            'lead_ar' => 'Six éditions architecturales calibrées pour le Business & Travel.',
             'chapter_fr' => 'Character',
-            'chapter_ar' => 'الشخصية',
+            'chapter_ar' => 'Character',
             'product' => $p1,
         ],
         [
-            'image' => asset('images/adrin/hero-campaign-3.jpg'),
-            'obj_pos' => '50% 18%',
+            'image' => asset('images/adrin/gt-05-heritage.jpg'),
+            'obj_pos' => '50% 45%',
             'kicker_fr' => 'DESIGNED & CRAFTED IN MOROCCO',
-            'kicker_ar' => 'صُممت وصُنعت في المغرب',
+            'kicker_ar' => 'DESIGNED & CRAFTED IN MOROCCO',
             'title_fr' => 'Maîtrise marocaine.',
             'italic_fr' => 'Esprit Grand Tourisme.',
-            'title_ar' => 'حرفية مغربية.',
-            'italic_ar' => 'برؤية عالمية.',
-            'lead_fr' => 'Ni sac de sport, ni maroquinerie figée : une nouvelle signature marocaine de mobilité contemporaine.',
-            'lead_ar' => 'ليست حقيبة رياضية ولا جلداً تقليدياً — بل هوية مغربية جديدة لحقائب التنقل والسفر القصير.',
+            'title_ar' => 'Maîtrise marocaine.',
+            'italic_ar' => 'Esprit Grand Tourisme.',
+            'lead_fr' => 'Structure Monocoque V4.1, Puffy Sculptural et organisation intelligente : une nouvelle signature marocaine de mobilité contemporaine.',
+            'lead_ar' => 'Structure Monocoque V4.1 et organisation intelligente.',
             'chapter_fr' => 'Craftsmanship',
-            'chapter_ar' => 'الحرفية',
+            'chapter_ar' => 'Craftsmanship',
             'product' => $p2,
         ],
     ];
@@ -225,20 +225,20 @@
                 {{ $isRtl ? ($atelier['body_ar'] ?? 'كل حقيبة من ADRIN تُصمّم كجسم معماري متوازن للحركة: هيكل يحافظ على ثباته، خامات عالية التحمل بملمس مطفي، وتشطيبات معدنية مصقولة داخل مشغلنا بالمغرب.') : ($atelier['body_fr'] ?? 'Chaque pièce ADRIN est pensée comme une carrosserie de voyage : volume structuré qui conserve sa ligne en mouvement, matières techniques au toucher mat et finitions brossées façonnées dans notre atelier au Maroc.') }}
             </p>
             <div class="atelier-mini-grid">
-                <div><strong>01 · Architecture</strong><span>{{ $isRtl ? 'خطوط مشدودة وثبات هندسي مستوحى من سيارات الـ GT.' : 'Proportions tendues & tenue structurelle d’esprit GT.' }}</span></div>
-                <div><strong>02 · Mobility</strong><span>{{ $isRtl ? 'مثالية للتنقل اليومي ورحلات 24–72 ساعة.' : 'Calibrée pour le rythme urbain et les escapades 48h.' }}</span></div>
-                <div><strong>03 · Materiality</strong><span>{{ $isRtl ? 'خامات عالية التحمل وإكسسوارات معدنية مصقولة.' : 'Matières haute tenue & quincaillerie brossée.' }}</span></div>
-                <div><strong>04 · Atelier Maroc</strong><span>{{ $isRtl ? 'تجميع متقن وفحص فردي قبل التسليم.' : 'Montage de précision & contrôle individuel.' }}</span></div>
+                <div><strong>01 · Monocoque V4.1</strong><span>Structure autoportante &amp; tenue architecturale d’esprit GT.</span></div>
+                <div><strong>02 · Puffy Sculptural</strong><span>Reliefs calibrés &amp; finition haut de gamme au toucher mat.</span></div>
+                <div><strong>03 · Organisation</strong><span>Compartiment ordinateur 15&quot; &amp; rangement intelligent.</span></div>
+                <div><strong>04 · Business &amp; Travel</strong><span>Pensée pour le rythme urbain et les voyages courts 48h.</span></div>
             </div>
         </div>
 
         <div class="atelier-mosaic">
             <div class="mosaic-large">
-                <img src="{{ asset('images/adrin/adrin-atelier.jpg') }}" alt="Atelier ADRIN Maroc" class="espresso-grade parallax-img" loading="lazy" decoding="async" />
+                <img src="{{ asset('images/adrin/gt-collection-001.jpg') }}" alt="ADRIN Grand Touring Collection 001" class="parallax-img" loading="lazy" decoding="async" />
             </div>
             <div class="mosaic-side">
-                <img src="{{ asset('images/adrin/adrin-hero.jpg') }}" alt="ADRIN Grand Touring Architecture" loading="lazy" decoding="async" />
-                <img src="{{ asset('images/adrin/adrin-classic.jpg') }}" alt="ADRIN Craftsmanship Details" loading="lazy" decoding="async" />
+                <img src="{{ asset('images/adrin/gt-04-vector.jpg') }}" alt="04 VECTOR Technical Edition" loading="lazy" decoding="async" />
+                <img src="{{ asset('images/adrin/gt-05-heritage.jpg') }}" alt="05 HERITAGE Craft Edition" loading="lazy" decoding="async" />
             </div>
         </div>
     </div>
@@ -249,9 +249,9 @@
     <div class="container">
         <div class="story-global-grid reveal-block">
             <div class="story-global-media">
-                <img src="{{ asset('images/adrin/adrin-hero.jpg') }}" alt="{{ $isRtl ? 'ADRIN Grand Touring — المغرب' : 'ADRIN Grand Touring — Maroc' }}" class="parallax-img" loading="lazy" decoding="async" />
+                <img src="{{ asset('images/adrin/gt-01-sculpt-gt.jpg') }}" alt="ADRIN Grand Touring — 01 SCULPT GT" class="parallax-img" loading="lazy" decoding="async" />
                 <div class="story-origin-tag">
-                    <span>GRAND TOURING · MAROC</span>
+                    <span>COLLECTION 001 · CONTROLLED LUXURY</span>
                     <strong>SCULPTED FOR MOVEMENT.</strong>
                 </div>
             </div>
@@ -306,9 +306,9 @@
             <div class="bento-lookbook">
                 @if($p0)
                 <a href="{{ route('product.show', $p0->slug) }}" class="bento-card bento-lead">
-                    <img src="{{ $p0->imageUrl($p0->secondary_image ?: $p0->primary_image) }}" alt="{{ $p0->localized('name', $locale) }}" loading="lazy" decoding="async" />
+                    <img src="{{ $p0->imageUrl($p0->primary_image) }}" alt="{{ $p0->localized('name', $locale) }}" loading="lazy" decoding="async" />
                     <div class="bento-overlay">
-                        <span class="bento-tag">01 · GRAND TOURING</span>
+                        <span class="bento-tag">01 · SIGNATURE EDITION</span>
                         <strong>{{ $p0->localized('name', $locale) }}</strong>
                         <span class="bento-price" dir="ltr">{{ number_format((float) $p0->price, 0, ',', ' ') }} MAD ↗</span>
                     </div>

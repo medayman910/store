@@ -237,12 +237,12 @@
 
             <div class="footer-columns">
                 <div>
-                    <h4>{{ $isRtl ? 'المجموعات' : 'Collections' }}</h4>
+                    <h4>Collection 001</h4>
                     <ul>
-                        <li><a href="{{ route('collection.index', ['line' => 'classic']) }}">Classic Tote</a></li>
-                        <li><a href="{{ route('collection.index', ['line' => 'wave']) }}">Wave Tote</a></li>
-                        <li><a href="{{ route('collection.index', ['line' => 'pillow']) }}">Pillow Tote</a></li>
-                        <li><a href="{{ route('collection.index', ['line' => 'sculpt']) }}">Sculpt Fold</a></li>
+                        <li><a href="{{ route('collection.index', ['line' => 'signature']) }}">Signature &amp; Executive</a></li>
+                        <li><a href="{{ route('collection.index', ['line' => 'motion']) }}">Motion &amp; Technical</a></li>
+                        <li><a href="{{ route('collection.index', ['line' => 'craft']) }}">Craft &amp; Ribbed</a></li>
+                        <li><a href="{{ route('collection.index') }}">Toute la Collection 001</a></li>
                     </ul>
                 </div>
                 <div>

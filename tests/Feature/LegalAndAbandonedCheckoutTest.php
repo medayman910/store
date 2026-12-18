@@ -58,10 +58,12 @@ class LegalAndAbandonedCheckoutTest extends TestCase
             $this->get($url)->assertOk()->assertSee($expectedFr);
         }
 
+        // French-only storefront: even if a stale Arabic session exists, site stays cleanly in French
         $this->withSession(['adrin_locale' => 'ar'])
             ->get('/politique-confidentialite')
             ->assertOk()
-            ->assertSee('سياسة الخصوصية');
+            ->assertSee('lang="fr" dir="ltr"', false)
+            ->assertSee('Politique de Confidentialité');
 
         $this->get('/sitemap.xml')
             ->assertOk()

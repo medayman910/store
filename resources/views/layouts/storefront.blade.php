@@ -47,9 +47,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
     @if(request()->routeIs('home'))
         <link rel="preload" as="image" href="{{ asset('images/adrin/hero-motion-poster.jpg') }}" fetchpriority="high" />
     @endif
@@ -182,9 +182,6 @@
             </a>
 
             <div class="header-right">
-                <a href="{{ route('locale.switch', $isRtl ? 'fr' : 'ar') }}" class="lang-switch" aria-label="Changer de langue">
-                    <span class="lang-pill">{{ $isRtl ? 'FR' : 'AR' }}</span>
-                </a>
                 <button class="icon-trigger" id="searchOpenBtn" aria-label="Rechercher" type="button">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
                         <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
@@ -267,12 +264,9 @@
                     </ul>
                 </div>
                 <div>
-                    <h4>{{ $isRtl ? 'اللغة' : 'Langue' }}</h4>
-                    <div class="footer-lang-pills">
-                        <a href="{{ route('locale.switch', 'fr') }}" class="footer-lang-btn {{ !$isRtl ? 'active' : '' }}">Français</a>
-                        <a href="{{ route('locale.switch', 'ar') }}" class="footer-lang-btn {{ $isRtl ? 'active' : '' }}">العربية</a>
-                    </div>
-                    <p class="footer-cod-note">{{ $isRtl ? 'الدفع نقداً عند الاستلام (MAD) في جميع مدن المغرب.' : 'Paiement à la livraison (MAD) partout au Maroc.' }}</p>
+                    <h4>Expédition &amp; Règlement</h4>
+                    <p class="footer-cod-note" style="margin-top:0;">Paiement à la livraison (MAD) partout au Maroc avec vérification du colis avant règlement.</p>
+                    <p class="footer-cod-note">Échange simplifié sous 7 jours · Designed &amp; Crafted in Morocco.</p>
                 </div>
             </div>
 

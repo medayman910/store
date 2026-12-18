@@ -160,11 +160,9 @@ class StorefrontController extends Controller
 
     public function setLocale(Request $request, string $locale)
     {
-        if (in_array($locale, ['fr', 'ar'], true)) {
-            $request->session()->put('adrin_locale', $locale);
-        }
+        $request->session()->put('adrin_locale', 'fr');
 
-        return back();
+        return redirect()->route('home');
     }
 
     public function sitemap(): Response

@@ -1,10 +1,10 @@
 @extends('layouts.storefront')
 
 @push('styles')
-    <!-- Homepage-Only Editorial Typography (Space Grotesk + IBM Plex Mono) -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
+    <!-- Homepage-Only Editorial Typography (Space Grotesk + Bodoni Moda + IBM Plex Mono) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
     <link rel="stylesheet" href="{{ asset('css/adrin-home.css') }}?v={{ @filemtime(public_path('css/adrin-home.css')) ?: 1 }}" />
 @endpush
 
@@ -36,71 +36,98 @@
 <div class="adrin-home" id="adrinHome">
 
     {{-- ==================================================================
-         SECTION 01 — CINEMATIC HERO (BLACK IN MOTION.)
+         SECTION 01 — KINETIC MONUMENTAL HERO (A · D · R · I · N IN MOTION)
+         4-Layer 3D Depth Stack: Concrete Backdrop -> Back Letters (A, D, R)
+         -> Floating Matte x Gloss Bag -> Front Letters (I, N) + Editorial HUD
          ================================================================== --}}
-    <section class="bm-hero" id="hero" aria-label="ADRIN — Black In Motion">
-        <div class="bm-hero-grid">
-            <div class="bm-hero-copy">
-                <div class="bm-hero-topmeta bm-reveal">
-                    <span class="bm-mono">THE FOUNDING COLLECTION / 01</span>
-                    <span class="bm-mono">BLACK ACTIVE LUXURY</span>
-                </div>
+    <section class="bm-khero" id="hero" aria-label="ADRIN — Black In Motion">
+        <h1 class="bm-sr-only">ADRIN — Black In Motion. The Founding Collection 01. Designed &amp; Crafted in Morocco.</h1>
 
-                <div class="bm-hero-main">
-                    <h1 class="bm-display bm-hero-title">
-                        <span class="bm-line">BLACK</span>
-                        <span class="bm-line bm-line-indent">IN</span>
-                        <span class="bm-line">MOTION.</span>
-                    </h1>
+        {{-- Layer 1: Brutalist Monochrome Concrete Light-Slash Backdrop --}}
+        <div class="bm-khero-bg" aria-hidden="true">
+            <img
+                src="{{ asset('images/adrin/bm-hero-concrete.webp') }}"
+                alt=""
+                fetchpriority="high"
+                decoding="async"
+                data-kdepth="0.14"
+            />
+        </div>
 
-                    <p class="bm-hero-tagline bm-reveal">FASHION. FUNCTION. FREEDOM.</p>
+        {{-- Layer 2: Back Kinetic Letters (Glide BEHIND the floating ADRIN bag) --}}
+        <div class="bm-khero-letters bm-khero-letters--back" aria-hidden="true">
+            <span class="bm-kletter bm-kletter--a" data-kdepth="0.42" data-kpointer="18">
+                <span class="bm-kletter-glyph">A</span>
+            </span>
+            <span class="bm-kletter bm-kletter--d" data-kdepth="-0.34" data-kpointer="-22">
+                <span class="bm-kletter-glyph">D</span>
+            </span>
+            <span class="bm-kletter bm-kletter--r" data-kdepth="0.48" data-kpointer="15">
+                <span class="bm-kletter-glyph">R</span>
+            </span>
+        </div>
 
-                    <div class="bm-hero-cta-wrap bm-reveal">
-                        <a href="#the-black-drop" class="bm-cta bm-cta-light">
-                            <span>DÉCOUVRIR LA COLLECTION</span>
-                            <span class="bm-arrow" aria-hidden="true">→</span>
-                        </a>
-                    </div>
-                </div>
+        {{-- Layer 3: Floating Matte x Gloss ADRIN Bag (Focal Hero Plane) --}}
+        <div class="bm-khero-bag-wrap" data-kdepth="0.10" data-kpointer="-10">
+            <img
+                src="{{ asset('images/adrin/bm-hero-bag-cutout.webp') }}"
+                alt="ADRIN — Sac Black Active Luxury Matte × Gloss"
+                class="bm-khero-bag-img"
+                fetchpriority="high"
+                decoding="async"
+            />
+        </div>
 
-                <div class="bm-hero-footmeta bm-reveal">
-                    <span class="bm-mono">DESIGNED &amp; CRAFTED IN MOROCCO</span>
-                    <span class="bm-mono">01 // 08</span>
-                </div>
+        {{-- Layer 4: Front Kinetic Letters (Glide IN FRONT OF strap & concrete ledge) --}}
+        <div class="bm-khero-letters bm-khero-letters--front" aria-hidden="true">
+            <span class="bm-kletter bm-kletter--i" data-kdepth="-0.62" data-kpointer="24">
+                <span class="bm-kletter-glyph">I</span>
+            </span>
+            <span class="bm-kletter bm-kletter--n" data-kdepth="-0.78" data-kpointer="-26">
+                <span class="bm-kletter-glyph">N</span>
+            </span>
+        </div>
+
+        {{-- Layer 5: Swiss Monospace Editorial Captions, Bottom Macro Insets & Minimal CTA --}}
+        <div class="bm-khero-hud">
+            <div class="bm-kcap bm-kcap--tl bm-mono">
+                <span>THE</span>
+                <span>FOUNDING</span>
+                <span>COLLECTION</span>
+                <span>/ 01</span>
+                <i class="bm-krule" aria-hidden="true"></i>
             </div>
 
-            <div class="bm-hero-stage" aria-label="ADRIN Product in Motion">
-                @if($hasHeroVideo)
-                    <video
-                        autoplay
-                        muted
-                        loop
-                        playsinline
-                        preload="metadata"
-                        poster="{{ asset('images/adrin/bm-hero-still.webp') }}"
-                    >
-                        <source src="{{ asset('videos/adrin-hero.mp4') }}" type="video/mp4" />
-                    </video>
-                @else
-                    <img
-                        src="{{ asset('images/adrin/bm-hero-still.webp') }}"
-                        alt="ADRIN — Black In Motion · Founding Collection 01"
-                        fetchpriority="high"
-                        decoding="async"
-                    />
-                    <img
-                        data-bm-motion="{{ asset('images/adrin/hero-gt-motion.webp') }}"
-                        alt=""
-                        aria-hidden="true"
-                        class="bm-hero-motion"
-                    />
-                @endif
-
-                <div class="bm-hero-stage-caption">
-                    <span class="bm-mono">MATTE × GLOSS × SOFT VOLUME</span>
-                    <span class="bm-mono">MAROC · 001</span>
-                </div>
+            <div class="bm-kcap bm-kcap--tr bm-mono">
+                <span>DESIGNED &amp;</span>
+                <span>CRAFTED IN</span>
+                <span>MOROCCO</span>
+                <i class="bm-krule" aria-hidden="true"></i>
             </div>
+
+            <div class="bm-kcap bm-kcap--bl bm-mono">
+                <span>MATTE</span>
+                <span>GLOSS</span>
+                <span>VOLUME</span>
+                <i class="bm-krule" aria-hidden="true"></i>
+            </div>
+
+            <div class="bm-khero-cta">
+                <a href="#the-black-drop" class="bm-cta bm-cta-light">
+                    <span>DÉCOUVRIR LA COLLECTION</span>
+                    <span class="bm-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </div>
+
+        {{-- Bottom-Left Flush Twin Macro Texture Insets (Matte + Gloss) --}}
+        <div class="bm-khero-insets" aria-label="Détails matières Matte et Gloss">
+            <a href="#materials" class="bm-kinset" title="01 / MATTE">
+                <img src="{{ asset('images/adrin/bm-hero-inset-matte.webp') }}" alt="Texture Matte ADRIN" decoding="async" />
+            </a>
+            <a href="#materials" class="bm-kinset" title="02 / GLOSS">
+                <img src="{{ asset('images/adrin/bm-hero-inset-gloss.webp') }}" alt="Texture Gloss ADRIN" decoding="async" />
+            </a>
         </div>
     </section>
 

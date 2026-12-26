@@ -75,7 +75,65 @@
     }
   }
 
-  // 3. Controlled Subtle Parallax on Selected Editorial Plates (Desktop Only, rAF-throttled)
+  // 3. Kinetic Hero 3D Letter & Bag Parallax (Scroll + Smooth Desktop Pointer Tracking)
+  const kHero = root.querySelector("#hero.bm-khero");
+  if (kHero && !reducedMotion) {
+    const kNodes = Array.from(kHero.querySelectorAll("[data-kdepth]"));
+    let ptrX = 0;
+    let ptrY = 0;
+    let curX = 0;
+    let curY = 0;
+    let rafActive = false;
+
+    const renderKinetic = () => {
+      rafActive = false;
+      curX += (ptrX - curX) * 0.08;
+      curY += (ptrY - curY) * 0.08;
+
+      const rect = kHero.getBoundingClientRect();
+      const scrollRatio = Math.max(-0.5, Math.min(1.5, -rect.top / Math.max(1, rect.height)));
+
+      for (const node of kNodes) {
+        const depth = parseFloat(node.getAttribute("data-kdepth") || "0");
+        const pGain = parseFloat(node.getAttribute("data-kpointer") || "0");
+        const sy = scrollRatio * depth * 150;
+        const px = curX * pGain;
+        const py = curY * (pGain * 0.65);
+        node.style.setProperty("--kx", `${px.toFixed(1)}px`);
+        node.style.setProperty("--ky", `${(sy + py).toFixed(1)}px`);
+      }
+
+      if (Math.abs(ptrX - curX) > 0.002 || Math.abs(ptrY - curY) > 0.002) {
+        rafActive = true;
+        requestAnimationFrame(renderKinetic);
+      }
+    };
+
+    const kickKinetic = () => {
+      if (!rafActive) {
+        rafActive = true;
+        requestAnimationFrame(renderKinetic);
+      }
+    };
+
+    window.addEventListener("scroll", kickKinetic, { passive: true });
+    if (window.matchMedia?.("(pointer: fine)")?.matches) {
+      kHero.addEventListener("mousemove", (e) => {
+        const r = kHero.getBoundingClientRect();
+        ptrX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+        ptrY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+        kickKinetic();
+      });
+      kHero.addEventListener("mouseleave", () => {
+        ptrX = 0;
+        ptrY = 0;
+        kickKinetic();
+      });
+    }
+    kickKinetic();
+  }
+
+  // 4. Controlled Subtle Parallax on Selected Editorial Plates (Desktop Only, rAF-throttled)
   if (!reducedMotion && window.innerWidth >= 1024) {
     const parallaxEls = Array.from(root.querySelectorAll("[data-bm-parallax]"));
     if (parallaxEls.length > 0) {

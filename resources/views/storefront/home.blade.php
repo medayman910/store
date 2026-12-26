@@ -1,373 +1,554 @@
 @extends('layouts.storefront')
 
+@push('styles')
+    <!-- Homepage-Only Editorial Typography (Space Grotesk + IBM Plex Mono) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
+    <link rel="stylesheet" href="{{ asset('css/adrin-home.css') }}?v={{ @filemtime(public_path('css/adrin-home.css')) ?: 1 }}" />
+@endpush
+
+@push('scripts')
+    <script defer src="{{ asset('js/adrin-home.js') }}?v={{ @filemtime(public_path('js/adrin-home.js')) ?: 1 }}"></script>
+@endpush
+
 @section('content')
 @php
-    $locale = app()->getLocale();
-    $isRtl = $locale === 'ar';
-    $heroCta = $isRtl ? ($hero['cta_ar'] ?? 'اكتشف التشكيلة') : ($hero['cta_fr'] ?? 'Découvrir la collection');
+    $hasHeroVideo = file_exists(public_path('videos/adrin-hero.mp4'));
+    $womenEditorialPath = file_exists(public_path('images/adrin/editorial/women-campaign.webp'))
+        ? asset('images/adrin/editorial/women-campaign.webp')
+        : asset('images/adrin/bm-motion-seat.webp');
+    $menEditorialPath = file_exists(public_path('images/adrin/editorial/men-campaign.webp'))
+        ? asset('images/adrin/editorial/men-campaign.webp')
+        : asset('images/adrin/gt-04-vector.jpg');
+    $hasWorkshopPhoto = file_exists(public_path('images/adrin/editorial/atelier-workshop.webp'));
+    $hasLifestyleUrban = file_exists(public_path('images/adrin/editorial/lifestyle-urban.webp'));
+    $hasLifestyleStudio = file_exists(public_path('images/adrin/editorial/lifestyle-studio.webp'));
 
-    $p0 = $products->get(0);
-    $p1 = $products->get(1) ?? $p0;
-    $p2 = $products->get(2) ?? $p0;
-
-    $campaignSlides = [
-        [
-            'image' => asset('images/adrin/hero-gt-poster.jpg'),
-            'motion_gif' => asset('images/adrin/hero-gt-motion.webp'),
-            'is_motion' => true,
-            'obj_pos' => '50% 52%',
-            'kicker_fr' => 'COLLECTION 001 · CONTROLLED LUXURY',
-            'title_fr' => 'Sculpted',
-            'italic_fr' => 'for Movement.',
-            'lead_fr' => 'Bagagerie de déplacement et de voyage court, dessinée et façonnée au Maroc selon une grammaire formelle inspirée du Grand Tourisme.',
-            'chapter_fr' => 'Motion',
-            'product' => $p0,
-        ],
-        [
-            'image' => asset('images/adrin/hero-gt-slide-2.jpg'),
-            'obj_pos' => '50% 62%',
-            'kicker_fr' => 'DESIGN · CHARACTER · CRAFTSMANSHIP',
-            'title_fr' => 'Lignes tendues.',
-            'italic_fr' => 'Caractère assumé.',
-            'lead_fr' => 'Structure Monocoque V4.1 et volumes calibrés pour accompagner vos trajets Business & Travel avec une tenue irréprochable.',
-            'chapter_fr' => 'Character',
-            'product' => $p1,
-        ],
-        [
-            'image' => asset('images/adrin/hero-gt-slide-3.jpg'),
-            'obj_pos' => '50% 52%',
-            'kicker_fr' => 'TURISMO RIBBED EDITION · MAROC',
-            'title_fr' => 'Controlled',
-            'italic_fr' => 'Luxury.',
-            'lead_fr' => 'Designed & Crafted in Morocco — finitions haut de gamme, nervures sculpturales et organisation intelligente pour vos départs 48h.',
-            'chapter_fr' => 'Turismo',
-            'product' => $p2,
-        ],
-    ];
+    $womenCollectionUrl = $collections->firstWhere('slug', 'signature')
+        ? route('collection.index', ['line' => 'signature'])
+        : route('collection.index');
+    $menCollectionUrl = $collections->firstWhere('slug', 'motion')
+        ? route('collection.index', ['line' => 'motion'])
+        : route('collection.index');
 @endphp
 
-<!-- Cinematic Grand Touring Split Hero (Unobstructed Motion Stage + Repositioned Editorial Copy) -->
-<section class="hero-campaign-cinema gt-split-hero" id="hero" aria-label="ADRIN Grand Touring">
-    <div class="hero-cinema-slides" id="heroCinemaSlides">
-        @foreach($campaignSlides as $idx => $cs)
-            @php
-                $slideKicker = $cs['kicker_fr'];
-                $slideTitle = $cs['title_fr'];
-                $slideItalic = $cs['italic_fr'];
-                $slideLead = $cs['lead_fr'];
-            @endphp
-            <article class="hero-cinema-slide {{ $idx === 0 ? 'is-active' : '' }}" data-cinema-slide="{{ $idx }}" aria-hidden="{{ $idx === 0 ? 'false' : 'true' }}">
-                <!-- Visual Motion / Photography Stage (Right Split on Desktop, Full Frame on Mobile) -->
-                <div class="hero-cinema-media {{ ! empty($cs['is_motion']) ? 'is-gt-motion' : '' }}">
-                    <img
-                        src="{{ $cs['image'] }}"
-                        alt="{{ $slideTitle }} {{ $slideItalic }}"
-                        style="object-position: {{ $cs['obj_pos'] }};"
-                        class="hero-model-img"
-                        @if($idx === 0) fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif
-                    />
-                    @if(! empty($cs['motion_gif']))
-                        <img
-                            data-deferred-motion="{{ $cs['motion_gif'] }}"
-                            alt=""
-                            aria-hidden="true"
-                            class="hero-motion-layer"
-                            style="object-position: {{ $cs['obj_pos'] }};"
-                        />
-                    @endif
-                    <div class="hero-cinema-scrim" aria-hidden="true"></div>
+<div class="adrin-home" id="adrinHome">
+
+    {{-- ==================================================================
+         SECTION 01 — CINEMATIC HERO (BLACK IN MOTION.)
+         ================================================================== --}}
+    <section class="bm-hero" id="hero" aria-label="ADRIN — Black In Motion">
+        <div class="bm-hero-grid">
+            <div class="bm-hero-copy">
+                <div class="bm-hero-topmeta bm-reveal">
+                    <span class="bm-mono">THE FOUNDING COLLECTION / 01</span>
+                    <span class="bm-mono">BLACK ACTIVE LUXURY</span>
                 </div>
 
-                <!-- Repositioned Grand Touring Editorial Typography (Left Cockpit Panel on Desktop, Clean Bottom Dock on Mobile) -->
-                <div class="container hero-cinema-content">
-                    <div class="hero-cinema-copy">
-                        <div class="gt-hero-emblem" dir="ltr">
-                            <span class="gt-emblem-brand">A D R I N</span>
-                            <span class="gt-emblem-sep" aria-hidden="true"></span>
-                            <span class="gt-emblem-sub">GRAND TOURING</span>
-                        </div>
+                <div class="bm-hero-main">
+                    <h1 class="bm-display bm-hero-title">
+                        <span class="bm-line">BLACK</span>
+                        <span class="bm-line bm-line-indent">IN</span>
+                        <span class="bm-line">MOTION.</span>
+                    </h1>
 
-                        <div class="hero-kicker-wrap">
-                            <span class="hero-gold-rule" aria-hidden="true"></span>
-                            <span class="hero-cinema-kicker">{{ $slideKicker }}</span>
-                        </div>
+                    <p class="bm-hero-tagline bm-reveal">FASHION. FUNCTION. FREEDOM.</p>
 
-                        @if($idx === 0)
-                            <h1 class="hero-cinema-title">
-                                <span class="title-mask"><span class="title-line line-1">{{ $slideTitle }}</span></span>
-                                <span class="title-mask"><em class="italic-serif title-line line-2">{{ $slideItalic }}</em></span>
-                            </h1>
-                        @else
-                            <h2 class="hero-cinema-title">
-                                <span class="title-mask"><span class="title-line line-1">{{ $slideTitle }}</span></span>
-                                <span class="title-mask"><em class="italic-serif title-line line-2">{{ $slideItalic }}</em></span>
-                            </h2>
-                        @endif
-
-                        <p class="hero-cinema-lead">{{ $slideLead }}</p>
-
-                        <div class="hero-cinema-actions">
-                            <a href="#signature" class="btn-editorial btn-ivory-solid">{{ $heroCta }}</a>
-                            <a href="#notre-histoire" class="hero-ghost-link">
-                                Philosophie GT
-                                <span aria-hidden="true">→</span>
-                            </a>
-                        </div>
+                    <div class="bm-hero-cta-wrap bm-reveal">
+                        <a href="#the-black-drop" class="bm-cta bm-cta-light">
+                            <span>DÉCOUVRIR LA COLLECTION</span>
+                            <span class="bm-arrow" aria-hidden="true">→</span>
+                        </a>
                     </div>
                 </div>
-            </article>
-        @endforeach
-    </div>
 
-    <!-- Bottom Precision Chapter Bar -->
-    <div class="hero-cinema-footer">
-        <div class="container hero-cinema-controls">
-            <div class="hero-chapter-tabs" role="tablist" aria-label="Chapitres ADRIN Grand Touring">
-                @foreach($campaignSlides as $idx => $cs)
-                    <button
-                        type="button"
-                        class="hero-chapter-btn {{ $idx === 0 ? 'is-active' : '' }}"
-                        data-cinema-goto="{{ $idx }}"
-                        role="tab"
-                        aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"
+                <div class="bm-hero-footmeta bm-reveal">
+                    <span class="bm-mono">DESIGNED &amp; CRAFTED IN MOROCCO</span>
+                    <span class="bm-mono">01 // 08</span>
+                </div>
+            </div>
+
+            <div class="bm-hero-stage" aria-label="ADRIN Product in Motion">
+                @if($hasHeroVideo)
+                    <video
+                        autoplay
+                        muted
+                        loop
+                        playsinline
+                        preload="metadata"
+                        poster="{{ asset('images/adrin/bm-hero-still.webp') }}"
                     >
-                        <span class="chapter-head">
-                            <span class="chapter-num">0{{ $idx + 1 }}</span>
-                            <span class="chapter-label">{{ $cs['chapter_fr'] }}</span>
-                        </span>
-                        <span class="chapter-bar"><span class="chapter-fill"></span></span>
-                    </button>
-                @endforeach
-            </div>
-
-            <div class="hero-arrow-group">
-                <button type="button" class="hero-nav-circle" id="heroPrevBtn" aria-label="Précédent">←</button>
-                <button type="button" class="hero-nav-circle" id="heroNextBtn" aria-label="Suivant">→</button>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Precision Telemetry Manifesto Strip -->
-<section class="gt-telemetry-bar" aria-label="ADRIN Pillars">
-    <div class="container gt-telemetry-grid">
-        <div class="gt-telemetry-cell">
-            <span class="gt-telemetry-kicker"><em>01</em> DESIGN</span>
-            <p>{{ $isRtl ? 'خطوط نحتية وتوازن هندسي مستوحى من جماليات السيارات الفاخرة.' : 'Lignes sculpturales & proportions tendues inspirées du design Grand Tourisme.' }}</p>
-        </div>
-        <div class="gt-telemetry-cell">
-            <span class="gt-telemetry-kicker"><em>02</em> CHARACTER</span>
-            <p>{{ $isRtl ? 'حضور معاصر صُمم للتنقل اليومي ورحلات السفر القصير دون تكلف.' : 'Une présence sobre et affirmée, pensée pour le déplacement et le voyage court.' }}</p>
-        </div>
-        <div class="gt-telemetry-cell">
-            <span class="gt-telemetry-kicker"><em>03</em> CRAFTSMANSHIP</span>
-            <p>{{ $isRtl ? 'مصممة ومصنوعة في المغرب بدقة عالية وفحص فردي لكل قطعة.' : 'Designed & Crafted in Morocco — finitions calibrées et contrôle pièce par pièce.' }}</p>
-        </div>
-    </div>
-</section>
-
-<!-- Band 1: Grand Touring Line Showcase -->
-<section class="signature-section section-ivory" id="signature">
-    <div class="container">
-        <div class="editorial-head-row reveal-block">
-            <div>
-                <span class="section-index">01 // {{ $isRtl ? 'تشكيلة GRAND TOURING' : 'GRAND TOURING LINE' }}</span>
-                <h2 class="editorial-h2">{{ $isRtl ? 'حقائب التنقل والسفر القصير' : 'Sculpted for Movement' }}</h2>
-            </div>
-
-            <div class="signature-quick-tabs" id="homeQuickTabs">
-                <button type="button" class="q-tab active" data-home-line="all">{{ $isRtl ? 'الكل' : 'Toutes' }}</button>
-                @foreach($collections as $col)
-                    <button type="button" class="q-tab" data-home-line="{{ $col->slug }}">{{ $col->getName($locale) }}</button>
-                @endforeach
-            </div>
-
-            <a href="{{ route('collection.index') }}" class="link-underlined">{{ $isRtl ? 'عرض التشكيلة كاملة' : 'Tout voir' }}</a>
-        </div>
-
-        <div class="signature-grid" id="homeSignatureGrid">
-            @foreach($products as $product)
-                @include('storefront._product-card', ['product' => $product])
-            @endforeach
-        </div>
-    </div>
-</section>
-
-<!-- Band 2: Design · Character · Craftsmanship (Carbon Obsidian Showcase) -->
-<section class="compact-atelier-band section-espresso" id="atelier">
-    <div class="container compact-atelier-grid reveal-block">
-        <div>
-            <span class="section-index light">02 // {{ $isRtl ? 'الهندسة والحرفية · المغرب' : 'DESIGN · CHARACTER · CRAFTSMANSHIP' }}</span>
-            <h2 class="editorial-h2 light">
-                <span>{{ $isRtl ? ($atelier['title_ar'] ?? 'دقة التصميم الهندسي.') : ($atelier['title_fr'] ?? 'Précision de ligne.') }}</span><br />
-                <em class="italic-serif">{{ $isRtl ? ($atelier['italic_ar'] ?? 'صُممت وصُنعت في المغرب.') : ($atelier['italic_fr'] ?? 'Designed & Crafted in Morocco.') }}</em>
-            </h2>
-            <p class="editorial-body light">
-                {{ $isRtl ? ($atelier['body_ar'] ?? 'كل حقيبة من ADRIN تُصمّم كجسم معماري متوازن للحركة: هيكل يحافظ على ثباته، خامات عالية التحمل بملمس مطفي، وتشطيبات معدنية مصقولة داخل مشغلنا بالمغرب.') : ($atelier['body_fr'] ?? 'Chaque pièce ADRIN est pensée comme une carrosserie de voyage : volume structuré qui conserve sa ligne en mouvement, matières techniques au toucher mat et finitions brossées façonnées dans notre atelier au Maroc.') }}
-            </p>
-            <div class="atelier-mini-grid">
-                <div><strong>01 · Monocoque V4.1</strong><span>Structure autoportante &amp; tenue architecturale d’esprit GT.</span></div>
-                <div><strong>02 · Puffy Sculptural</strong><span>Reliefs calibrés &amp; finition haut de gamme au toucher mat.</span></div>
-                <div><strong>03 · Organisation</strong><span>Compartiment ordinateur 15&quot; &amp; rangement intelligent.</span></div>
-                <div><strong>04 · Business &amp; Travel</strong><span>Pensée pour le rythme urbain et les voyages courts 48h.</span></div>
-            </div>
-        </div>
-
-        <div class="atelier-mosaic">
-            <div class="mosaic-large">
-                <img src="{{ asset('images/adrin/gt-collection-001.jpg') }}" alt="ADRIN Grand Touring Collection 001" class="parallax-img" loading="lazy" decoding="async" />
-            </div>
-            <div class="mosaic-side">
-                <img src="{{ asset('images/adrin/gt-04-vector.jpg') }}" alt="04 VECTOR Technical Edition" loading="lazy" decoding="async" />
-                <img src="{{ asset('images/adrin/gt-05-heritage.jpg') }}" alt="05 HERITAGE Craft Edition" loading="lazy" decoding="async" />
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Band 3: Brand Positioning Manifesto + Silhouettes in Motion -->
-<section class="story-global-section section-sand" id="notre-histoire">
-    <div class="container">
-        <div class="story-global-grid reveal-block">
-            <div class="story-global-media">
-                <img src="{{ asset('images/adrin/gt-01-sculpt-gt.jpg') }}" alt="ADRIN Grand Touring — 01 SCULPT GT" class="parallax-img" loading="lazy" decoding="async" />
-                <div class="story-origin-tag">
-                    <span>COLLECTION 001 · CONTROLLED LUXURY</span>
-                    <strong>SCULPTED FOR MOVEMENT.</strong>
-                </div>
-            </div>
-
-            <div class="story-global-copy">
-                <span class="section-index">03 // {{ $isRtl ? 'رؤية العلامة' : 'MANIFESTO' }}</span>
-                <h2 class="editorial-h2">
-                    @if($isRtl)
-                        <span>لغة تصميمية جديدة</span> <em class="italic-serif">للتنقل والسفر القصير.</em>
-                    @else
-                        <span>Un nouveau langage</span> <em class="italic-serif">du voyage court.</em>
-                    @endif
-                </h2>
-                <p class="editorial-body">
-                    @if($isRtl)
-                        لا تنتمي ADRIN إلى عالم الحقائب الرياضية، ولا إلى الماروكينيري الكلاسيكية الجامدة، ولا إلى إكسسوارات السيارات النمطية. بل هي دار مغربية متخصصة في تصميم وصناعة حقائب التنقل والسفر القصير، تستلهم من عالم السيارات الفاخرة دقة الخطوط، قوة الحضور، وتوازن الوظيفة مع الجمال.
-                    @else
-                        ADRIN ne s’inscrit ni dans l’univers du sac de sport, ni dans la maroquinerie traditionnelle figée, ni dans l’accessoire automobile démonstratif. Notre maison marocaine conçoit des sacs de déplacement et de voyage court, traduisant l’exigence formelle des grandes automobiles de Grand Tourisme en objets de mouvement intemporels.
-                    @endif
-                </p>
-
-                <div class="story-pillars-row">
-                    <div>
-                        <strong>{{ $isRtl ? '01 · لغة الـ Grand Touring' : '01 · Grammaire GT' }}</strong>
-                        <span>{{ $isRtl ? 'انسيابية وخطوط معمارية بلا مبالغة.' : 'Tension des lignes, sobriété et allure.' }}</span>
-                    </div>
-                    <div>
-                        <strong>{{ $isRtl ? '02 · رفيقة السفر القصير' : '02 · Mobilité 48h' }}</strong>
-                        <span>{{ $isRtl ? 'تنظيم عملي للتنقل والرحلات القصيرة.' : 'Pensée pour le départ, la route et la cabine.' }}</span>
-                    </div>
-                    <div>
-                        <strong>{{ $isRtl ? '03 · صُنعت في المغرب' : '03 · Crafted in Morocco' }}</strong>
-                        <span>{{ $isRtl ? 'معايير جودة عالمية من مشغلنا بالمغرب.' : 'Exigence internationale, née au Maroc.' }}</span>
-                    </div>
-                </div>
-
-                <a href="{{ route('collection.index') }}" class="btn-editorial btn-espresso">
-                    {{ $isRtl ? 'استكشف التشكيلة' : 'Explorer la collection' }}
-                </a>
-            </div>
-        </div>
-
-        @if($products->isNotEmpty())
-        <div class="look-strip-wrap reveal-block" id="shop-the-look">
-            <div class="look-strip-head">
-                <div>
-                    <span class="section-index">04 // {{ $isRtl ? 'إطلالات في حركة' : 'SILHOUETTES IN MOTION' }}</span>
-                    <h2 class="editorial-h2" style="margin-bottom:0;">{{ $isRtl ? 'توقيعات ADRIN' : 'Pièces Signature' }}</h2>
-                </div>
-                <a href="{{ route('collection.index') }}" class="link-underlined">{{ $isRtl ? 'عرض الكل' : 'Tout voir' }}</a>
-            </div>
-            <div class="bento-lookbook">
-                @if($p0)
-                <a href="{{ route('product.show', $p0->slug) }}" class="bento-card bento-lead">
-                    <img src="{{ $p0->imageUrl($p0->primary_image) }}" alt="{{ $p0->localized('name', $locale) }}" loading="lazy" decoding="async" />
-                    <div class="bento-overlay">
-                        <span class="bento-tag">01 · SIGNATURE EDITION</span>
-                        <strong>{{ $p0->localized('name', $locale) }}</strong>
-                        <span class="bento-price" dir="ltr">{{ number_format((float) $p0->price, 0, ',', ' ') }} MAD ↗</span>
-                    </div>
-                </a>
+                        <source src="{{ asset('videos/adrin-hero.mp4') }}" type="video/mp4" />
+                    </video>
+                @else
+                    <img
+                        src="{{ asset('images/adrin/bm-hero-still.webp') }}"
+                        alt="ADRIN — Black In Motion · Founding Collection 01"
+                        fetchpriority="high"
+                        decoding="async"
+                    />
+                    <img
+                        data-bm-motion="{{ asset('images/adrin/hero-gt-motion.webp') }}"
+                        alt=""
+                        aria-hidden="true"
+                        class="bm-hero-motion"
+                    />
                 @endif
-                <div class="bento-stack">
-                    @if($p1)
-                    <a href="{{ route('product.show', $p1->slug) }}" class="bento-card">
-                        <img src="{{ $p1->imageUrl($p1->primary_image) }}" alt="{{ $p1->localized('name', $locale) }}" loading="lazy" decoding="async" />
-                        <div class="bento-overlay">
-                            <span class="bento-tag">02 · CHARACTER</span>
-                            <strong>{{ $p1->localized('name', $locale) }}</strong>
-                            <span class="bento-price" dir="ltr">{{ number_format((float) $p1->price, 0, ',', ' ') }} MAD ↗</span>
-                        </div>
-                    </a>
-                    @endif
-                    @if($p2)
-                    <a href="{{ route('product.show', $p2->slug) }}" class="bento-card">
-                        <img src="{{ $p2->imageUrl($p2->primary_image) }}" alt="{{ $p2->localized('name', $locale) }}" loading="lazy" decoding="async" />
-                        <div class="bento-overlay">
-                            <span class="bento-tag">03 · ARCHITECTURE</span>
-                            <strong>{{ $p2->localized('name', $locale) }}</strong>
-                            <span class="bento-price" dir="ltr">{{ number_format((float) $p2->price, 0, ',', ' ') }} MAD ↗</span>
-                        </div>
-                    </a>
-                    @endif
+
+                <div class="bm-hero-stage-caption">
+                    <span class="bm-mono">MATTE × GLOSS × SOFT VOLUME</span>
+                    <span class="bm-mono">MAROC · 001</span>
                 </div>
             </div>
         </div>
-        @endif
-    </div>
-</section>
+    </section>
 
-<!-- Verified Customer Reviews (Automatically hidden when 0 approved reviews exist) -->
-@if($approvedReviews->isNotEmpty())
-<section class="section-ivory" style="padding-block:3.5rem;" id="customerExperience">
-    <div class="container">
-        <span class="section-index">{{ $isRtl ? 'تجارب العملاء' : 'EXPÉRIENCE CLIENT' }}</span>
-        <h2 class="editorial-h2">{{ $isRtl ? 'آراء موثقة' : 'En mouvement avec ADRIN' }}</h2>
-        <div class="lookbook-compact-row">
-            @foreach($approvedReviews as $review)
-                <article style="background:#FFFFFF;border:1px solid rgba(10,11,13,0.08);padding:1.35rem;">
-                    <div style="color:#B85032;margin-bottom:0.5rem;">{{ str_repeat('★', $review->rating) }}</div>
-                    <p style="margin:0 0 0.8rem;font-size:0.92rem;">« {{ $review->comment }} »</p>
-                    <strong style="font-size:0.84rem;">{{ $review->customer_name }}</strong>
-                    @if($review->city)
-                        <span style="font-size:0.78rem;color:var(--espresso-soft);"> · {{ $review->city }}</span>
-                    @endif
+    {{-- ==================================================================
+         SECTION 02 — THE BLACK DROP (Asymmetric Editorial Fashion Showroom)
+         ================================================================== --}}
+    <section class="bm-drop" id="the-black-drop" aria-labelledby="bmDropTitle">
+        <div class="bm-wrap">
+            <header class="bm-section-head bm-reveal">
+                <div>
+                    <span class="bm-mono">FOUNDING COLLECTION / 01</span>
+                    <h2 class="bm-display" id="bmDropTitle">THE BLACK DROP.</h2>
+                </div>
+                <a href="{{ route('collection.index') }}" class="bm-head-link">
+                    VOIR TOUTE LA COLLECTION →
+                </a>
+            </header>
+
+            <div class="bm-drop-grid">
+                @foreach($products as $idx => $product)
+                    @php
+                        $itemModifier = $idx === 0
+                            ? 'bm-drop-item--hero'
+                            : ($idx <= 2 ? 'bm-drop-item--side' : 'bm-drop-item--row');
+                        $primaryImg = $product->imageUrl($product->primary_image);
+                        $rawHover = $product->secondary_image;
+                        $hoverImg = filled($rawHover)
+                            && $rawHover !== $product->primary_image
+                            && ! str_contains((string) $rawHover, 'gt-collection-001')
+                            ? $product->imageUrl($rawHover)
+                            : null;
+                        $firstSku = $product->variants->first()?->sku
+                            ?? ('ADR-' . str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT));
+                        $collectionLabel = $product->collection?->name_fr ?? 'COLLECTION 01';
+                    @endphp
+                    <a
+                        href="{{ route('product.show', $product->slug) }}"
+                        class="bm-drop-item {{ $itemModifier }} bm-reveal"
+                        aria-label="{{ $product->localized('name', 'fr') }} — {{ number_format((float) $product->price, 0, ',', ' ') }} MAD"
+                    >
+                        <div class="bm-drop-media">
+                            <img
+                                src="{{ $primaryImg }}"
+                                alt="{{ $product->localized('name', 'fr') }}"
+                                class="bm-img-main"
+                                loading="lazy"
+                                decoding="async"
+                            />
+                            @if($hoverImg)
+                                <img
+                                    src="{{ $hoverImg }}"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="bm-img-alt"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            @endif
+                        </div>
+
+                        <div class="bm-drop-info">
+                            <div class="bm-drop-meta bm-mono">
+                                <span>{{ $firstSku }}</span>
+                                <span>{{ $collectionLabel }}</span>
+                            </div>
+                            <div class="bm-drop-title-row">
+                                <h3 class="bm-drop-name">{{ $product->localized('name', 'fr') }}</h3>
+                                <span class="bm-drop-price">{{ number_format((float) $product->price, 0, ',', ' ') }} MAD</span>
+                            </div>
+                            @if(filled($product->subtitle_fr))
+                                <p class="bm-drop-desc">{{ $product->subtitle_fr }}</p>
+                            @endif
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================================================================
+         SECTION 03 — TWO WORLDS. ONE DNA.
+         ================================================================== --}}
+    <section class="bm-worlds" id="two-worlds" aria-label="Two Worlds. One DNA.">
+        <div class="bm-worlds-bar">
+            <div class="bm-wrap bm-worlds-bar-inner">
+                <span class="bm-mono">03 // TWO WORLDS. ONE DNA.</span>
+                <span class="bm-mono">LIFESTYLE × PERFORMANCE</span>
+            </div>
+        </div>
+
+        <div class="bm-worlds-split">
+            {{-- Women's Campaign Panel: Bright Architectural Background --}}
+            <a href="{{ $womenCollectionUrl }}" class="bm-world-panel bm-world-panel--women bm-reveal" id="world-women">
+                <div class="bm-world-top bm-mono">
+                    <span>01 / FEMME · LIFESTYLE</span>
+                    <span>COLLECTION 01</span>
+                </div>
+
+                <div class="bm-world-visual" data-editorial-slot="women-campaign">
+                    <img
+                        src="{{ $womenEditorialPath }}"
+                        alt="ADRIN Femme — Life In Motion"
+                        class="bm-img-mono"
+                        loading="lazy"
+                        decoding="async"
+                        data-bm-parallax
+                    />
+                </div>
+
+                <div class="bm-world-bottom">
+                    <div>
+                        <h2 class="bm-display bm-world-title">LIFE IN<br />MOTION.</h2>
+                        <p class="bm-world-sub">Fashion. Daily life. Sport.</p>
+                    </div>
+                    <span class="bm-world-arrow" aria-hidden="true">→</span>
+                </div>
+            </a>
+
+            {{-- Men's Campaign Panel: Dark Industrial Background --}}
+            <a href="{{ $menCollectionUrl }}" class="bm-world-panel bm-world-panel--men bm-reveal" id="world-men">
+                <div class="bm-world-top bm-mono">
+                    <span>02 / HOMME · ATHLETIC</span>
+                    <span>COLLECTION 01</span>
+                </div>
+
+                <div class="bm-world-visual" data-editorial-slot="men-campaign">
+                    <img
+                        src="{{ $menEditorialPath }}"
+                        alt="ADRIN Homme — Built For Sport"
+                        class="bm-img-mono"
+                        loading="lazy"
+                        decoding="async"
+                        data-bm-parallax
+                    />
+                </div>
+
+                <div class="bm-world-bottom">
+                    <div>
+                        <h2 class="bm-display bm-world-title">BUILT FOR<br />SPORT.</h2>
+                        <p class="bm-world-sub">Athletic energy. Contemporary style.</p>
+                    </div>
+                    <span class="bm-world-arrow" aria-hidden="true">→</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    {{-- ==================================================================
+         SECTION 04 — THE MATERIAL LANGUAGE (NOT JUST BLACK.)
+         ================================================================== --}}
+    <section class="bm-materials" id="materials" aria-labelledby="bmMaterialsTitle">
+        <div class="bm-wrap">
+            <div class="bm-materials-head bm-reveal">
+                <div>
+                    <span class="bm-mono">04 // THE MATERIAL LANGUAGE</span>
+                    <h2 class="bm-display" id="bmMaterialsTitle">NOT JUST<br />BLACK.</h2>
+                </div>
+                <p class="bm-materials-lead">
+                    Le noir chez ADRIN n’est jamais plat. Il se lit par le dialogue entre surfaces mates,
+                    éclats maîtrisés et volumes souples façonnés pour capter la lumière en mouvement.
+                </p>
+            </div>
+
+            <div class="bm-materials-gallery">
+                <article class="bm-mat-card bm-reveal">
+                    <div class="bm-mat-frame">
+                        <img
+                            src="{{ asset('images/adrin/bm-macro-matte.webp') }}"
+                            alt="ADRIN 01 / MATTE — Surface technique grainée et surpiqûres"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
+                    <div class="bm-mat-caption">
+                        <span class="bm-mono bm-mat-code">01 / MATTE</span>
+                        <p>Matière technique grain fin, absorption lumineuse franche et piqûres précises.</p>
+                    </div>
                 </article>
-            @endforeach
-        </div>
-    </div>
-</section>
-@endif
 
-<!-- Compact Grand Touring Services -->
-<section class="reassurance-section">
-    <div class="container reassurance-grid">
-        <div class="reassurance-item">
-            <span class="r-num">01</span>
-            <h3>{{ $isRtl ? 'توصيل سريع بالمغرب' : 'Expédition Express Maroc' }}</h3>
-            <p>{{ $isRtl ? 'توصيل متتبع خلال 24–72 ساعة لجميع المدن.' : 'Livraison suivie 24h–72h partout au Maroc.' }}</p>
+                <article class="bm-mat-card bm-mat-card--offset bm-reveal">
+                    <div class="bm-mat-frame">
+                        <img
+                            src="{{ asset('images/adrin/bm-macro-gloss.webp') }}"
+                            alt="ADRIN 02 / GLOSS — Poignées souples et détails métalliques"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
+                    <div class="bm-mat-caption">
+                        <span class="bm-mono bm-mat-code">02 / GLOSS</span>
+                        <p>Contraste satiné des poignées roulées, glissières métalliques et arêtes soulignées.</p>
+                    </div>
+                </article>
+
+                <article class="bm-mat-card bm-reveal">
+                    <div class="bm-mat-frame">
+                        <img
+                            src="{{ asset('images/adrin/bm-macro-volume.webp') }}"
+                            alt="ADRIN 03 / SOFT VOLUME — Volumes sculpturaux matelassés"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
+                    <div class="bm-mat-caption">
+                        <span class="bm-mono bm-mat-code">03 / SOFT VOLUME</span>
+                        <p>Reliefs rembourrés, courbes organiques et tenue architecturale sans rigidité.</p>
+                    </div>
+                </article>
+            </div>
         </div>
-        <div class="reassurance-item">
-            <span class="r-num">02</span>
-            <h3>{{ $isRtl ? 'الدفع عند الاستلام' : 'Paiement à la réception' }}</h3>
-            <p>{{ $isRtl ? 'معاينة الحقيبة قبل الدفع نقداً عند التسليم.' : 'Vérification du colis & règlement en espèces.' }}</p>
+    </section>
+
+    {{-- ==================================================================
+         SECTION 05 — GRAPHIC EXPRESSION (TYPE AS ART.)
+         ================================================================== --}}
+    <section class="bm-graphic" id="graphic-expression" aria-labelledby="bmGraphicTitle">
+        <div class="bm-graphic-bgletters" aria-hidden="true">
+            <span>A</span><span>D</span><span>R</span><span>I</span><span>N</span>
         </div>
-        <div class="reassurance-item">
-            <span class="r-num">03</span>
-            <h3>{{ $isRtl ? 'مرافقة عبر واتساب' : 'Conciergerie WhatsApp' }}</h3>
-            <p>{{ $isRtl ? 'استشارة شخصية ومتابعة فورية لطلبك.' : 'Conseil dédié & suivi personnalisé 7j/7.' }}</p>
+
+        <div class="bm-wrap bm-graphic-grid">
+            <div class="bm-reveal">
+                <span class="bm-mono">05 // GRAPHIC EXPRESSION</span>
+                <h2 class="bm-display bm-graphic-title" id="bmGraphicTitle">TYPE<br />AS ART.</h2>
+                <p class="bm-graphic-text">
+                    Chez ADRIN, la typographie ne décore pas l’objet : elle dialogue avec la surface noire,
+                    structure l’espace et inscrit chaque création dans un langage graphique contemporain.
+                </p>
+                <span class="bm-mono bm-concept-tag">CONCEPT ÉDITORIAL · ÉDITION GRAPHIQUE — ARCHIVE</span>
+            </div>
+
+            <div class="bm-graphic-plate-wrap bm-reveal">
+                <img
+                    src="{{ asset('images/adrin/bm-graphic-plate.webp') }}"
+                    alt="ADRIN — Type As Art · Étude graphique monochrome"
+                    loading="lazy"
+                    decoding="async"
+                />
+                <div class="bm-graphic-plate-foot bm-mono">
+                    <span>STUDY 05 / MONOCHROME SURFACE</span>
+                    <span>ADRIN STUDIO · MAROC</span>
+                </div>
+            </div>
         </div>
-        <div class="reassurance-item">
-            <span class="r-num">04</span>
-            <h3>{{ $isRtl ? 'صُممت وصُنعت في المغرب' : 'Designed & Crafted in Morocco' }}</h3>
-            <p>{{ $isRtl ? 'معايير جودة عالية وإبداعات أصلية من مشغل ADRIN.' : 'Pièces originales façonnées dans notre atelier.' }}</p>
+    </section>
+
+    {{-- ==================================================================
+         SECTION 06 — THE ADRIN ATELIER (MADE HERE. MADE DIFFERENT.)
+         ================================================================== --}}
+    <section class="bm-atelier" id="atelier" aria-labelledby="bmAtelierTitle">
+        <div class="bm-wrap bm-atelier-triptych">
+            {{-- Part 1: Authentic Workshop Imagery (Auto-loads real photo if placed; explicit placeholder otherwise) --}}
+            <div class="bm-reveal" data-editorial-slot="atelier-workshop">
+                @if($hasWorkshopPhoto)
+                    <div class="bm-atelier-detail" style="height:100%;">
+                        <img
+                            src="{{ asset('images/adrin/editorial/atelier-workshop.webp') }}"
+                            alt="Atelier ADRIN Maroc — Confection et assemblage"
+                            class="bm-img-mono"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                        <span class="bm-mono">ATELIER ADRIN · MAROC</span>
+                    </div>
+                @else
+                    <div class="bm-editorial-placeholder" role="img" aria-label="Emplacement photo atelier ADRIN Maroc">
+                        <span class="bm-mono">SLOT ÉDITORIAL / ATELIER</span>
+                        <div class="bm-placeholder-center">
+                            <strong>ATELIER ADRIN · MAROC</strong>
+                            <span>PHOTOGRAPHIE AUTHENTIQUE D’ATELIER À INTÉGRER</span>
+                            <span>/public/images/adrin/editorial/atelier-workshop.webp</span>
+                        </div>
+                        <span class="bm-mono">COUPE · PIQUAGE · ASSEMBLAGE</span>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Part 2: Typographic Narrative --}}
+            <div class="bm-atelier-narrative bm-reveal">
+                <div>
+                    <span class="bm-mono">06 // THE ADRIN ATELIER</span>
+                    <h2 class="bm-display bm-atelier-title" id="bmAtelierTitle">MADE HERE.<br />MADE DIFFERENT.</h2>
+                    <p class="bm-atelier-quote">
+                        « Pensé et fabriqué au Maroc. Chaque création ADRIN traduit notre recherche
+                        d'équilibre entre design, mouvement et fonctionnalité. »
+                    </p>
+                </div>
+
+                <div>
+                    <div class="bm-atelier-steps">
+                        <div>
+                            <span>01</span>
+                            <strong>Coupe</strong>
+                        </div>
+                        <div>
+                            <span>02</span>
+                            <strong>Assemblage</strong>
+                        </div>
+                        <div>
+                            <span>03</span>
+                            <strong>Finition</strong>
+                        </div>
+                    </div>
+
+                    <a href="{{ route('legal.imprint') }}" class="bm-cta bm-cta-dark">
+                        <span>DÉCOUVRIR NOTRE ATELIER</span>
+                        <span class="bm-arrow" aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+
+            {{-- Part 3: Close-up Craftsmanship Detail --}}
+            <div class="bm-atelier-detail bm-reveal">
+                <img
+                    src="{{ asset('images/adrin/bm-macro-gloss.webp') }}"
+                    alt="Détail de confection et surpiqûre ADRIN"
+                    loading="lazy"
+                    decoding="async"
+                />
+                <span class="bm-mono">DETAIL // FINITION &amp; SURPIQÛRE</span>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
+
+    {{-- ==================================================================
+         SECTION 07 — ADRIN IN MOTION (YOUR LIFE. YOUR RHYTHM.)
+         ================================================================== --}}
+    <section class="bm-motion" id="in-motion" aria-labelledby="bmMotionTitle">
+        <div class="bm-wrap">
+            <header class="bm-motion-head bm-reveal">
+                <div>
+                    <span class="bm-mono">07 // ADRIN IN MOTION</span>
+                    <h2 class="bm-display" id="bmMotionTitle">YOUR LIFE.<br />YOUR RHYTHM.</h2>
+                </div>
+                <p>
+                    Architecture urbaine, studios contemporains, rythme quotidien et échappées courtes :
+                    une allure noire pensée pour accompagner chaque cadence au Maroc.
+                </p>
+            </header>
+
+            <div class="bm-magazine">
+                <figure class="bm-mag-fig bm-mag-fig--a bm-reveal">
+                    <div class="bm-mag-frame">
+                        <img
+                            src="{{ asset('images/adrin/bm-motion-cabin.webp') }}"
+                            alt="ADRIN en déplacement — Silhouettes en mouvement"
+                            loading="lazy"
+                            decoding="async"
+                            data-bm-parallax
+                        />
+                    </div>
+                    <figcaption class="bm-mono">
+                        <span>01 / ROUTE &amp; TRANSIT</span>
+                        <span>COLLECTION 01</span>
+                    </figcaption>
+                </figure>
+
+                <figure class="bm-mag-fig bm-mag-fig--b bm-reveal" data-editorial-slot="lifestyle-urban">
+                    @if($hasLifestyleUrban)
+                        <div class="bm-mag-frame">
+                            <img
+                                src="{{ asset('images/adrin/editorial/lifestyle-urban.webp') }}"
+                                alt="ADRIN — Campagne urbaine Maroc"
+                                class="bm-img-mono"
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        </div>
+                    @else
+                        <div class="bm-editorial-placeholder bm-editorial-placeholder--light" style="min-height:100%;">
+                            <span class="bm-mono">EDITORIAL SLOT 01</span>
+                            <div class="bm-placeholder-center">
+                                <strong>URBAN ARCHITECTURE · MAROC</strong>
+                                <span>CAMPAGNE LIFESTYLE À INTÉGRER</span>
+                                <span>/public/images/adrin/editorial/lifestyle-urban.webp</span>
+                            </div>
+                            <span class="bm-mono">CASABLANCA / RABAT</span>
+                        </div>
+                    @endif
+                    <figcaption class="bm-mono">
+                        <span>02 / ARCHITECTURE URBAINE</span>
+                        <span>MAROC</span>
+                    </figcaption>
+                </figure>
+
+                <figure class="bm-mag-fig bm-mag-fig--c bm-reveal" data-editorial-slot="lifestyle-studio">
+                    @if($hasLifestyleStudio)
+                        <div class="bm-mag-frame">
+                            <img
+                                src="{{ asset('images/adrin/editorial/lifestyle-studio.webp') }}"
+                                alt="ADRIN — Studio et mouvement contemporain"
+                                class="bm-img-mono"
+                                loading="lazy"
+                                decoding="async"
+                            />
+                        </div>
+                    @else
+                        <div class="bm-editorial-placeholder" style="min-height:100%;">
+                            <span class="bm-mono">EDITORIAL SLOT 02</span>
+                            <div class="bm-placeholder-center">
+                                <strong>STUDIO &amp; MOVEMENT</strong>
+                                <span>CAMPAGNE PORTÉE À INTÉGRER</span>
+                                <span>/public/images/adrin/editorial/lifestyle-studio.webp</span>
+                            </div>
+                            <span class="bm-mono">BLACK ACTIVE LUXURY</span>
+                        </div>
+                    @endif
+                    <figcaption class="bm-mono">
+                        <span>03 / STUDIO &amp; SPORT</span>
+                        <span>BLACK ACTIVE</span>
+                    </figcaption>
+                </figure>
+
+                <figure class="bm-mag-fig bm-mag-fig--d bm-reveal">
+                    <div class="bm-mag-frame">
+                        <img
+                            src="{{ asset('images/adrin/gt-collection-001.jpg') }}"
+                            alt="ADRIN — Vue d’ensemble Collection 01"
+                            class="bm-img-mono"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </div>
+                    <figcaption class="bm-mono">
+                        <span>04 / ARCHIVE STUDIO · 06 SILHOUETTES</span>
+                        <span>DESIGNED IN MOROCCO</span>
+                    </figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================================================================
+         SECTION 08 — BRAND MANIFESTO (Flows Directly Into Existing Footer)
+         ================================================================== --}}
+    <section class="bm-manifesto" id="manifesto" aria-label="ADRIN Manifesto">
+        <div class="bm-wrap">
+            <h2 class="bm-display bm-manifesto-title bm-reveal">
+                MOVE YOUR<br />OWN WAY.
+            </h2>
+
+            <div class="bm-manifesto-bar bm-reveal">
+                <span class="bm-manifesto-brand">ADRIN</span>
+                <span class="bm-mono">FASHION. FUNCTION. FREEDOM.</span>
+                <span class="bm-mono">BLACK ACTIVE LUXURY · MAROC</span>
+            </div>
+        </div>
+    </section>
+
+</div>
 @endsection

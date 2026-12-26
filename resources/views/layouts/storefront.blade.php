@@ -51,7 +51,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
     @if(request()->routeIs('home'))
-        <link rel="preload" as="image" href="{{ asset('images/adrin/hero-gt-poster.jpg') }}" fetchpriority="high" />
+        <link rel="preload" as="image" href="{{ asset('images/adrin/bm-hero-still.webp') }}" fetchpriority="high" />
     @endif
     <link rel="stylesheet" href="{{ asset('css/adrin.css') }}?v={{ @filemtime(public_path('css/adrin.css')) ?: 1 }}" />
     <link rel="stylesheet" href="{{ asset('css/adrin-gt.css') }}?v={{ @filemtime(public_path('css/adrin-gt.css')) ?: 1 }}" />
@@ -141,7 +141,7 @@
       };
     </script>
 </head>
-<body class="lang-{{ $locale }}">
+<body class="lang-{{ $locale }} {{ request()->routeIs('home') ? 'is-adrin-home' : '' }}">
     <!-- Animated Top Announcement Ticker -->
     <div class="announcement-bar" id="announcementBar">
         <div class="announcement-marquee" aria-label="Annonces ADRIN">
@@ -166,9 +166,16 @@
                     </svg>
                 </button>
                 <nav class="desktop-nav" aria-label="Navigation principale">
-                    <a href="{{ route('collection.index') }}" class="nav-item">{{ $isRtl ? 'المجموعات' : 'Collections' }}</a>
-                    <a href="{{ route('collection.index', ['line' => 'new']) }}" class="nav-item">{{ $isRtl ? 'وصلنا حديثاً' : 'Nouveautés' }}</a>
-                    <a href="{{ route('home') }}#atelier" class="nav-item">{{ $isRtl ? 'مشغلنا' : 'Notre Atelier' }}</a>
+                    @if(request()->routeIs('home'))
+                        <a href="#the-black-drop" class="nav-item">Collection</a>
+                        <a href="#world-women" class="nav-item">Femme</a>
+                        <a href="#world-men" class="nav-item">Homme</a>
+                        <a href="#atelier" class="nav-item">Atelier</a>
+                    @else
+                        <a href="{{ route('collection.index') }}" class="nav-item">{{ $isRtl ? 'المجموعات' : 'Collections' }}</a>
+                        <a href="{{ route('collection.index', ['line' => 'new']) }}" class="nav-item">{{ $isRtl ? 'وصلنا حديثاً' : 'Nouveautés' }}</a>
+                        <a href="{{ route('home') }}#atelier" class="nav-item">{{ $isRtl ? 'مشغلنا' : 'Notre Atelier' }}</a>
+                    @endif
                 </nav>
             </div>
 

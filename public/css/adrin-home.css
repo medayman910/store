@@ -1,0 +1,1332 @@
+/* ==========================================================================
+   ADRIN — BLACK IN MOTION (Homepage-Only Digital Art Direction)
+   100% Scoped to body.is-adrin-home & .adrin-home
+   Zero global resets · Zero impact on PDP, Checkout, Cart, or Collection pages
+   Palette: #0A0A0A · #1C1C1C · #C8C8C8 · #F2F2F2 · #FFFFFF
+   ========================================================================== */
+
+body.is-adrin-home {
+  --bm-black: #0A0A0A;
+  --bm-graphite: #1C1C1C;
+  --bm-grey: #C8C8C8;
+  --bm-studio: #F2F2F2;
+  --bm-white: #FFFFFF;
+  --bm-line-dark: rgba(10, 10, 10, 0.14);
+  --bm-line-light: rgba(255, 255, 255, 0.14);
+  --bm-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  --bm-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --bm-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --bm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background-color: var(--bm-black);
+  color: var(--bm-black);
+}
+
+/* --- Homepage-Only Minimal Header (PDP/Other Pages Untouched) --- */
+body.is-adrin-home .announcement-bar {
+  display: none !important;
+}
+
+body.is-adrin-home .site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 72px;
+  transition: background-color 0.32s var(--bm-ease), border-color 0.32s var(--bm-ease), color 0.32s var(--bm-ease);
+}
+
+body.is-adrin-home .site-header.transparent {
+  background: transparent;
+  color: var(--bm-white);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+body.is-adrin-home .site-header.solid {
+  background: rgba(255, 255, 255, 0.98);
+  color: var(--bm-black);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+body.is-adrin-home .site-header .nav-item {
+  font-family: var(--bm-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  position: relative;
+}
+
+body.is-adrin-home .site-header .nav-item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s var(--bm-ease);
+}
+
+body.is-adrin-home .site-header .nav-item:hover::after {
+  transform: scaleX(1);
+}
+
+body.is-adrin-home .site-header .bag-count {
+  font-family: var(--bm-mono);
+  font-size: 0.72rem;
+}
+
+body.is-adrin-home .mobile-drawer {
+  background: var(--bm-black);
+  color: var(--bm-white);
+  border-inline-end: 1px solid var(--bm-line-light);
+}
+
+body.is-adrin-home .mobile-drawer-head {
+  border-bottom: 1px solid var(--bm-line-light);
+}
+
+body.is-adrin-home .mobile-drawer-head img {
+  filter: invert(1);
+}
+
+body.is-adrin-home .mobile-drawer-links a {
+  font-family: var(--bm-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bm-white);
+  border-bottom: 1px solid var(--bm-line-light);
+}
+
+body.is-adrin-home .mobile-drawer-foot {
+  border-top: 1px solid var(--bm-line-light);
+  color: var(--bm-grey);
+}
+
+/* --- Homepage Wrapper Base --- */
+.adrin-home {
+  font-family: var(--bm-sans);
+  color: var(--bm-black);
+  background: var(--bm-black);
+  overflow-x: clip;
+}
+
+.adrin-home .bm-wrap {
+  width: min(1400px, calc(100% - 3rem));
+  margin-inline: auto;
+}
+
+.adrin-home .bm-mono {
+  font-family: var(--bm-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.adrin-home .bm-display {
+  font-family: var(--bm-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.adrin-home .bm-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.8rem;
+  font-family: var(--bm-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.28s var(--bm-ease), color 0.28s var(--bm-ease), border-color 0.28s var(--bm-ease);
+}
+
+.adrin-home .bm-cta-light {
+  background: var(--bm-white);
+  color: var(--bm-black);
+  border-color: var(--bm-white);
+}
+
+.adrin-home .bm-cta-light:hover {
+  background: var(--bm-black);
+  color: var(--bm-white);
+  border-color: var(--bm-white);
+}
+
+.adrin-home .bm-cta-dark {
+  background: var(--bm-black);
+  color: var(--bm-white);
+  border-color: var(--bm-black);
+}
+
+.adrin-home .bm-cta-dark:hover {
+  background: var(--bm-white);
+  color: var(--bm-black);
+  border-color: var(--bm-black);
+}
+
+.adrin-home .bm-cta .bm-arrow {
+  display: inline-block;
+  transition: transform 0.28s var(--bm-ease);
+}
+
+.adrin-home .bm-cta:hover .bm-arrow {
+  transform: translateX(4px);
+}
+
+/* Monochrome editorial photo treatment */
+.adrin-home .bm-img-mono {
+  filter: grayscale(1) contrast(1.12);
+}
+
+/* Controlled scroll reveal animations (fully visible if JS disabled or reduced-motion) */
+.adrin-home .bm-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.adrin-home.bm-js-ready .bm-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.72s var(--bm-ease), transform 0.72s var(--bm-ease);
+}
+
+.adrin-home.bm-js-ready .bm-reveal.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.adrin-home.bm-js-ready .bm-clip-reveal {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.85s var(--bm-ease);
+}
+
+.adrin-home.bm-js-ready .bm-clip-reveal.is-in {
+  clip-path: inset(0 0 0 0);
+}
+
+/* ==========================================================================
+   SECTION 01 — CINEMATIC HERO (BLACK IN MOTION.)
+   ========================================================================== */
+.adrin-home .bm-hero {
+  position: relative;
+  min-height: 92vh;
+  background: var(--bm-black);
+  color: var(--bm-white);
+  padding-top: 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--bm-line-light);
+}
+
+.adrin-home .bm-hero-grid {
+  width: min(1400px, calc(100% - 3rem));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: stretch;
+  min-height: calc(92vh - 72px);
+}
+
+.adrin-home .bm-hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(2.4rem, 5vh, 4rem) clamp(1.5rem, 3vw, 3.5rem) clamp(2.2rem, 4vh, 3.2rem) 0;
+  border-inline-end: 1px solid var(--bm-line-light);
+  position: relative;
+  z-index: 2;
+}
+
+.adrin-home .bm-hero-topmeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--bm-grey);
+}
+
+.adrin-home .bm-hero-main {
+  padding-block: clamp(2rem, 4.5vh, 3.5rem);
+}
+
+.adrin-home .bm-hero-title {
+  font-size: clamp(3.6rem, 7.6vw, 7.2rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: var(--bm-white);
+  margin-bottom: 1.75rem;
+}
+
+.adrin-home .bm-hero-title .bm-line {
+  display: block;
+}
+
+.adrin-home .bm-hero-title .bm-line-indent {
+  padding-inline-start: clamp(1.2rem, 4vw, 4.2rem);
+  color: var(--bm-white);
+}
+
+.adrin-home .bm-hero-tagline {
+  font-family: var(--bm-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--bm-grey);
+  margin: 0 0 2.2rem;
+}
+
+.adrin-home .bm-hero-footmeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--bm-line-light);
+  color: var(--bm-grey);
+}
+
+.adrin-home .bm-hero-stage {
+  position: relative;
+  background: var(--bm-graphite);
+  overflow: hidden;
+  min-height: 520px;
+}
+
+.adrin-home .bm-hero-stage img,
+.adrin-home .bm-hero-stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 48%;
+  filter: grayscale(1) contrast(1.16);
+}
+
+.adrin-home .bm-hero-motion {
+  opacity: 0;
+  transition: opacity 0.6s var(--bm-ease);
+}
+
+.adrin-home .bm-hero-motion.is-loaded {
+  opacity: 1;
+}
+
+.adrin-home .bm-hero-stage-caption {
+  position: absolute;
+  left: 1.5rem;
+  right: 1.5rem;
+  bottom: 1.35rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  color: var(--bm-white);
+  background: transparent;
+}
+
+.adrin-home .bm-hero-stage-caption span {
+  background: rgba(10, 10, 10, 0.76);
+  padding: 0.28rem 0.55rem;
+}
+
+/* ==========================================================================
+   SECTION 02 — THE BLACK DROP (Editorial Fashion Showroom)
+   ========================================================================== */
+.adrin-home .bm-drop {
+  background: var(--bm-studio);
+  color: var(--bm-black);
+  padding-block: clamp(4.5rem, 8vw, 7.5rem);
+  border-bottom: 1px solid var(--bm-line-dark);
+}
+
+.adrin-home .bm-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 2rem;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid var(--bm-line-dark);
+}
+
+.adrin-home .bm-section-head h2 {
+  font-size: clamp(2.5rem, 5.2vw, 4.6rem);
+  margin-top: 0.65rem;
+}
+
+.adrin-home .bm-head-link {
+  font-family: var(--bm-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--bm-black);
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.adrin-home .bm-head-link:hover {
+  opacity: 0.6;
+}
+
+/* Asymmetric Swiss Showroom Grid — Zero rounded cards, Zero drop shadows */
+.adrin-home .bm-drop-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  border-top: 1px solid var(--bm-line-dark);
+  border-inline-start: 1px solid var(--bm-line-dark);
+}
+
+.adrin-home .bm-drop-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bm-white);
+  border-inline-end: 1px solid var(--bm-line-dark);
+  border-bottom: 1px solid var(--bm-line-dark);
+  text-decoration: none;
+  color: var(--bm-black);
+}
+
+/* Hero item spans 7 cols x 2 rows on Desktop; items 2 & 3 stack in right 5 cols */
+.adrin-home .bm-drop-item--hero {
+  grid-column: span 7;
+  grid-row: span 2;
+}
+
+.adrin-home .bm-drop-item--side {
+  grid-column: span 5;
+}
+
+.adrin-home .bm-drop-item--row {
+  grid-column: span 4;
+}
+
+.adrin-home .bm-drop-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--bm-studio);
+  aspect-ratio: 4 / 3;
+}
+
+.adrin-home .bm-drop-item--hero .bm-drop-media {
+  aspect-ratio: auto;
+  flex: 1 1 auto;
+  min-height: 460px;
+}
+
+.adrin-home .bm-drop-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+  transition: transform 0.7s var(--bm-ease), opacity 0.45s var(--bm-ease);
+}
+
+.adrin-home .bm-drop-media .bm-img-alt {
+  opacity: 0;
+}
+
+.adrin-home .bm-drop-item:hover .bm-drop-media .bm-img-main {
+  transform: scale(1.035);
+}
+
+.adrin-home .bm-drop-item:hover .bm-drop-media .bm-img-alt {
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+.adrin-home .bm-drop-info {
+  padding: 1.35rem 1.5rem 1.5rem;
+  border-top: 1px solid var(--bm-line-dark);
+  background: var(--bm-white);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.adrin-home .bm-drop-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #555555;
+}
+
+.adrin-home .bm-drop-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.adrin-home .bm-drop-name {
+  font-family: var(--bm-display);
+  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.adrin-home .bm-drop-item--hero .bm-drop-name {
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+}
+
+.adrin-home .bm-drop-price {
+  font-family: var(--bm-mono);
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.adrin-home .bm-drop-desc {
+  margin: 0.15rem 0 0;
+  font-size: 0.86rem;
+  color: #444444;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   SECTION 03 — TWO WORLDS. ONE DNA.
+   ========================================================================== */
+.adrin-home .bm-worlds {
+  background: var(--bm-black);
+  border-bottom: 1px solid var(--bm-line-light);
+}
+
+.adrin-home .bm-worlds-bar {
+  background: var(--bm-white);
+  color: var(--bm-black);
+  padding: 1.3rem 0;
+  border-bottom: 1px solid var(--bm-line-dark);
+}
+
+.adrin-home .bm-worlds-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.adrin-home .bm-worlds-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.adrin-home .bm-world-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: clamp(580px, 76vh, 780px);
+  padding: clamp(2rem, 4vw, 3.6rem);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.adrin-home .bm-world-panel--women {
+  background: var(--bm-studio);
+  color: var(--bm-black);
+  border-inline-end: 1px solid var(--bm-line-dark);
+}
+
+.adrin-home .bm-world-panel--men {
+  background: var(--bm-black);
+  color: var(--bm-white);
+}
+
+.adrin-home .bm-world-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid currentColor;
+  opacity: 0.85;
+}
+
+.adrin-home .bm-world-visual {
+  position: relative;
+  margin: 2rem 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--bm-graphite);
+}
+
+.adrin-home .bm-world-panel--women .bm-world-visual {
+  background: var(--bm-white);
+  border: 1px solid var(--bm-line-dark);
+}
+
+.adrin-home .bm-world-panel--men .bm-world-visual {
+  border: 1px solid var(--bm-line-light);
+}
+
+.adrin-home .bm-world-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.75s var(--bm-ease);
+}
+
+.adrin-home .bm-world-panel:hover .bm-world-visual img {
+  transform: scale(1.04);
+}
+
+.adrin-home .bm-world-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.adrin-home .bm-world-title {
+  font-size: clamp(2.2rem, 4.2vw, 3.9rem);
+  line-height: 0.9;
+  margin-bottom: 0.75rem;
+}
+
+.adrin-home .bm-world-sub {
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.78;
+}
+
+.adrin-home .bm-world-arrow {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border: 1px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  transition: transform 0.28s var(--bm-ease), background-color 0.28s ease, color 0.28s ease;
+}
+
+.adrin-home .bm-world-panel--women:hover .bm-world-arrow {
+  background: var(--bm-black);
+  color: var(--bm-white);
+  transform: translateX(4px);
+}
+
+.adrin-home .bm-world-panel--men:hover .bm-world-arrow {
+  background: var(--bm-white);
+  color: var(--bm-black);
+  transform: translateX(4px);
+}
+
+/* ==========================================================================
+   SECTION 04 — THE MATERIAL LANGUAGE (NOT JUST BLACK.)
+   ========================================================================== */
+.adrin-home .bm-materials {
+  background: var(--bm-black);
+  color: var(--bm-white);
+  padding-block: clamp(5rem, 9vw, 8.5rem);
+  border-bottom: 1px solid var(--bm-line-light);
+}
+
+.adrin-home .bm-materials-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 2.5rem;
+  align-items: end;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--bm-line-light);
+  margin-bottom: 3.2rem;
+}
+
+.adrin-home .bm-materials-head h2 {
+  font-size: clamp(3rem, 6.4vw, 6rem);
+  margin-top: 0.8rem;
+}
+
+.adrin-home .bm-materials-lead {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--bm-grey);
+  max-width: 44ch;
+  justify-self: end;
+}
+
+/* Architectural gallery proportions */
+.adrin-home .bm-materials-gallery {
+  display: grid;
+  grid-template-columns: 1.1fr 0.95fr 1.1fr;
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  align-items: start;
+}
+
+.adrin-home .bm-mat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.adrin-home .bm-mat-card--offset {
+  margin-top: clamp(2rem, 5vw, 5rem);
+}
+
+.adrin-home .bm-mat-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--bm-graphite);
+  border: 1px solid var(--bm-line-light);
+  aspect-ratio: 4 / 5;
+}
+
+.adrin-home .bm-mat-card--offset .bm-mat-frame {
+  aspect-ratio: 5 / 4;
+}
+
+.adrin-home .bm-mat-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--bm-ease);
+}
+
+.adrin-home .bm-mat-card:hover .bm-mat-frame img {
+  transform: scale(1.05);
+}
+
+.adrin-home .bm-mat-caption {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--bm-line-light);
+}
+
+.adrin-home .bm-mat-code {
+  color: var(--bm-white);
+  display: block;
+  margin-bottom: 0.45rem;
+}
+
+.adrin-home .bm-mat-caption p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--bm-grey);
+}
+
+/* ==========================================================================
+   SECTION 05 — GRAPHIC EXPRESSION (TYPE AS ART.)
+   ========================================================================== */
+.adrin-home .bm-graphic {
+  position: relative;
+  background: var(--bm-graphite);
+  color: var(--bm-white);
+  padding-block: clamp(5rem, 9vw, 8.5rem);
+  overflow: hidden;
+  border-bottom: 1px solid var(--bm-line-light);
+}
+
+/* Monumental architectural fragmented background letterforms */
+.adrin-home .bm-graphic-bgletters {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--bm-display);
+  font-weight: 700;
+  font-size: clamp(11rem, 26vw, 24rem);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: rgba(255, 255, 255, 0.045);
+  user-select: none;
+  padding-inline: 1rem;
+}
+
+.adrin-home .bm-graphic-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.adrin-home .bm-graphic-title {
+  font-size: clamp(3.4rem, 7vw, 6.8rem);
+  margin: 0.9rem 0 1.6rem;
+}
+
+.adrin-home .bm-graphic-text {
+  font-size: 0.98rem;
+  line-height: 1.75;
+  color: var(--bm-grey);
+  max-width: 44ch;
+  margin: 0 0 2rem;
+}
+
+.adrin-home .bm-concept-tag {
+  display: inline-block;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: var(--bm-white);
+  background: var(--bm-black);
+}
+
+.adrin-home .bm-graphic-plate-wrap {
+  position: relative;
+  border: 1px solid var(--bm-line-light);
+  background: var(--bm-black);
+  padding: clamp(1rem, 2.2vw, 1.75rem);
+}
+
+.adrin-home .bm-graphic-plate-wrap img {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  display: block;
+}
+
+.adrin-home .bm-graphic-plate-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--bm-line-light);
+  color: var(--bm-grey);
+}
+
+/* ==========================================================================
+   SECTION 06 — THE ADRIN ATELIER (MADE HERE. MADE DIFFERENT.)
+   ========================================================================== */
+.adrin-home .bm-atelier {
+  background: var(--bm-studio);
+  color: var(--bm-black);
+  padding-block: clamp(5rem, 9vw, 8.5rem);
+  border-bottom: 1px solid var(--bm-line-dark);
+}
+
+.adrin-home .bm-atelier-triptych {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 0.85fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: stretch;
+}
+
+/* Explicit Replace-Ready Architectural Workshop Placeholder */
+.adrin-home .bm-editorial-placeholder {
+  position: relative;
+  min-height: 420px;
+  background-color: var(--bm-black);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+  color: var(--bm-white);
+  padding: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--bm-black);
+}
+
+.adrin-home .bm-editorial-placeholder--light {
+  background-color: var(--bm-white);
+  background-image:
+    linear-gradient(to right, rgba(10, 10, 10, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 10, 10, 0.06) 1px, transparent 1px);
+  color: var(--bm-black);
+  border: 1px solid var(--bm-line-dark);
+}
+
+.adrin-home .bm-placeholder-center {
+  margin-block: auto;
+  padding-block: 2rem;
+}
+
+.adrin-home .bm-placeholder-center strong {
+  display: block;
+  font-family: var(--bm-display);
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.adrin-home .bm-placeholder-center span {
+  display: block;
+  font-family: var(--bm-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  opacity: 0.72;
+}
+
+.adrin-home .bm-atelier-narrative {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+}
+
+.adrin-home .bm-atelier-title {
+  font-size: clamp(2.4rem, 4.5vw, 4.2rem);
+  margin: 0.85rem 0 1.5rem;
+}
+
+.adrin-home .bm-atelier-quote {
+  font-size: 1.04rem;
+  line-height: 1.75;
+  color: #2B2B2B;
+  margin: 0 0 2rem;
+}
+
+.adrin-home .bm-atelier-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 1.2rem 0 1.8rem;
+  border-top: 1px solid var(--bm-line-dark);
+  border-bottom: 1px solid var(--bm-line-dark);
+  margin-bottom: 1.8rem;
+}
+
+.adrin-home .bm-atelier-steps div span {
+  display: block;
+  font-family: var(--bm-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: #666666;
+}
+
+.adrin-home .bm-atelier-steps div strong {
+  font-family: var(--bm-display);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.adrin-home .bm-atelier-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.adrin-home .bm-atelier-detail img {
+  width: 100%;
+  flex: 1 1 auto;
+  object-fit: cover;
+  min-height: 360px;
+  border: 1px solid var(--bm-line-dark);
+}
+
+/* ==========================================================================
+   SECTION 07 — ADRIN IN MOTION (YOUR LIFE. YOUR RHYTHM.)
+   ========================================================================== */
+.adrin-home .bm-motion {
+  background: var(--bm-white);
+  color: var(--bm-black);
+  padding-block: clamp(5rem, 9vw, 8.5rem);
+  border-bottom: 1px solid var(--bm-line-dark);
+}
+
+.adrin-home .bm-motion-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.adrin-home .bm-motion-head h2 {
+  font-size: clamp(2.8rem, 5.8vw, 5.4rem);
+  margin-top: 0.7rem;
+}
+
+.adrin-home .bm-motion-head p {
+  max-width: 38ch;
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: #444444;
+}
+
+/* Fashion magazine asymmetric spread */
+.adrin-home .bm-magazine {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.85rem);
+  align-items: stretch;
+}
+
+.adrin-home .bm-mag-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.adrin-home .bm-mag-fig--a {
+  grid-column: span 7;
+}
+
+.adrin-home .bm-mag-fig--b {
+  grid-column: span 5;
+}
+
+.adrin-home .bm-mag-fig--c {
+  grid-column: span 4;
+}
+
+.adrin-home .bm-mag-fig--d {
+  grid-column: span 8;
+}
+
+.adrin-home .bm-mag-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--bm-studio);
+  border: 1px solid var(--bm-line-dark);
+}
+
+.adrin-home .bm-mag-fig--a .bm-mag-frame {
+  aspect-ratio: 16 / 11;
+}
+
+.adrin-home .bm-mag-fig--b .bm-mag-frame {
+  aspect-ratio: 4 / 5;
+}
+
+.adrin-home .bm-mag-fig--c .bm-mag-frame {
+  aspect-ratio: 4 / 5;
+}
+
+.adrin-home .bm-mag-fig--d .bm-mag-frame {
+  aspect-ratio: 16 / 9;
+}
+
+.adrin-home .bm-mag-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.75s var(--bm-ease);
+}
+
+.adrin-home .bm-mag-fig:hover .bm-mag-frame img {
+  transform: scale(1.035);
+}
+
+.adrin-home .bm-mag-fig figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #555555;
+}
+
+/* ==========================================================================
+   SECTION 08 — BRAND MANIFESTO & MONOCHROME HOMEPAGE FOOTER
+   ========================================================================== */
+.adrin-home .bm-manifesto {
+  background: var(--bm-black);
+  color: var(--bm-white);
+  padding-block: clamp(5.5rem, 11vw, 9.5rem) clamp(3.5rem, 6vw, 5.5rem);
+  border-bottom: 1px solid var(--bm-line-light);
+}
+
+.adrin-home .bm-manifesto-title {
+  font-size: clamp(3.4rem, 10vw, 9.2rem);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  color: var(--bm-white);
+  margin: 0 0 2.6rem;
+}
+
+.adrin-home .bm-manifesto-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid var(--bm-line-light);
+}
+
+.adrin-home .bm-manifesto-brand {
+  font-family: var(--bm-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+}
+
+/* Homepage-only Monochrome Footer Styling (Preserves ALL existing footer links & legal info) */
+body.is-adrin-home .site-footer.section-espresso {
+  background: var(--bm-black) !important;
+  color: var(--bm-white);
+  border-top: none;
+  padding-top: 3.5rem;
+}
+
+body.is-adrin-home .site-footer .footer-gt-sub {
+  color: var(--bm-grey) !important;
+  font-family: var(--bm-mono);
+  letter-spacing: 0.22em;
+}
+
+body.is-adrin-home .site-footer h4 {
+  font-family: var(--bm-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--bm-grey);
+}
+
+body.is-adrin-home .site-footer a,
+body.is-adrin-home .site-footer p,
+body.is-adrin-home .site-footer li span {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+body.is-adrin-home .site-footer .footer-giant-mark {
+  font-family: var(--bm-display);
+  color: rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================================================
+   INDEPENDENT MOBILE-FIRST RESPONSIVE COMPOSITIONS (360px - 1024px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .adrin-home .bm-hero-grid {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  /* Independent Vertical Mobile Hero: Visual Stage First (Bag Unobstructed), Typography & CTA Immediately Below */
+  .adrin-home .bm-hero-stage {
+    order: 1;
+    min-height: 52svh;
+    max-height: 540px;
+    border-bottom: 1px solid var(--bm-line-light);
+  }
+
+  .adrin-home .bm-hero-copy {
+    order: 2;
+    border-inline-end: none;
+    padding: 1.75rem 0 2.4rem;
+  }
+
+  .adrin-home .bm-hero-main {
+    padding-block: 1.25rem 1.75rem;
+  }
+
+  .adrin-home .bm-hero-title {
+    font-size: clamp(2.85rem, 12vw, 4.4rem);
+    margin-bottom: 1.15rem;
+  }
+
+  .adrin-home .bm-hero-title .bm-line-indent {
+    padding-inline-start: 1.25rem;
+  }
+
+  .adrin-home .bm-hero-tagline {
+    margin-bottom: 1.5rem;
+    font-size: 0.72rem;
+  }
+
+  /* Section 02: Hero Product Full-Width + Remaining in Crisp 2-Column Grid */
+  .adrin-home .bm-drop-item--hero {
+    grid-column: span 12;
+    grid-row: span 1;
+  }
+
+  .adrin-home .bm-drop-item--hero .bm-drop-media {
+    min-height: 300px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .adrin-home .bm-drop-item--side,
+  .adrin-home .bm-drop-item--row {
+    grid-column: span 6;
+  }
+
+  /* Avoid single orphan card at bottom of 2-col mobile grid when product count is even */
+  .adrin-home .bm-drop-item:last-child:nth-child(even) {
+    grid-column: span 12;
+  }
+
+  /* Section 03: Two Worlds Stacked */
+  .adrin-home .bm-worlds-split {
+    grid-template-columns: 1fr;
+  }
+
+  .adrin-home .bm-world-panel {
+    min-height: auto;
+    padding: 2.2rem 1.5rem;
+  }
+
+  .adrin-home .bm-world-panel--women {
+    border-inline-end: none;
+    border-bottom: 1px solid var(--bm-line-dark);
+  }
+
+  /* Section 04: Material Language */
+  .adrin-home .bm-materials-head {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+
+  .adrin-home .bm-materials-lead {
+    justify-self: start;
+  }
+
+  .adrin-home .bm-materials-gallery {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  .adrin-home .bm-mat-card--offset {
+    margin-top: 0;
+  }
+
+  /* Section 05: Graphic Expression */
+  .adrin-home .bm-graphic-grid {
+    grid-template-columns: 1fr;
+    gap: 2.2rem;
+  }
+
+  /* Section 06: Atelier Stacked */
+  .adrin-home .bm-atelier-triptych {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .adrin-home .bm-editorial-placeholder {
+    min-height: 280px;
+  }
+
+  .adrin-home .bm-atelier-detail img {
+    min-height: 260px;
+    aspect-ratio: 4 / 3;
+  }
+
+  /* Section 07: Magazine Spread */
+  .adrin-home .bm-motion-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .adrin-home .bm-mag-fig--a,
+  .adrin-home .bm-mag-fig--b,
+  .adrin-home .bm-mag-fig--c,
+  .adrin-home .bm-mag-fig--d {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 640px) {
+  .adrin-home .bm-wrap,
+  .adrin-home .bm-hero-grid {
+    width: calc(100% - 2rem);
+  }
+
+  .adrin-home .bm-hero {
+    min-height: auto;
+  }
+
+  .adrin-home .bm-hero-stage {
+    width: 100vw;
+    margin-inline: -1rem;
+    min-height: 46svh;
+  }
+
+  .adrin-home .bm-hero-cta-wrap .bm-cta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .adrin-home .bm-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-bottom: 1.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Mobile 2-Column Compact Info — Keep Names & Prices Crisp, Hide Excess Metadata */
+  .adrin-home .bm-drop-item--side .bm-drop-info,
+  .adrin-home .bm-drop-item--row .bm-drop-info {
+    padding: 0.85rem 0.75rem 1rem;
+  }
+
+  .adrin-home .bm-drop-item--side .bm-drop-title-row,
+  .adrin-home .bm-drop-item--row .bm-drop-title-row {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .adrin-home .bm-drop-item--side .bm-drop-name,
+  .adrin-home .bm-drop-item--row .bm-drop-name {
+    font-size: 0.92rem;
+  }
+
+  .adrin-home .bm-drop-item--side .bm-drop-price,
+  .adrin-home .bm-drop-item--row .bm-drop-price {
+    font-size: 0.8rem;
+  }
+
+  .adrin-home .bm-drop-item--side .bm-drop-desc,
+  .adrin-home .bm-drop-item--row .bm-drop-desc {
+    display: none;
+  }
+
+  .adrin-home .bm-drop-item--side .bm-drop-meta span:last-child,
+  .adrin-home .bm-drop-item--row .bm-drop-meta span:last-child {
+    display: none;
+  }
+
+  .adrin-home .bm-hero-topmeta,
+  .adrin-home .bm-hero-footmeta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+}
+
+/* Strictly respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .adrin-home *,
+  .adrin-home *::before,
+  .adrin-home *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .adrin-home.bm-js-ready .bm-reveal,
+  .adrin-home.bm-js-ready .bm-clip-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}

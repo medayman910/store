@@ -25,32 +25,24 @@ class OrderAntiFakeService
     }
 
     /**
-     * Checks whether phone or IP is on the active blacklist.
-     * Increments blocked_attempts atomically if matched.
+     * Checks whether the customer's phone number is on the active blacklist.
+     * IP blocking is intentionally disabled to avoid blocking innocent buyers on shared Moroccan CGNAT / proxy IPs.
      */
-    public function checkBlacklist(string $rawPhone, ?string $ip): ?BlacklistedEntry
+    public function checkBlacklist(string $rawPhone, ?string $ip = null): ?BlacklistedEntry
     {
         $normalized = $this->normalizePhone($rawPhone);
+        if ($normalized === '') {
+            return null;
+        }
         $suffix = strlen($normalized) >= 9 ? substr($normalized, -9) : $normalized;
 
         $entry = BlacklistedEntry::query()
             ->where('is_active', true)
-            ->where(function ($q) use ($normalized, $suffix, $ip) {
-                if ($normalized !== '') {
-                    $q->where(function ($pq) use ($normalized, $suffix) {
-                        $pq->where('type', 'phone')
-                            ->where(function ($inner) use ($normalized, $suffix) {
-                                $inner->where('value', $normalized);
-                                if (strlen($suffix) === 9) {
-                                    $inner->orWhere('value', 'like', "%{$suffix}");
-                                }
-                            });
-                    });
-                }
-                if (filled($ip)) {
-                    $q->orWhere(function ($iq) use ($ip) {
-                        $iq->where('type', 'ip')->where('value', trim((string) $ip));
-                    });
+            ->where('type', 'phone')
+            ->where(function ($inner) use ($normalized, $suffix) {
+                $inner->where('value', $normalized);
+                if (strlen($suffix) === 9) {
+                    $inner->orWhere('value', 'like', "%{$suffix}");
                 }
             })
             ->first();
@@ -180,16 +172,6 @@ class OrderAntiFakeService
             $flags[] = "✓ Client fidèle ({$history['delivered']} livrée(s))";
         }
 
-        if (filled($ip)) {
-            $ipRecent = Order::where('source_ip', $ip)
-                ->where('created_at', '>=', now()->subDay())
-                ->count();
-            if ($ipRecent >= 3) {
-                $score += 25;
-                $flags[] = "Même IP ({$ipRecent} cmd / 24h)";
-            }
-        }
-
         if (mb_strlen(trim($address)) < 8) {
             $score += 15;
             $flags[] = 'Adresse très courte';
@@ -211,13 +193,13 @@ class OrderAntiFakeService
     }
 
     /**
-     * 1-click Blacklist from Admin Orders or Confirmation Center.
+     * 1-click Blacklist from Admin Orders or Confirmation Center (phone-only, never blocks shared IPs).
      */
     public function blacklistPhone(string $rawPhone, ?string $reason = null, ?string $ip = null): BlacklistedEntry
     {
         $normalized = $this->normalizePhone($rawPhone) ?: trim($rawPhone);
 
-        $entry = BlacklistedEntry::updateOrCreate(
+        return BlacklistedEntry::updateOrCreate(
             ['type' => 'phone', 'value' => $normalized],
             [
                 'reason' => $reason ?: 'Client bloqué depuis ADRIN Admin (Anti-Fake / Retours)',
@@ -225,18 +207,5 @@ class OrderAntiFakeService
                 'created_by' => Auth::id(),
             ]
         );
-
-        if (filled($ip)) {
-            BlacklistedEntry::firstOrCreate(
-                ['type' => 'ip', 'value' => trim($ip)],
-                [
-                    'reason' => "IP associée au numéro {$normalized} (" . ($reason ?: 'Anti-Fake') . ')',
-                    'is_active' => true,
-                    'created_by' => Auth::id(),
-                ]
-            );
-        }
-
-        return $entry;
     }
 }

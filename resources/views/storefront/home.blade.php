@@ -14,23 +14,90 @@
 
 @section('content')
 @php
-    $hasHeroVideo = file_exists(public_path('videos/adrin-hero.mp4'));
-    $womenEditorialPath = file_exists(public_path('images/adrin/editorial/women-campaign.webp'))
-        ? asset('images/adrin/editorial/women-campaign.webp')
-        : asset('images/adrin/bm-motion-seat.webp');
-    $menEditorialPath = file_exists(public_path('images/adrin/editorial/men-campaign.webp'))
-        ? asset('images/adrin/editorial/men-campaign.webp')
-        : asset('images/adrin/gt-04-vector.jpg');
-    $hasWorkshopPhoto = file_exists(public_path('images/adrin/editorial/atelier-workshop.webp'));
-    $hasLifestyleUrban = file_exists(public_path('images/adrin/editorial/lifestyle-urban.webp'));
-    $hasLifestyleStudio = file_exists(public_path('images/adrin/editorial/lifestyle-studio.webp'));
+    $resolveLookImg = static function (?string $path): string {
+        if (! filled($path)) {
+            return asset('images/adrin/bm-motion-cabin.webp');
+        }
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')) {
+            return $path;
+        }
+        if (str_starts_with($path, 'images/')) {
+            return asset($path);
+        }
 
-    $womenCollectionUrl = $collections->firstWhere('slug', 'signature')
-        ? route('collection.index', ['line' => 'signature'])
-        : route('collection.index');
-    $menCollectionUrl = $collections->firstWhere('slug', 'motion')
-        ? route('collection.index', ['line' => 'motion'])
-        : route('collection.index');
+        return asset('storage/' . ltrim($path, '/'));
+    };
+
+    $showLifestyle = isset($lifestyleSection) ? (bool) $lifestyleSection->is_active : true;
+    $lifestyleContent = is_array($lifestyleSection?->content ?? null) ? $lifestyleSection->content : [];
+    $lifestyleEyebrow = trim((string) ($lifestyleContent['eyebrow'] ?? 'LOOKBOOK / 01')) ?: 'LOOKBOOK / 01';
+    $lifestyleHeading = trim((string) ($lifestyleContent['heading'] ?? 'WORN IN MOTION.')) ?: 'WORN IN MOTION.';
+
+    $productsById = $products->keyBy('id');
+    $orderedProducts = $products->values();
+    $lifestyleCards = [];
+
+    foreach (($lifestyleContent['items'] ?? []) as $item) {
+        if (! is_array($item) || empty($item['image']) || ! ($item['is_active'] ?? true)) {
+            continue;
+        }
+        $linkedProduct = ! empty($item['product_id']) ? $productsById->get((int) $item['product_id']) : null;
+        $lifestyleCards[] = [
+            'image' => $resolveLookImg((string) $item['image']),
+            'caption' => trim((string) ($item['caption'] ?? '')),
+            'product_name' => $linkedProduct ? $linkedProduct->localized('name', 'fr') : 'VOIR LA COLLECTION',
+            'product_price' => $linkedProduct ? number_format((float) $linkedProduct->price, 0, ',', ' ') . ' MAD' : null,
+            'url' => $linkedProduct ? route('product.show', $linkedProduct->slug) : route('collection.index'),
+            'is_custom' => true,
+        ];
+    }
+
+    // Smart editorial defaults shown seamlessly until custom Lifestyle photos are uploaded in Admin
+    if ($lifestyleCards === []) {
+        $defaultLooks = [
+            ['image' => 'images/adrin/bm-motion-seat.webp', 'caption' => 'TRANSIT · ROUTE'],
+            ['image' => 'images/adrin/gt-02-grand-tourer.jpg', 'caption' => 'EXECUTIVE · CITY'],
+            ['image' => 'images/adrin/bm-motion-cabin.webp', 'caption' => 'WEEKEND · MOTION'],
+            ['image' => 'images/adrin/gt-04-vector.jpg', 'caption' => 'STUDIO · ACTIVE'],
+        ];
+
+        foreach ($defaultLooks as $i => $def) {
+            $linkedProduct = $orderedProducts->get($i);
+            $lifestyleCards[] = [
+                'image' => asset($def['image']),
+                'caption' => $def['caption'],
+                'product_name' => $linkedProduct ? $linkedProduct->localized('name', 'fr') : 'COLLECTION 01',
+                'product_price' => $linkedProduct ? number_format((float) $linkedProduct->price, 0, ',', ' ') . ' MAD' : null,
+                'url' => $linkedProduct ? route('product.show', $linkedProduct->slug) : route('collection.index'),
+                'is_custom' => false,
+            ];
+        }
+    }
+
+    $lifestyleCount = count($lifestyleCards);
+    $dnaMaterials = [
+        [
+            'code' => '01 / MATTE',
+            'label' => 'MATTE',
+            'note' => 'Grain technique mat · tenue structurée',
+            'image' => asset('images/adrin/bm-macro-matte.webp'),
+            'alt' => 'ADRIN 01 / MATTE — Surface technique grainée et surpiqûres',
+        ],
+        [
+            'code' => '02 / GLOSS',
+            'label' => 'GLOSS',
+            'note' => 'Contraste satiné · finitions métalliques',
+            'image' => asset('images/adrin/bm-macro-gloss.webp'),
+            'alt' => 'ADRIN 02 / GLOSS — Poignées souples et détails métalliques',
+        ],
+        [
+            'code' => '03 / VOLUME',
+            'label' => 'VOLUME',
+            'note' => 'Reliefs sculptés · souplesse maîtrisée',
+            'image' => asset('images/adrin/bm-macro-volume.webp'),
+            'alt' => 'ADRIN 03 / VOLUME — Volumes sculpturaux matelassés',
+        ],
+    ];
 @endphp
 
 <div class="adrin-home" id="adrinHome">
@@ -217,371 +284,131 @@
     </section>
 
     {{-- ==================================================================
-         SECTION 03 — TWO WORLDS. ONE DNA.
+         SECTION 03 — WORN IN MOTION (Smart Shop-the-Look Lifestyle Lookbook)
+         Admin-manageable photos · Mobile horizontal peek swipe · Direct PDP links
          ================================================================== --}}
-    <section class="bm-worlds" id="two-worlds" aria-label="Two Worlds. One DNA.">
-        <div class="bm-worlds-bar">
-            <div class="bm-wrap bm-worlds-bar-inner">
-                <span class="bm-mono">03 // TWO WORLDS. ONE DNA.</span>
-                <span class="bm-mono">LIFESTYLE × PERFORMANCE</span>
-            </div>
-        </div>
-
-        <div class="bm-worlds-split">
-            {{-- Women's Campaign Panel: Bright Architectural Background --}}
-            <a href="{{ $womenCollectionUrl }}" class="bm-world-panel bm-world-panel--women bm-reveal" id="world-women">
-                <div class="bm-world-top bm-mono">
-                    <span>01 / FEMME · LIFESTYLE</span>
-                    <span>COLLECTION 01</span>
-                </div>
-
-                <div class="bm-world-visual" data-editorial-slot="women-campaign">
-                    <img
-                        src="{{ $womenEditorialPath }}"
-                        alt="ADRIN Femme — Life In Motion"
-                        class="bm-img-mono"
-                        loading="lazy"
-                        decoding="async"
-                        data-bm-parallax
-                    />
-                </div>
-
-                <div class="bm-world-bottom">
-                    <div>
-                        <h2 class="bm-display bm-world-title">LIFE IN<br />MOTION.</h2>
-                        <p class="bm-world-sub">Fashion. Daily life. Sport.</p>
-                    </div>
-                    <span class="bm-world-arrow" aria-hidden="true">→</span>
-                </div>
-            </a>
-
-            {{-- Men's Campaign Panel: Dark Industrial Background --}}
-            <a href="{{ $menCollectionUrl }}" class="bm-world-panel bm-world-panel--men bm-reveal" id="world-men">
-                <div class="bm-world-top bm-mono">
-                    <span>02 / HOMME · ATHLETIC</span>
-                    <span>COLLECTION 01</span>
-                </div>
-
-                <div class="bm-world-visual" data-editorial-slot="men-campaign">
-                    <img
-                        src="{{ $menEditorialPath }}"
-                        alt="ADRIN Homme — Built For Sport"
-                        class="bm-img-mono"
-                        loading="lazy"
-                        decoding="async"
-                        data-bm-parallax
-                    />
-                </div>
-
-                <div class="bm-world-bottom">
-                    <div>
-                        <h2 class="bm-display bm-world-title">BUILT FOR<br />SPORT.</h2>
-                        <p class="bm-world-sub">Athletic energy. Contemporary style.</p>
-                    </div>
-                    <span class="bm-world-arrow" aria-hidden="true">→</span>
-                </div>
-            </a>
-        </div>
-    </section>
-
-    {{-- ==================================================================
-         SECTION 04 — THE MATERIAL LANGUAGE (NOT JUST BLACK.)
-         ================================================================== --}}
-    <section class="bm-materials" id="materials" aria-labelledby="bmMaterialsTitle">
+    @if($showLifestyle && $lifestyleCount > 0)
+    <section class="bm-lifestyle" id="lifestyle" aria-labelledby="bmLifestyleTitle">
         <div class="bm-wrap">
-            <div class="bm-materials-head bm-reveal">
+            <header class="bm-life-head bm-reveal">
                 <div>
-                    <span class="bm-mono">04 // THE MATERIAL LANGUAGE</span>
-                    <h2 class="bm-display" id="bmMaterialsTitle">NOT JUST<br />BLACK.</h2>
+                    <span class="bm-mono">{{ $lifestyleEyebrow }}</span>
+                    <h2 class="bm-display" id="bmLifestyleTitle">{{ $lifestyleHeading }}</h2>
                 </div>
-                <p class="bm-materials-lead">
-                    Le noir chez ADRIN n’est jamais plat. Il se lit par le dialogue entre surfaces mates,
-                    éclats maîtrisés et volumes souples façonnés pour capter la lumière en mouvement.
-                </p>
-            </div>
-
-            <div class="bm-materials-gallery">
-                <article class="bm-mat-card bm-reveal">
-                    <div class="bm-mat-frame">
-                        <img
-                            src="{{ asset('images/adrin/bm-macro-matte.webp') }}"
-                            alt="ADRIN 01 / MATTE — Surface technique grainée et surpiqûres"
-                            loading="lazy"
-                            decoding="async"
-                        />
-                    </div>
-                    <div class="bm-mat-caption">
-                        <span class="bm-mono bm-mat-code">01 / MATTE</span>
-                        <p>Matière technique grain fin, absorption lumineuse franche et piqûres précises.</p>
-                    </div>
-                </article>
-
-                <article class="bm-mat-card bm-mat-card--offset bm-reveal">
-                    <div class="bm-mat-frame">
-                        <img
-                            src="{{ asset('images/adrin/bm-macro-gloss.webp') }}"
-                            alt="ADRIN 02 / GLOSS — Poignées souples et détails métalliques"
-                            loading="lazy"
-                            decoding="async"
-                        />
-                    </div>
-                    <div class="bm-mat-caption">
-                        <span class="bm-mono bm-mat-code">02 / GLOSS</span>
-                        <p>Contraste satiné des poignées roulées, glissières métalliques et arêtes soulignées.</p>
-                    </div>
-                </article>
-
-                <article class="bm-mat-card bm-reveal">
-                    <div class="bm-mat-frame">
-                        <img
-                            src="{{ asset('images/adrin/bm-macro-volume.webp') }}"
-                            alt="ADRIN 03 / SOFT VOLUME — Volumes sculpturaux matelassés"
-                            loading="lazy"
-                            decoding="async"
-                        />
-                    </div>
-                    <div class="bm-mat-caption">
-                        <span class="bm-mono bm-mat-code">03 / SOFT VOLUME</span>
-                        <p>Reliefs rembourrés, courbes organiques et tenue architecturale sans rigidité.</p>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    {{-- ==================================================================
-         SECTION 05 — GRAPHIC EXPRESSION (TYPE AS ART.)
-         ================================================================== --}}
-    <section class="bm-graphic" id="graphic-expression" aria-labelledby="bmGraphicTitle">
-        <div class="bm-graphic-bgletters" aria-hidden="true">
-            <span>A</span><span>D</span><span>R</span><span>I</span><span>N</span>
-        </div>
-
-        <div class="bm-wrap bm-graphic-grid">
-            <div class="bm-reveal">
-                <span class="bm-mono">05 // GRAPHIC EXPRESSION</span>
-                <h2 class="bm-display bm-graphic-title" id="bmGraphicTitle">TYPE<br />AS ART.</h2>
-                <p class="bm-graphic-text">
-                    Chez ADRIN, la typographie ne décore pas l’objet : elle dialogue avec la surface noire,
-                    structure l’espace et inscrit chaque création dans un langage graphique contemporain.
-                </p>
-                <span class="bm-mono bm-concept-tag">CONCEPT ÉDITORIAL · ÉDITION GRAPHIQUE — ARCHIVE</span>
-            </div>
-
-            <div class="bm-graphic-plate-wrap bm-reveal">
-                <img
-                    src="{{ asset('images/adrin/bm-graphic-plate.webp') }}"
-                    alt="ADRIN — Type As Art · Étude graphique monochrome"
-                    loading="lazy"
-                    decoding="async"
-                />
-                <div class="bm-graphic-plate-foot bm-mono">
-                    <span>STUDY 05 / MONOCHROME SURFACE</span>
-                    <span>ADRIN STUDIO · MAROC</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- ==================================================================
-         SECTION 06 — THE ADRIN ATELIER (MADE HERE. MADE DIFFERENT.)
-         ================================================================== --}}
-    <section class="bm-atelier" id="atelier" aria-labelledby="bmAtelierTitle">
-        <div class="bm-wrap bm-atelier-triptych">
-            {{-- Part 1: Authentic Workshop Imagery (Auto-loads real photo if placed; explicit placeholder otherwise) --}}
-            <div class="bm-reveal" data-editorial-slot="atelier-workshop">
-                @if($hasWorkshopPhoto)
-                    <div class="bm-atelier-detail" style="height:100%;">
-                        <img
-                            src="{{ asset('images/adrin/editorial/atelier-workshop.webp') }}"
-                            alt="Atelier ADRIN Maroc — Confection et assemblage"
-                            class="bm-img-mono"
-                            loading="lazy"
-                            decoding="async"
-                        />
-                        <span class="bm-mono">ATELIER ADRIN · MAROC</span>
-                    </div>
-                @else
-                    <div class="bm-editorial-placeholder" role="img" aria-label="Emplacement photo atelier ADRIN Maroc">
-                        <span class="bm-mono">SLOT ÉDITORIAL / ATELIER</span>
-                        <div class="bm-placeholder-center">
-                            <strong>ATELIER ADRIN · MAROC</strong>
-                            <span>PHOTOGRAPHIE AUTHENTIQUE D’ATELIER À INTÉGRER</span>
-                            <span>/public/images/adrin/editorial/atelier-workshop.webp</span>
-                        </div>
-                        <span class="bm-mono">COUPE · PIQUAGE · ASSEMBLAGE</span>
-                    </div>
-                @endif
-            </div>
-
-            {{-- Part 2: Typographic Narrative --}}
-            <div class="bm-atelier-narrative bm-reveal">
-                <div>
-                    <span class="bm-mono">06 // THE ADRIN ATELIER</span>
-                    <h2 class="bm-display bm-atelier-title" id="bmAtelierTitle">MADE HERE.<br />MADE DIFFERENT.</h2>
-                    <p class="bm-atelier-quote">
-                        « Pensé et fabriqué au Maroc. Chaque création ADRIN traduit notre recherche
-                        d'équilibre entre design, mouvement et fonctionnalité. »
-                    </p>
-                </div>
-
-                <div>
-                    <div class="bm-atelier-steps">
-                        <div>
-                            <span>01</span>
-                            <strong>Coupe</strong>
-                        </div>
-                        <div>
-                            <span>02</span>
-                            <strong>Assemblage</strong>
-                        </div>
-                        <div>
-                            <span>03</span>
-                            <strong>Finition</strong>
-                        </div>
-                    </div>
-
-                    <a href="{{ route('legal.imprint') }}" class="bm-cta bm-cta-dark">
-                        <span>DÉCOUVRIR NOTRE ATELIER</span>
-                        <span class="bm-arrow" aria-hidden="true">→</span>
+                <div class="bm-life-head-meta">
+                    <span class="bm-mono bm-life-counter" data-life-counter>01 / {{ str_pad((string) $lifestyleCount, 2, '0', STR_PAD_LEFT) }}</span>
+                    <a href="{{ route('collection.index') }}" class="bm-head-link bm-life-all">
+                        COLLECTION 01 →
                     </a>
                 </div>
-            </div>
-
-            {{-- Part 3: Close-up Craftsmanship Detail --}}
-            <div class="bm-atelier-detail bm-reveal">
-                <img
-                    src="{{ asset('images/adrin/bm-macro-gloss.webp') }}"
-                    alt="Détail de confection et surpiqûre ADRIN"
-                    loading="lazy"
-                    decoding="async"
-                />
-                <span class="bm-mono">DETAIL // FINITION &amp; SURPIQÛRE</span>
-            </div>
-        </div>
-    </section>
-
-    {{-- ==================================================================
-         SECTION 07 — ADRIN IN MOTION (YOUR LIFE. YOUR RHYTHM.)
-         ================================================================== --}}
-    <section class="bm-motion" id="in-motion" aria-labelledby="bmMotionTitle">
-        <div class="bm-wrap">
-            <header class="bm-motion-head bm-reveal">
-                <div>
-                    <span class="bm-mono">07 // ADRIN IN MOTION</span>
-                    <h2 class="bm-display" id="bmMotionTitle">YOUR LIFE.<br />YOUR RHYTHM.</h2>
-                </div>
-                <p>
-                    Architecture urbaine, studios contemporains, rythme quotidien et échappées courtes :
-                    une allure noire pensée pour accompagner chaque cadence au Maroc.
-                </p>
             </header>
 
-            <div class="bm-magazine">
-                <figure class="bm-mag-fig bm-mag-fig--a bm-reveal">
-                    <div class="bm-mag-frame">
-                        <img
-                            src="{{ asset('images/adrin/bm-motion-cabin.webp') }}"
-                            alt="ADRIN en déplacement — Silhouettes en mouvement"
-                            loading="lazy"
-                            decoding="async"
-                            data-bm-parallax
-                        />
-                    </div>
-                    <figcaption class="bm-mono">
-                        <span>01 / ROUTE &amp; TRANSIT</span>
-                        <span>COLLECTION 01</span>
-                    </figcaption>
-                </figure>
-
-                <figure class="bm-mag-fig bm-mag-fig--b bm-reveal" data-editorial-slot="lifestyle-urban">
-                    @if($hasLifestyleUrban)
-                        <div class="bm-mag-frame">
+            <div class="bm-life-track bm-life-track--cols-{{ min(4, max(2, $lifestyleCount)) }}" data-life-track>
+                @foreach($lifestyleCards as $lookIdx => $look)
+                    <article class="bm-life-card bm-reveal">
+                        <a href="{{ $look['url'] }}" class="bm-life-media" aria-label="{{ $look['product_name'] }}">
                             <img
-                                src="{{ asset('images/adrin/editorial/lifestyle-urban.webp') }}"
-                                alt="ADRIN — Campagne urbaine Maroc"
-                                class="bm-img-mono"
+                                src="{{ $look['image'] }}"
+                                alt="{{ $look['caption'] ? $look['caption'] . ' — ' . $look['product_name'] : $look['product_name'] }}"
+                                class="{{ $look['is_custom'] ? '' : 'bm-img-mono' }}"
                                 loading="lazy"
                                 decoding="async"
                             />
-                        </div>
-                    @else
-                        <div class="bm-editorial-placeholder bm-editorial-placeholder--light" style="min-height:100%;">
-                            <span class="bm-mono">EDITORIAL SLOT 01</span>
-                            <div class="bm-placeholder-center">
-                                <strong>URBAN ARCHITECTURE · MAROC</strong>
-                                <span>CAMPAGNE LIFESTYLE À INTÉGRER</span>
-                                <span>/public/images/adrin/editorial/lifestyle-urban.webp</span>
-                            </div>
-                            <span class="bm-mono">CASABLANCA / RABAT</span>
-                        </div>
-                    @endif
-                    <figcaption class="bm-mono">
-                        <span>02 / ARCHITECTURE URBAINE</span>
-                        <span>MAROC</span>
-                    </figcaption>
-                </figure>
+                        </a>
 
-                <figure class="bm-mag-fig bm-mag-fig--c bm-reveal" data-editorial-slot="lifestyle-studio">
-                    @if($hasLifestyleStudio)
-                        <div class="bm-mag-frame">
-                            <img
-                                src="{{ asset('images/adrin/editorial/lifestyle-studio.webp') }}"
-                                alt="ADRIN — Studio et mouvement contemporain"
-                                class="bm-img-mono"
-                                loading="lazy"
-                                decoding="async"
-                            />
-                        </div>
-                    @else
-                        <div class="bm-editorial-placeholder" style="min-height:100%;">
-                            <span class="bm-mono">EDITORIAL SLOT 02</span>
-                            <div class="bm-placeholder-center">
-                                <strong>STUDIO &amp; MOVEMENT</strong>
-                                <span>CAMPAGNE PORTÉE À INTÉGRER</span>
-                                <span>/public/images/adrin/editorial/lifestyle-studio.webp</span>
+                        <a href="{{ $look['url'] }}" class="bm-life-bar">
+                            <div class="bm-life-bar-info">
+                                @if($look['caption'] !== '')
+                                    <span class="bm-mono bm-life-tag">{{ $look['caption'] }}</span>
+                                @endif
+                                <span class="bm-life-product">
+                                    <strong>{{ $look['product_name'] }}</strong>
+                                    @if($look['product_price'])
+                                        <span class="bm-life-price">{{ $look['product_price'] }}</span>
+                                    @endif
+                                </span>
                             </div>
-                            <span class="bm-mono">BLACK ACTIVE LUXURY</span>
-                        </div>
-                    @endif
-                    <figcaption class="bm-mono">
-                        <span>03 / STUDIO &amp; SPORT</span>
-                        <span>BLACK ACTIVE</span>
-                    </figcaption>
-                </figure>
-
-                <figure class="bm-mag-fig bm-mag-fig--d bm-reveal">
-                    <div class="bm-mag-frame">
-                        <img
-                            src="{{ asset('images/adrin/gt-collection-001.jpg') }}"
-                            alt="ADRIN — Vue d’ensemble Collection 01"
-                            class="bm-img-mono"
-                            loading="lazy"
-                            decoding="async"
-                        />
-                    </div>
-                    <figcaption class="bm-mono">
-                        <span>04 / ARCHIVE STUDIO · 06 SILHOUETTES</span>
-                        <span>DESIGNED IN MOROCCO</span>
-                    </figcaption>
-                </figure>
+                            <span class="bm-life-go" aria-hidden="true">↗</span>
+                        </a>
+                    </article>
+                @endforeach
             </div>
         </div>
     </section>
+    @endif
 
     {{-- ==================================================================
-         SECTION 08 — BRAND MANIFESTO (Flows Directly Into Existing Footer)
+         SECTION 04 — BRAND DNA & INTERACTIVE MATERIALS (NOT JUST BLACK.)
+         Compact Brand Story + Interactive 3-Tab Material Switcher + Closing Bar
          ================================================================== --}}
-    <section class="bm-manifesto" id="manifesto" aria-label="ADRIN Manifesto">
+    <section class="bm-dna" id="materials" aria-labelledby="bmDnaTitle" data-dna-switcher>
+        <span id="atelier" class="bm-anchor-pin" aria-hidden="true"></span>
         <div class="bm-wrap">
-            <h2 class="bm-display bm-manifesto-title bm-reveal">
-                MOVE YOUR<br />OWN WAY.
-            </h2>
+            <div class="bm-dna-grid">
+                <div class="bm-dna-copy bm-reveal">
+                    <span class="bm-mono bm-dna-kicker">MADE IN MOROCCO · BRAND DNA</span>
+                    <h2 class="bm-display bm-dna-title" id="bmDnaTitle">NOT JUST<br />BLACK.</h2>
+                    <p class="bm-dna-lead">
+                        Pensé et fabriqué au Maroc — entre allure contemporaine, mouvement et matières sculpturales.
+                    </p>
 
-            <div class="bm-manifesto-bar bm-reveal">
-                <span class="bm-manifesto-brand">ADRIN</span>
-                <span class="bm-mono">FASHION. FUNCTION. FREEDOM.</span>
-                <span class="bm-mono">BLACK ACTIVE LUXURY · MAROC</span>
+                    <div class="bm-dna-tabs" role="tablist" aria-label="Matières ADRIN">
+                        @foreach($dnaMaterials as $mIdx => $mat)
+                            <button
+                                type="button"
+                                class="bm-dna-tab {{ $mIdx === 0 ? 'is-active' : '' }}"
+                                role="tab"
+                                id="bmDnaTab{{ $mIdx }}"
+                                aria-selected="{{ $mIdx === 0 ? 'true' : 'false' }}"
+                                aria-controls="bmDnaSlide{{ $mIdx }}"
+                                data-dna-tab="{{ $mIdx }}"
+                                data-dna-code="{{ $mat['code'] }}"
+                            >
+                                <span class="bm-dna-tab-top">
+                                    <span class="bm-mono">{{ $mat['code'] }}</span>
+                                    <span class="bm-dna-tab-arrow" aria-hidden="true">→</span>
+                                </span>
+                                <span class="bm-dna-tab-note">{{ $mat['note'] }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="bm-dna-visual bm-reveal">
+                    <div class="bm-dna-stage">
+                        @foreach($dnaMaterials as $mIdx => $mat)
+                            <div
+                                class="bm-dna-slide {{ $mIdx === 0 ? 'is-active' : '' }}"
+                                id="bmDnaSlide{{ $mIdx }}"
+                                role="tabpanel"
+                                aria-labelledby="bmDnaTab{{ $mIdx }}"
+                                data-dna-slide="{{ $mIdx }}"
+                            >
+                                <img
+                                    src="{{ $mat['image'] }}"
+                                    alt="{{ $mat['alt'] }}"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="bm-dna-stage-foot bm-mono">
+                        <span data-dna-caption>{{ $dnaMaterials[0]['code'] }}</span>
+                        <span>ADRIN ATELIER · MAROC</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bm-dna-signoff bm-reveal">
+                <div class="bm-dna-signoff-left">
+                    <span class="bm-display bm-dna-motto">MOVE YOUR OWN WAY.</span>
+                    <span class="bm-mono bm-dna-pillars">FASHION · FUNCTION · FREEDOM</span>
+                </div>
+                <a href="{{ route('collection.index') }}" class="bm-cta bm-cta-light">
+                    <span>VOIR LA COLLECTION</span>
+                    <span class="bm-arrow" aria-hidden="true">→</span>
+                </a>
             </div>
         </div>
     </section>

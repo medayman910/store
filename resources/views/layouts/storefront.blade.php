@@ -170,9 +170,8 @@
                 <nav class="desktop-nav" aria-label="Navigation principale">
                     @if(request()->routeIs('home'))
                         <a href="#the-black-drop" class="nav-item">Collection</a>
-                        <a href="#world-women" class="nav-item">Femme</a>
-                        <a href="#world-men" class="nav-item">Homme</a>
-                        <a href="#atelier" class="nav-item">Atelier</a>
+                        <a href="#lifestyle" class="nav-item">Lookbook</a>
+                        <a href="#materials" class="nav-item">Matières &amp; ADN</a>
                     @else
                         <a href="{{ route('collection.index') }}" class="nav-item">{{ $isRtl ? 'المجموعات' : 'Collections' }}</a>
                         <a href="{{ route('collection.index', ['line' => 'new']) }}" class="nav-item">{{ $isRtl ? 'وصلنا حديثاً' : 'Nouveautés' }}</a>

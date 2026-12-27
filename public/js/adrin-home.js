@@ -189,4 +189,72 @@
       { passive: true }
     );
   });
+
+  // 6. WORN IN MOTION — Lifestyle Mobile Peek Carousel Counter Sync
+  const lifeTrack = root.querySelector("[data-life-track]");
+  const lifeCounter = root.querySelector("[data-life-counter]");
+  if (lifeTrack && lifeCounter) {
+    const cards = Array.from(lifeTrack.children);
+    const totalStr = String(cards.length).padStart(2, "0");
+    let lifeRaf = false;
+
+    const syncLifeCounter = () => {
+      lifeRaf = false;
+      if (cards.length === 0) return;
+      const cardW = cards[0].getBoundingClientRect().width || 1;
+      const idx = Math.max(0, Math.min(cards.length - 1, Math.round(lifeTrack.scrollLeft / cardW)));
+      lifeCounter.textContent = `${String(idx + 1).padStart(2, "0")} / ${totalStr}`;
+    };
+
+    lifeTrack.addEventListener(
+      "scroll",
+      () => {
+        if (!lifeRaf) {
+          lifeRaf = true;
+          requestAnimationFrame(syncLifeCounter);
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  // 7. BRAND DNA — Interactive 3-Tab Material Switcher (Matte / Gloss / Volume)
+  root.querySelectorAll("[data-dna-switcher]").forEach((section) => {
+    const tabs = Array.from(section.querySelectorAll("[data-dna-tab]"));
+    const slides = Array.from(section.querySelectorAll("[data-dna-slide]"));
+    const caption = section.querySelector("[data-dna-caption]");
+    if (tabs.length === 0 || slides.length === 0) return;
+
+    const activate = (index) => {
+      const safeIdx = ((index % tabs.length) + tabs.length) % tabs.length;
+      tabs.forEach((tab, i) => {
+        const active = i === safeIdx;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        if (active && caption) {
+          caption.textContent = tab.getAttribute("data-dna-code") || "";
+        }
+      });
+      slides.forEach((slide, i) => {
+        slide.classList.toggle("is-active", i === safeIdx);
+      });
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => activate(idx));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+          e.preventDefault();
+          const next = (idx + 1) % tabs.length;
+          activate(next);
+          tabs[next].focus();
+        } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const prev = (idx - 1 + tabs.length) % tabs.length;
+          activate(prev);
+          tabs[prev].focus();
+        }
+      });
+    });
+  });
 })();

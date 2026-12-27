@@ -27,6 +27,7 @@ class StorefrontController extends Controller
                 'announcement' => HomepageSection::getBlock('announcement'),
                 'hero' => HomepageSection::getBlock('hero_slides'),
                 'atelier' => HomepageSection::getBlock('atelier'),
+                'lifestyleSection' => HomepageSection::where('key', 'lifestyle_looks')->first(),
                 'approvedReviews' => Review::where('is_approved', true)->latest()->take(6)->get(),
             ];
         });

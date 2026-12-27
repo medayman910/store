@@ -23,6 +23,7 @@ Route::get('/sitemap.xml', [StorefrontController::class, 'sitemap'])->name('site
 
 // Storefront AJAX / Cart / COD Checkout endpoints (no IP throttle to prevent shared-IP 429 Too Many Attempts)
 Route::prefix('api/store')->group(function () {
+    Route::get('/csrf', [CartController::class, 'csrfToken'])->name('store.csrf');
     Route::get('/search', [StorefrontController::class, 'searchApi'])->name('store.search');
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');

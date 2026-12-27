@@ -21,6 +21,12 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
+        // Never allow Hostinger LiteSpeed edge cache to cache dynamic HTML carrying per-session CSRF tokens
+        $contentType = (string) $response->headers->get('Content-Type', '');
+        if ($request->isMethod('GET') && ($contentType === '' || str_contains($contentType, 'text/html'))) {
+            $response->headers->set('X-LiteSpeed-Cache-Control', 'no-cache');
+        }
+
         return $response;
     }
 }

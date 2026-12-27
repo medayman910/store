@@ -46,19 +46,67 @@
     setTimeout(() => el.remove(), 3000);
   }
 
-  async function api(url, method = "GET", body = null) {
+  function readXsrfCookie() {
+    try {
+      const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+      return m ? decodeURIComponent(m[1]) : "";
+    } catch {
+      return "";
+    }
+  }
+
+  async function refreshCsrfToken() {
+    const csrfUrl = cfg.routes?.csrf || "/api/store/csrf";
+    const res = await fetch(csrfUrl, {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { "Accept": "application/json" }
+    });
+    if (!res.ok) return "";
+    const data = await res.json().catch(() => ({}));
+    if (data && data.token) {
+      cfg.csrf = data.token;
+      const meta = document.querySelector('meta[name="csrf-token"]');
+      if (meta) meta.setAttribute("content", data.token);
+      return data.token;
+    }
+    return "";
+  }
+
+  // Silently renew CSRF when restored from mobile/Safari bfcache (Instagram/FB in-app browser)
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      refreshCsrfToken().catch(() => {});
+    }
+  });
+
+  async function api(url, method = "GET", body = null, retried = false) {
+    const xsrf = readXsrfCookie();
+    const token = cfg.csrf || document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
     const opts = {
       method,
+      credentials: "same-origin",
       headers: {
         "Accept": "application/json",
-        "X-CSRF-TOKEN": cfg.csrf
+        "X-Requested-With": "XMLHttpRequest",
+        "X-CSRF-TOKEN": token
       }
     };
+    if (xsrf) {
+      opts.headers["X-XSRF-TOKEN"] = xsrf;
+    }
     if (body !== null) {
       opts.headers["Content-Type"] = "application/json";
       opts.body = JSON.stringify(body);
     }
     const res = await fetch(url, opts);
+    if (res.status === 419 && !retried) {
+      const fresh = await refreshCsrfToken().catch(() => "");
+      if (fresh) {
+        return api(url, method, body, true);
+      }
+    }
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(json.message || "Erreur réseau");
     return json;

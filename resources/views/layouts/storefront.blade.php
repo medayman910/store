@@ -113,6 +113,7 @@
         locale: @json($locale),
         csrf: @json(csrf_token()),
         routes: {
+          csrf: @json(route('store.csrf')),
           cart: @json(route('cart.index')),
           cartAdd: @json(route('cart.add')),
           cartUpdate: @json(route('cart.update')),

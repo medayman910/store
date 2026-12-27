@@ -23,6 +23,15 @@ class CartController extends Controller
         private readonly OrderNotificationService $notifier,
     ) {}
 
+    public function csrfToken(): JsonResponse
+    {
+        return response()
+            ->json(['token' => csrf_token()])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache')
+            ->header('X-LiteSpeed-Cache-Control', 'no-cache');
+    }
+
     public function index(): JsonResponse
     {
         return response()->json($this->cart->summary());

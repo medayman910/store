@@ -71,4 +71,16 @@ class StorePerformanceAndCacheTest extends TestCase
         $this->assertTrue(Cache::has(StoreCacheService::KEY_COLLECTIONS));
         $this->assertTrue(Cache::has(StoreCacheService::KEY_COLORS));
     }
+
+    public function test_csrf_refresh_endpoint_returns_uncached_token_and_html_disables_litespeed_cache(): void
+    {
+        $this->get('/api/store/csrf')
+            ->assertOk()
+            ->assertJsonStructure(['token'])
+            ->assertHeader('X-LiteSpeed-Cache-Control', 'no-cache');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertHeader('X-LiteSpeed-Cache-Control', 'no-cache');
+    }
 }

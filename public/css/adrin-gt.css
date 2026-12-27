@@ -5,26 +5,26 @@
    ========================================================================== */
 
 :root {
-  --espresso: #0A0B0D;
-  --ivory: #F7F6F3;
-  --taupe: #8A8D93;
-  --sand: #ECEAE4;
-  --charcoal: #111214;
-  --champagne: #B85032;
+  --espresso: #0A0A0A;
+  --ivory: #FFFFFF;
+  --taupe: #52525B;
+  --sand: #F4F4F5;
+  --charcoal: #0A0A0A;
+  --champagne: #18181B;
 
-  --gt-carbon: #0A0B0D;
-  --gt-tarmac: #131519;
-  --gt-steel: #1D2026;
-  --gt-titanium: #8E939B;
-  --gt-silver: #D5D7DB;
-  --gt-alabaster: #F7F6F3;
-  --gt-stone: #ECEAE4;
-  --gt-copper: #B85032;
-  --gt-copper-soft: #D06C4E;
+  --gt-carbon: #0A0A0A;
+  --gt-tarmac: #141416;
+  --gt-steel: #27272A;
+  --gt-titanium: #A1A1AA;
+  --gt-silver: #D4D4D8;
+  --gt-alabaster: #FFFFFF;
+  --gt-stone: #F4F4F5;
+  --gt-copper: #18181B;
+  --gt-copper-soft: #A1A1AA;
 
-  --espresso-soft: rgba(17, 18, 20, 0.66);
-  --border-dark: rgba(17, 18, 20, 0.12);
-  --border-light: rgba(255, 255, 255, 0.12);
+  --espresso-soft: #52525B;
+  --border-dark: #E4E4E7;
+  --border-light: rgba(255, 255, 255, 0.14);
 }
 
 /* Remove vintage sepia filter for cool automotive studio contrast */
@@ -42,8 +42,8 @@
   font-size: 0.68rem;
 }
 .announcement-bar .sep {
-  color: var(--gt-copper);
-  opacity: 0.95;
+  color: var(--gt-titanium);
+  opacity: 0.75;
 }
 
 /* --- Header: Architectural Glass & Obsidian --- */
@@ -109,9 +109,9 @@
   border: 1px solid #FFFFFF;
 }
 .btn-ivory-solid:hover {
-  background: var(--gt-copper);
-  border-color: var(--gt-copper);
-  color: #FFFFFF;
+  background: var(--gt-silver);
+  border-color: var(--gt-silver);
+  color: var(--gt-carbon);
 }
 .btn-espresso {
   background: var(--gt-carbon);
@@ -119,8 +119,8 @@
   border: 1px solid var(--gt-carbon);
 }
 .btn-espresso:hover {
-  background: var(--gt-copper);
-  border-color: var(--gt-copper);
+  background: var(--gt-steel);
+  border-color: var(--gt-steel);
   color: #FFFFFF;
 }
 
@@ -579,5 +579,293 @@
   .gt-emblem-sub {
     font-size: 0.58rem;
     letter-spacing: 0.2em;
+  }
+}
+
+/* ==========================================================================
+   UI/UX PRO MAX — GLOBAL MONOCHROME DNA, ACCESSIBILITY & CONVERSION POLISH
+   Unifies COD Modal, Bag Drawer, Search Modal, Collection Page & Footer
+   Zero stray orange · WCAG AA contrast (>= 4.5:1) · Visible :focus-visible
+   ========================================================================== */
+
+/* 1. Critical Keyboard Accessibility: Crisp High-Contrast Focus Rings */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #0A0A0A;
+  outline-offset: 2px;
+}
+
+.section-espresso a:focus-visible,
+.section-espresso button:focus-visible,
+.site-footer a:focus-visible,
+.site-footer button:focus-visible,
+.cod-v2-head button:focus-visible,
+.bm-dna button:focus-visible,
+.bm-dna a:focus-visible,
+.bm-khero a:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+/* 2. Global Header, Footer & Interactive Cursor Consistency */
+button,
+[role="button"],
+a,
+summary,
+select {
+  cursor: pointer;
+}
+
+.site-header.solid {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #E4E4E7;
+}
+
+.site-footer .footer-gt-sub {
+  color: #A1A1AA !important;
+  letter-spacing: 0.2em;
+}
+
+.site-footer a:hover {
+  color: #FFFFFF;
+}
+
+/* 3. Upgraded Monochrome COD Checkout Modal (#codModal) */
+.cod-surface.cod-v2 {
+  background: #FFFFFF;
+  border-radius: 0;
+  border: 1px solid #0A0A0A;
+}
+
+.cod-v2-head {
+  background: #0A0A0A;
+  color: #FFFFFF;
+}
+
+.cod-v2-kicker {
+  color: #D4D4D8;
+}
+
+.cod-v2-dot {
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+}
+
+.cod-trust-bar {
+  background: #F4F4F5;
+  border-bottom: 1px solid #E4E4E7;
+  color: #18181B;
+}
+
+.cod-trust-chip svg {
+  color: #0A0A0A;
+}
+
+.cod-shipping-notice {
+  background: #F4F4F5;
+  border: 1px solid #E4E4E7;
+  border-radius: 0;
+  color: #18181B;
+}
+
+.cod-shipping-notice.is-free {
+  background: #F4F4F5;
+  border-color: #0A0A0A;
+}
+
+.cod-shipping-badge {
+  border-radius: 0;
+  background: #18181B;
+  color: #FFFFFF;
+}
+
+.cod-shipping-badge.is-free {
+  background: #0A0A0A;
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+.is-free-text {
+  color: #0A0A0A !important;
+  font-weight: 800 !important;
+}
+
+.cod-field-label {
+  color: #18181B;
+}
+
+.cod-field-label em {
+  color: #0A0A0A;
+}
+
+.cod-input-ico {
+  color: #52525B;
+}
+
+.cod-v2-form input {
+  border: 1.5px solid #D4D4D8;
+  border-radius: 0;
+  background: #FFFFFF;
+  color: #0A0A0A;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cod-v2-form input::placeholder {
+  color: #71717A;
+}
+
+.cod-v2-form input:focus,
+.cod-v2-form input:focus-visible {
+  outline: none;
+  border-color: #0A0A0A;
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.12);
+}
+
+.cod-input-wrap:focus-within .cod-input-ico {
+  color: #0A0A0A;
+}
+
+.cod-notes-toggle {
+  color: #52525B;
+}
+
+.cod-notes-toggle:hover {
+  color: #0A0A0A;
+}
+
+.cod-v2-recap {
+  background: #F4F4F5;
+  border: 1px solid #E4E4E7;
+  border-radius: 0;
+  color: #18181B;
+}
+
+.cod-discount-row {
+  color: #0A0A0A;
+  font-weight: 700;
+}
+
+.recap-line[hidden],
+.bag-summary-row[hidden],
+.cod-error-box[hidden] {
+  display: none !important;
+}
+
+.cod-v2-submit {
+  border-radius: 0;
+  background: #0A0A0A;
+  color: #FFFFFF;
+  border: 1px solid #0A0A0A;
+  box-shadow: 0 10px 24px rgba(10, 10, 10, 0.18);
+  transition: background-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+.cod-v2-submit:hover:not(:disabled) {
+  background: #27272A;
+  border-color: #27272A;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(10, 10, 10, 0.24);
+}
+
+.cod-security-foot {
+  color: #52525B;
+}
+
+@media (max-width: 640px) {
+  .cod-surface.cod-v2 {
+    border-radius: 0;
+  }
+}
+
+/* 4. Monochrome Bag Drawer, Collection Page & Product Cards */
+.bag-drawer {
+  background: #FFFFFF;
+  color: #0A0A0A;
+}
+
+.bag-discount-row {
+  color: #0A0A0A;
+  font-weight: 700;
+}
+
+.bag-shipping-note {
+  color: #52525B;
+}
+
+.collection-workspace.section-ivory {
+  background: #FFFFFF;
+}
+
+.collection-banner.section-espresso {
+  background: #0A0A0A;
+  color: #FFFFFF;
+}
+
+.collection-banner .section-index.light {
+  color: #A1A1AA;
+}
+
+.filter-chip {
+  border-radius: 0;
+  border-color: #D4D4D8;
+  color: #18181B;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.filter-chip:hover,
+.filter-chip.active {
+  background: #0A0A0A;
+  border-color: #0A0A0A;
+  color: #FFFFFF;
+}
+
+.color-pill.active {
+  background: #0A0A0A;
+  border-color: #0A0A0A;
+  color: #FFFFFF;
+}
+
+.tile-add-btn {
+  background: #0A0A0A;
+  border-color: #0A0A0A;
+  color: #FFFFFF;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.tile-add-btn:hover:not(:disabled) {
+  background: #27272A;
+  border-color: #27272A;
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+.tile-pdp-btn {
+  border-color: #0A0A0A;
+  color: #0A0A0A;
+}
+
+.tile-pdp-btn:hover {
+  background: #0A0A0A;
+  color: #FFFFFF;
+}
+
+.tile-sub,
+.collection-count-line {
+  color: #52525B;
+}
+
+/* Respect prefers-reduced-motion globally */
+@media (prefers-reduced-motion: reduce) {
+  .cod-v2-submit,
+  .cod-v2-form input,
+  .filter-chip,
+  .tile-add-btn {
+    transition-duration: 0.01ms !important;
   }
 }

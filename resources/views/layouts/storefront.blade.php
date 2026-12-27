@@ -307,14 +307,14 @@
         <div class="bag-drawer-body" id="bagItemsList"></div>
         <div class="bag-drawer-foot" id="bagFooter" hidden>
             <div style="display:flex;gap:0.45rem;margin-bottom:0.75rem;">
-                <input type="text" id="bagPromoInput" placeholder="{{ $isRtl ? 'كود الخصم (ADRIN10)' : 'Code promo (ADRIN10)' }}" style="flex:1;padding:0.5rem 0.7rem;border:1px solid var(--border-dark);background:#fff;font-size:0.82rem;" />
+                <input type="text" id="bagPromoInput" aria-label="{{ $isRtl ? 'كود الخصم' : 'Code promo' }}" placeholder="{{ $isRtl ? 'كود الخصم (ADRIN10)' : 'Code promo (ADRIN10)' }}" style="flex:1;padding:0.5rem 0.7rem;border:1px solid var(--border-dark);background:#fff;font-size:0.82rem;" />
                 <button type="button" id="bagPromoBtn" class="btn-editorial btn-outline-dark" style="padding:0.45rem 0.9rem;font-size:0.72rem;">OK</button>
             </div>
             <div class="bag-summary-row">
                 <span>{{ $isRtl ? 'المجموع الفرعي' : 'Sous-total' }}</span>
                 <strong id="bagSubtotal">0 MAD</strong>
             </div>
-            <div class="bag-summary-row" id="bagDiscountRow" hidden style="color:#5B2333;">
+            <div class="bag-summary-row bag-discount-row" id="bagDiscountRow" hidden>
                 <span>{{ $isRtl ? 'الخصم' : 'Remise' }}</span>
                 <strong id="bagDiscount">-0 MAD</strong>
             </div>
@@ -444,7 +444,7 @@
                             <span>{{ $isRtl ? 'المجموع الفرعي' : 'Sous-total produits' }}</span>
                             <strong id="codSubtotal">0 MAD</strong>
                         </div>
-                        <div class="recap-line" id="codDiscountRow" hidden style="color:#B85032;">
+                        <div class="recap-line cod-discount-row" id="codDiscountRow" hidden>
                             <span id="codDiscountLabel">{{ $isRtl ? 'الخصم' : 'Remise' }}</span>
                             <strong id="codDiscountVal">-0 MAD</strong>
                         </div>
@@ -464,7 +464,7 @@
                         </div>
                     </div>
 
-                    <div id="codErrorMsg" class="cod-error-box" hidden></div>
+                    <div id="codErrorMsg" class="cod-error-box" role="alert" aria-live="assertive" hidden></div>
 
                     <button type="submit" class="btn-editorial btn-espresso btn-full cod-v2-submit" id="codSubmitBtn">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -485,18 +485,18 @@
 
     <!-- Search Modal -->
     <div class="modal-overlay" id="searchModal" hidden>
-        <div class="modal-surface search-surface" role="dialog" aria-modal="true">
+        <div class="modal-surface search-surface" role="dialog" aria-modal="true" aria-label="{{ $isRtl ? 'البحث في المتجر' : 'Rechercher sur ADRIN' }}">
             <div class="search-head">
-                <input type="search" id="globalSearchInput" placeholder="{{ $isRtl ? 'ابحثي عن حقيبة أو مجموعة...' : 'Rechercher un modèle, une collection...' }}" />
-                <button class="modal-x inline" id="searchCloseBtn" type="button">✕</button>
+                <input type="search" id="globalSearchInput" aria-label="{{ $isRtl ? 'ابحثي عن حقيبة أو مجموعة' : 'Rechercher un modèle ou une collection' }}" placeholder="{{ $isRtl ? 'ابحثي عن حقيبة أو مجموعة...' : 'Rechercher un modèle, une collection...' }}" />
+                <button class="modal-x inline" id="searchCloseBtn" aria-label="{{ $isRtl ? 'إغلاق البحث' : 'Fermer la recherche' }}" type="button">✕</button>
             </div>
-            <div class="search-results" id="globalSearchResults"></div>
+            <div class="search-results" id="globalSearchResults" aria-live="polite"></div>
         </div>
     </div>
 
     <!-- Full-Screen Lightbox -->
     <div class="lightbox-overlay" id="lightboxOverlay" hidden>
-        <button class="lightbox-close" id="lightboxCloseBtn" type="button">✕</button>
+        <button class="lightbox-close" id="lightboxCloseBtn" aria-label="{{ $isRtl ? 'إغلاق الصورة' : 'Fermer l’aperçu' }}" type="button">✕</button>
         <img id="lightboxImg" src="" alt="ADRIN" />
     </div>
 

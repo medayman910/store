@@ -527,7 +527,7 @@
                     <textarea id="apdpRevComment" rows="3" required minlength="6" placeholder="{{ $isRtl ? 'كيف كانت جودة الحقيبة والتوصيل؟' : 'Parlez-nous des finitions, de la taille et de la livraison...' }}"></textarea>
                 </label>
 
-                <div id="apdpRevFeedback" class="apdp-rf-feedback" hidden></div>
+                <div id="apdpRevFeedback" class="apdp-rf-feedback" role="alert" aria-live="assertive" hidden></div>
 
                 <div class="apdp-rf-foot">
                     <span style="font-size:0.76rem;color:var(--apdp-muted);">{{ $isRtl ? 'يُنشر التقييم بعد المراجعة والموافقة من الإدارة.' : 'Publié sur la boutique après validation par notre équipe.' }}</span>

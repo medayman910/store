@@ -132,7 +132,8 @@
     </section>
 
     {{-- ==================================================================
-         SECTION 02 — THE BLACK DROP (Asymmetric Editorial Fashion Showroom)
+         SECTION 02 — THE BLACK DROP (Pure-White Borderless Cut-Out Ready Gallery)
+         Zero borders · Zero floating badges · Uniform baseline · Hover + Mobile Swipe
          ================================================================== --}}
     <section class="bm-drop" id="the-black-drop" aria-labelledby="bmDropTitle">
         <div class="bm-wrap">
@@ -146,62 +147,70 @@
                 </a>
             </header>
 
-            <div class="bm-drop-grid">
+            @php
+                // Fallback macro close-ups used only until a dedicated per-product secondary_image is uploaded in Admin
+                $detailFallbacks = [
+                    asset('images/adrin/bm-macro-volume.webp'),
+                    asset('images/adrin/bm-macro-gloss.webp'),
+                    asset('images/adrin/bm-macro-matte.webp'),
+                ];
+            @endphp
+
+            <div class="bm-drop-grid" data-cutout-ready="true">
                 @foreach($products as $idx => $product)
                     @php
-                        $itemModifier = $idx === 0
-                            ? 'bm-drop-item--hero'
-                            : ($idx <= 2 ? 'bm-drop-item--side' : 'bm-drop-item--row');
                         $primaryImg = $product->imageUrl($product->primary_image);
-                        $rawHover = $product->secondary_image;
-                        $hoverImg = filled($rawHover)
-                            && $rawHover !== $product->primary_image
-                            && ! str_contains((string) $rawHover, 'gt-collection-001')
-                            ? $product->imageUrl($rawHover)
-                            : null;
-                        $firstSku = $product->variants->first()?->sku
-                            ?? ('ADR-' . str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT));
-                        $collectionLabel = $product->collection?->name_fr ?? 'COLLECTION 01';
+                        $rawSecondary = $product->secondary_image;
+                        $hasCustomSecondary = filled($rawSecondary)
+                            && $rawSecondary !== $product->primary_image
+                            && ! str_contains((string) $rawSecondary, 'gt-collection-001');
+                        $secondaryImg = $hasCustomSecondary
+                            ? $product->imageUrl($rawSecondary)
+                            : $detailFallbacks[$idx % count($detailFallbacks)];
+                        $pdpUrl = route('product.show', $product->slug);
+                        $productName = $product->localized('name', 'fr');
+                        $formattedPrice = number_format((float) $product->price, 0, ',', ' ') . ' MAD';
                     @endphp
-                    <a
-                        href="{{ route('product.show', $product->slug) }}"
-                        class="bm-drop-item {{ $itemModifier }} bm-reveal"
-                        aria-label="{{ $product->localized('name', 'fr') }} — {{ number_format((float) $product->price, 0, ',', ' ') }} MAD"
-                    >
-                        <div class="bm-drop-media">
-                            <img
-                                src="{{ $primaryImg }}"
-                                alt="{{ $product->localized('name', 'fr') }}"
-                                class="bm-img-main"
-                                loading="lazy"
-                                decoding="async"
-                            />
-                            @if($hoverImg)
-                                <img
-                                    src="{{ $hoverImg }}"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="bm-img-alt"
-                                    loading="lazy"
-                                    decoding="async"
-                                />
-                            @endif
+                    <article class="bm-drop-card bm-reveal" data-drop-card>
+                        {{-- Clean Borderless Visual Stage: Zero Badges, Desktop Hover + Mobile Touch Swipe --}}
+                        <div class="bm-drop-stage">
+                            <div class="bm-drop-track" data-drop-track aria-label="{{ $productName }} — Aperçu">
+                                <a href="{{ $pdpUrl }}" class="bm-drop-slide bm-drop-slide--primary" aria-label="{{ $productName }} — {{ $formattedPrice }}">
+                                    <img
+                                        src="{{ $primaryImg }}"
+                                        alt="{{ $productName }}"
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                </a>
+                                <a href="{{ $pdpUrl }}" class="bm-drop-slide bm-drop-slide--secondary" aria-label="{{ $productName }} — Détail matière" tabindex="-1">
+                                    <img
+                                        src="{{ $secondaryImg }}"
+                                        alt="{{ $productName }} — Détail matière"
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                </a>
+                            </div>
                         </div>
 
-                        <div class="bm-drop-info">
-                            <div class="bm-drop-meta bm-mono">
-                                <span>{{ $firstSku }}</span>
-                                <span>{{ $collectionLabel }}</span>
-                            </div>
+                        {{-- Discreet 2-Segment Indicator STRICTLY BELOW the image (never overlapping photo) --}}
+                        <div class="bm-drop-dots" aria-hidden="true">
+                            <span class="bm-drop-dot is-active" data-drop-dot="0"></span>
+                            <span class="bm-drop-dot" data-drop-dot="1"></span>
+                        </div>
+
+                        {{-- Quiet Editorial Metadata Below Baseline --}}
+                        <a href="{{ $pdpUrl }}" class="bm-drop-meta-link">
                             <div class="bm-drop-title-row">
-                                <h3 class="bm-drop-name">{{ $product->localized('name', 'fr') }}</h3>
-                                <span class="bm-drop-price">{{ number_format((float) $product->price, 0, ',', ' ') }} MAD</span>
+                                <h3 class="bm-drop-name">{{ $productName }}</h3>
+                                <span class="bm-drop-price">{{ $formattedPrice }}</span>
                             </div>
                             @if(filled($product->subtitle_fr))
                                 <p class="bm-drop-desc">{{ $product->subtitle_fr }}</p>
                             @endif
-                        </div>
-                    </a>
+                        </a>
+                    </article>
                 @endforeach
             </div>
         </div>

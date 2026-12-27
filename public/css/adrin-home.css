@@ -536,12 +536,13 @@ body.is-adrin-home .mobile-drawer-foot {
 }
 
 /* ==========================================================================
-   SECTION 02 — THE BLACK DROP (Editorial Fashion Showroom)
+   SECTION 02 — THE BLACK DROP (Pure-White Borderless Cut-Out Ready Gallery)
+   Zero borders · Zero card shadows · Zero floating badges · Uniform baseline
    ========================================================================== */
 .adrin-home .bm-drop {
-  background: var(--bm-studio);
+  background: var(--bm-white);
   color: var(--bm-black);
-  padding-block: clamp(4.5rem, 8vw, 7.5rem);
+  padding-block: clamp(5rem, 9vw, 8.5rem);
   border-bottom: 1px solid var(--bm-line-dark);
 }
 
@@ -550,8 +551,8 @@ body.is-adrin-home .mobile-drawer-foot {
   align-items: flex-end;
   justify-content: space-between;
   gap: 2rem;
-  padding-bottom: 2rem;
-  margin-bottom: 2.5rem;
+  padding-bottom: 1.85rem;
+  margin-bottom: clamp(2.75rem, 5vw, 4.25rem);
   border-bottom: 1px solid var(--bm-line-dark);
 }
 
@@ -572,127 +573,162 @@ body.is-adrin-home .mobile-drawer-foot {
 }
 
 .adrin-home .bm-head-link:hover {
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
-/* Asymmetric Swiss Showroom Grid — Zero rounded cards, Zero drop shadows */
+/* Uniform Pure-White Borderless Gallery Grid (3-col Desktop · 2-col Mobile) */
 .adrin-home .bm-drop-grid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  border-top: 1px solid var(--bm-line-dark);
-  border-inline-start: 1px solid var(--bm-line-dark);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(1.75rem, 3.2vw, 3.25rem);
+  row-gap: clamp(3rem, 5.5vw, 4.75rem);
+  align-items: end;
 }
 
-.adrin-home .bm-drop-item {
-  position: relative;
+.adrin-home .bm-drop-card {
   display: flex;
   flex-direction: column;
-  background: var(--bm-white);
-  border-inline-end: 1px solid var(--bm-line-dark);
-  border-bottom: 1px solid var(--bm-line-dark);
-  text-decoration: none;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
   color: var(--bm-black);
 }
 
-/* Hero item spans 7 cols x 2 rows on Desktop; items 2 & 3 stack in right 5 cols */
-.adrin-home .bm-drop-item--hero {
-  grid-column: span 7;
-  grid-row: span 2;
-}
-
-.adrin-home .bm-drop-item--side {
-  grid-column: span 5;
-}
-
-.adrin-home .bm-drop-item--row {
-  grid-column: span 4;
-}
-
-.adrin-home .bm-drop-media {
+/* Uniform Baseline Stage: Pure White Canvas, Zero Borders, Zero Badges */
+.adrin-home .bm-drop-stage {
   position: relative;
-  overflow: hidden;
-  background: var(--bm-studio);
+  width: 100%;
   aspect-ratio: 4 / 3;
+  background: var(--bm-white);
+  overflow: hidden;
 }
 
-.adrin-home .bm-drop-item--hero .bm-drop-media {
-  aspect-ratio: auto;
-  flex: 1 1 auto;
-  min-height: 460px;
+/* Cut-Out 3:4 Portrait Baseline Mode (Add class .bm-drop-grid--cutout when 3:4 model cut-outs are uploaded) */
+.adrin-home .bm-drop-grid--cutout .bm-drop-stage {
+  aspect-ratio: 3 / 4;
 }
 
-.adrin-home .bm-drop-media img {
-  position: absolute;
-  inset: 0;
+.adrin-home .bm-drop-grid--cutout .bm-drop-slide img {
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.adrin-home .bm-drop-track {
+  position: relative;
   width: 100%;
   height: 100%;
+}
+
+.adrin-home .bm-drop-slide {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+}
+
+.adrin-home .bm-drop-slide img {
+  width: 100%;
+  height: 100%;
+  display: block;
   object-fit: cover;
-  object-position: 50% 38%;
-  transition: transform 0.7s var(--bm-ease), opacity 0.45s var(--bm-ease);
+  object-position: 50% 42%;
+  transition: transform 0.72s var(--bm-ease), opacity 0.38s var(--bm-ease);
 }
 
-.adrin-home .bm-drop-media .bm-img-alt {
-  opacity: 0;
+/* Desktop Hover Swap: Crossfade seamlessly to close-up material detail */
+@media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+  .adrin-home .bm-drop-slide--primary,
+  .adrin-home .bm-drop-slide--secondary {
+    position: absolute;
+    inset: 0;
+  }
+
+  .adrin-home .bm-drop-slide--secondary {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--bm-ease);
+  }
+
+  .adrin-home .bm-drop-card:hover .bm-drop-slide--primary img {
+    transform: scale(1.025);
+  }
+
+  .adrin-home .bm-drop-card:hover .bm-drop-slide--secondary {
+    opacity: 1;
+  }
+
+  .adrin-home .bm-drop-card:hover .bm-drop-dot[data-drop-dot="0"] {
+    background: rgba(10, 10, 10, 0.2);
+  }
+
+  .adrin-home .bm-drop-card:hover .bm-drop-dot[data-drop-dot="1"] {
+    background: var(--bm-black);
+  }
 }
 
-.adrin-home .bm-drop-item:hover .bm-drop-media .bm-img-main {
-  transform: scale(1.035);
-}
-
-.adrin-home .bm-drop-item:hover .bm-drop-media .bm-img-alt {
-  opacity: 1;
-  transform: scale(1.02);
-}
-
-.adrin-home .bm-drop-info {
-  padding: 1.35rem 1.5rem 1.5rem;
-  border-top: 1px solid var(--bm-line-dark);
-  background: var(--bm-white);
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.adrin-home .bm-drop-meta {
+/* Ultra-subtle 2-segment indicator line strictly BELOW the image (zero overlay on cut-out) */
+.adrin-home .bm-drop-dots {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  color: #555555;
+  gap: 0.38rem;
+  margin-top: 0.85rem;
+  margin-bottom: 0.8rem;
+}
+
+.adrin-home .bm-drop-dot {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  background: rgba(10, 10, 10, 0.18);
+  transition: background-color 0.28s var(--bm-ease), width 0.28s var(--bm-ease);
+}
+
+.adrin-home .bm-drop-dot.is-active {
+  width: 26px;
+  background: var(--bm-black);
+}
+
+.adrin-home .bm-drop-meta-link {
+  display: block;
+  text-decoration: none;
+  color: var(--bm-black);
 }
 
 .adrin-home .bm-drop-title-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.85rem;
 }
 
 .adrin-home .bm-drop-name {
   font-family: var(--bm-display);
-  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
+  font-size: clamp(0.98rem, 1.25vw, 1.15rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   text-transform: uppercase;
   margin: 0;
+  transition: opacity 0.22s ease;
 }
 
-.adrin-home .bm-drop-item--hero .bm-drop-name {
-  font-size: clamp(1.45rem, 2.2vw, 2rem);
+.adrin-home .bm-drop-card:hover .bm-drop-name {
+  opacity: 0.65;
 }
 
 .adrin-home .bm-drop-price {
   font-family: var(--bm-mono);
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   font-weight: 500;
   white-space: nowrap;
+  color: var(--bm-black);
 }
 
 .adrin-home .bm-drop-desc {
-  margin: 0.15rem 0 0;
-  font-size: 0.86rem;
-  color: #444444;
-  line-height: 1.5;
+  margin: 0.32rem 0 0;
+  font-size: 0.8rem;
+  color: #666666;
+  line-height: 1.45;
 }
 
 /* ==========================================================================
@@ -1358,25 +1394,30 @@ body.is-adrin-home .site-footer .footer-giant-mark {
     bottom: 1.25rem;
   }
 
-  /* Section 02: Hero Product Full-Width + Remaining in Crisp 2-Column Grid */
-  .adrin-home .bm-drop-item--hero {
-    grid-column: span 12;
-    grid-row: span 1;
+  /* Section 02: Uniform 2-Column Borderless Gallery + Native Touch-Swipe Track */
+  .adrin-home .bm-drop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+    row-gap: 2.5rem;
   }
 
-  .adrin-home .bm-drop-item--hero .bm-drop-media {
-    min-height: 300px;
-    aspect-ratio: 4 / 3;
+  .adrin-home .bm-drop-track {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
 
-  .adrin-home .bm-drop-item--side,
-  .adrin-home .bm-drop-item--row {
-    grid-column: span 6;
+  .adrin-home .bm-drop-track::-webkit-scrollbar {
+    display: none;
   }
 
-  /* Avoid single orphan card at bottom of 2-col mobile grid when product count is even */
-  .adrin-home .bm-drop-item:last-child:nth-child(even) {
-    grid-column: span 12;
+  .adrin-home .bm-drop-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
 
   /* Section 03: Two Worlds Stacked */
@@ -1517,35 +1558,39 @@ body.is-adrin-home .site-footer .footer-giant-mark {
     margin-bottom: 1.5rem;
   }
 
-  /* Mobile 2-Column Compact Info — Keep Names & Prices Crisp, Hide Excess Metadata */
-  .adrin-home .bm-drop-item--side .bm-drop-info,
-  .adrin-home .bm-drop-item--row .bm-drop-info {
-    padding: 0.85rem 0.75rem 1rem;
+  /* Mobile 2-Column Pure-White Gallery — Clean Names & Prices, Generous Whitespace */
+  .adrin-home .bm-drop-grid {
+    column-gap: 0.9rem;
+    row-gap: 2.25rem;
   }
 
-  .adrin-home .bm-drop-item--side .bm-drop-title-row,
-  .adrin-home .bm-drop-item--row .bm-drop-title-row {
+  .adrin-home .bm-drop-dots {
+    margin-top: 0.55rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .adrin-home .bm-drop-dot {
+    width: 14px;
+  }
+
+  .adrin-home .bm-drop-dot.is-active {
+    width: 22px;
+  }
+
+  .adrin-home .bm-drop-title-row {
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.22rem;
   }
 
-  .adrin-home .bm-drop-item--side .bm-drop-name,
-  .adrin-home .bm-drop-item--row .bm-drop-name {
-    font-size: 0.92rem;
+  .adrin-home .bm-drop-name {
+    font-size: 0.86rem;
   }
 
-  .adrin-home .bm-drop-item--side .bm-drop-price,
-  .adrin-home .bm-drop-item--row .bm-drop-price {
-    font-size: 0.8rem;
+  .adrin-home .bm-drop-price {
+    font-size: 0.78rem;
   }
 
-  .adrin-home .bm-drop-item--side .bm-drop-desc,
-  .adrin-home .bm-drop-item--row .bm-drop-desc {
-    display: none;
-  }
-
-  .adrin-home .bm-drop-item--side .bm-drop-meta span:last-child,
-  .adrin-home .bm-drop-item--row .bm-drop-meta span:last-child {
+  .adrin-home .bm-drop-desc {
     display: none;
   }
 

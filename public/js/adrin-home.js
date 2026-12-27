@@ -163,4 +163,30 @@
       updateParallax();
     }
   }
+
+  // 5. THE BLACK DROP — Mobile Touch-Swipe Indicator Sync (Native Scroll-Snap)
+  root.querySelectorAll("[data-drop-card]").forEach((card) => {
+    const track = card.querySelector("[data-drop-track]");
+    const dots = Array.from(card.querySelectorAll("[data-drop-dot]"));
+    if (!track || dots.length < 2) return;
+
+    let swipeRaf = false;
+    const syncDots = () => {
+      swipeRaf = false;
+      const w = track.clientWidth || 1;
+      const idx = Math.round(track.scrollLeft / w);
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === idx));
+    };
+
+    track.addEventListener(
+      "scroll",
+      () => {
+        if (!swipeRaf) {
+          swipeRaf = true;
+          requestAnimationFrame(syncDots);
+        }
+      },
+      { passive: true }
+    );
+  });
 })();

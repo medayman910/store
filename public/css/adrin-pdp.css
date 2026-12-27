@@ -1,18 +1,19 @@
 /* ==========================================================================
-   ADRIN PDP — BOLD CONTEMPORARY LUXURY (JACQUEMUS / BOTTEGA VENETA DNA)
-   High-contrast Black (#0A0A0A) × Pure White (#FFFFFF) × Terracotta (#B85032)
+   ADRIN PDP — BLACK ACTIVE LUXURY MONOCHROME DNA
+   Carbon Black (#0A0A0A) × Pure White (#FFFFFF) × Studio & Titanium Grey
    ========================================================================== */
 
 :root {
   --apdp-ink: #0a0a0a;
-  --apdp-ink-2: #27272a;
-  --apdp-muted: #71717a;
+  --apdp-ink-2: #1c1c1e;
+  --apdp-muted: #6e6e73;
   --apdp-surface: #ffffff;
-  --apdp-stone: #f3f1ed;
-  --apdp-line: #e5e2dc;
-  --apdp-accent: #b85032;
-  --apdp-accent-hover: #9e4126;
-  --apdp-free: #0f766e;
+  --apdp-stone: #f4f4f5;
+  --apdp-line: #e4e4e7;
+  --apdp-accent: #18181b;
+  --apdp-accent-hover: #27272a;
+  --apdp-titanium: #a1a1aa;
+  --apdp-free: #18181b;
   --apdp-font-display: 'Outfit', 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
   --apdp-font-serif: 'Instrument Serif', Georgia, serif;
 }
@@ -21,6 +22,13 @@
   background: var(--apdp-surface);
   color: var(--apdp-ink);
   font-family: var(--apdp-font-display);
+  overflow-x: clip;
+}
+
+/* Remove any leftover global orange/terracotta accents while viewing PDP */
+.announcement-bar .sep,
+.site-footer .footer-gt-sub {
+  color: var(--apdp-titanium) !important;
 }
 
 /* Compact Architectural Breadcrumb (Desktop Only; Mobile Jumps Straight to Photo) */
@@ -301,8 +309,8 @@
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--apdp-accent);
-  box-shadow: 0 0 0 3px rgba(184, 80, 50, 0.2);
+  background: var(--apdp-ink);
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.14);
   flex-shrink: 0;
 }
 
@@ -639,9 +647,9 @@ body.lang-ar .apdp-btn-buy {
 }
 
 .apdp-btn-buy:hover:not(:disabled) {
-  background: var(--apdp-accent);
+  background: var(--apdp-accent-hover);
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(184, 80, 50, 0.28);
+  box-shadow: 0 14px 30px rgba(10, 10, 10, 0.22);
 }
 
 .apdp-btn-buy:disabled {
@@ -750,9 +758,14 @@ body.lang-ar .apdp-btn-outline {
 }
 
 .apdp-proof-meta a {
-  color: var(--apdp-accent);
+  color: var(--apdp-ink);
   font-weight: 700;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.apdp-proof-meta a:hover {
+  opacity: 0.7;
 }
 
 /* ── ARCHITECTURAL ACCORDIONS ── */
@@ -851,119 +864,130 @@ body.lang-ar .apdp-accordions summary {
   color: #52525b;
 }
 
-/* ── DRAMATIC OBSIDIAN SECTION: « POURQUOI ADRIN » (VISUAL EDITORIAL) ── */
-.apdp-why-section {
-  background: var(--apdp-ink);
-  color: #ffffff;
-  padding-block: 4.5rem;
+/* ── RELATED PRODUCTS HORIZONTAL CAROUSEL (SAME CATEGORY FIRST) ── */
+.apdp-related {
+  background: var(--apdp-surface);
+  padding-block: 3.75rem;
+  border-top: 1px solid var(--apdp-line);
 }
 
-.apdp-why-head {
+.apdp-rel-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  margin-bottom: 2.5rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 1rem;
+  margin-bottom: 1.85rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1.5px solid var(--apdp-ink);
 }
 
-.apdp-why-kicker {
-  display: block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--apdp-accent);
-  margin-bottom: 0.5rem;
+.apdp-rel-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
-.apdp-why-title {
-  margin: 0;
-  font-family: var(--apdp-font-display);
-  font-size: clamp(1.85rem, 3.6vw, 3rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  text-transform: uppercase;
-}
-
-body.lang-ar .apdp-why-title {
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.apdp-why-lead {
-  max-width: 40ch;
-  margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.apdp-why-grid {
+.apdp-rel-nav {
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--apdp-ink);
+  background: var(--apdp-surface);
+  color: var(--apdp-ink);
+  font-size: 1.25rem;
+  line-height: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
-.apdp-why-card {
+.apdp-rel-nav:hover {
+  background: var(--apdp-ink);
+  color: #ffffff;
+}
+
+.apdp-rel-track {
+  display: flex;
+  flex-direction: row;
+  gap: 1.35rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 0.25rem;
+}
+
+.apdp-rel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.apdp-rel-card {
+  flex: 0 0 calc((100% - 2.7rem) / 3);
+  min-width: 245px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
 }
 
-.apdp-why-photo {
-  position: relative;
-  aspect-ratio: 4 / 4.6;
+.apdp-rel-media {
+  display: block;
+  aspect-ratio: 4 / 3.2;
+  background: var(--apdp-surface);
   overflow: hidden;
-  background: #18181b;
 }
 
-.apdp-why-photo img {
+.apdp-rel-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.apdp-why-card:hover .apdp-why-photo img {
-  transform: scale(1.05);
+.apdp-rel-card:hover .apdp-rel-media img {
+  transform: scale(1.035);
 }
 
-.apdp-why-num {
-  position: absolute;
-  top: 0.9rem;
-  inset-inline-start: 0.9rem;
-  background: var(--apdp-accent);
-  color: #ffffff;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  padding: 0.28rem 0.6rem;
+.apdp-rel-meta {
+  display: block;
+  padding-top: 0.85rem;
+  text-decoration: none;
+  color: var(--apdp-ink);
 }
 
-.apdp-why-card h3 {
-  margin: 0;
-  font-size: 1.05rem;
+.apdp-rel-cat {
+  display: block;
+  font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--apdp-muted);
+  margin-bottom: 0.28rem;
 }
 
-body.lang-ar .apdp-why-card h3 {
-  text-transform: none;
-  letter-spacing: 0;
+.apdp-rel-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
-.apdp-why-card p {
-  margin: -0.45rem 0 0;
-  font-size: 0.86rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.72);
+.apdp-rel-row h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--apdp-ink);
+}
+
+.apdp-rel-price {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--apdp-ink-2);
+  white-space: nowrap;
+  direction: ltr;
 }
 
 /* ── MODERATED CUSTOMER REVIEWS SECTION ── */
@@ -1145,13 +1169,7 @@ body.lang-ar .apdp-review-form label {
   color: var(--apdp-ink);
 }
 
-/* ── RELATED CREATIONS ── */
-.apdp-related {
-  background: var(--apdp-surface);
-  padding-block: 4rem;
-}
-
-/* ── HIGH-CONTRAST STICKY MOBILE BUY BAR (OBSIDIAN + TERRACOTTA CTA) ── */
+/* ── HIGH-CONTRAST STICKY MOBILE BUY BAR (CARBON BLACK + PURE WHITE CTA) ── */
 .apdp-sticky-bar {
   position: fixed;
   bottom: 0;
@@ -1165,7 +1183,7 @@ body.lang-ar .apdp-review-form label {
   align-items: center;
   justify-content: space-between;
   gap: 0.85rem;
-  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.28);
 }
 
 .apdp-sticky-meta {
@@ -1193,7 +1211,8 @@ body.lang-ar .apdp-review-form label {
 }
 
 .apdp-sticky-save {
-  background: var(--apdp-accent);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   color: #ffffff;
   font-size: 0.62rem;
   font-weight: 800;
@@ -1201,9 +1220,9 @@ body.lang-ar .apdp-review-form label {
 }
 
 .apdp-sticky-cta {
-  border: none;
-  background: var(--apdp-accent);
-  color: #ffffff;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: var(--apdp-ink);
   padding: 0.82rem 1.25rem;
   font-family: var(--apdp-font-display);
   font-size: 0.76rem;
@@ -1213,6 +1232,11 @@ body.lang-ar .apdp-review-form label {
   white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.apdp-sticky-cta:hover:not(:disabled) {
+  background: #e4e4e7;
 }
 
 body.lang-ar .apdp-sticky-cta {
@@ -1262,21 +1286,25 @@ body.lang-ar .apdp-sticky-cta {
     gap: 0.95rem;
   }
 
-  .apdp-why-section {
-    padding-block: 3rem;
+  .apdp-related {
+    padding-block: 2.75rem;
   }
 
-  .apdp-why-grid {
-    grid-template-columns: 1fr;
-    gap: 1.75rem;
+  .apdp-rel-controls {
+    display: none;
   }
 
-  .apdp-why-photo {
-    aspect-ratio: 4 / 3.6;
+  .apdp-rel-track {
+    gap: 0.9rem;
+  }
+
+  .apdp-rel-card {
+    flex: 0 0 74%;
+    min-width: 0;
   }
 
   .apdp-reviews-section {
-    padding-block: 3rem;
+    padding-block: 2.75rem;
   }
 
   .apdp-rf-row,
@@ -1546,8 +1574,8 @@ body.lang-ar .apdp-arrow {
 
   .apdp-cinema-gallery {
     position: static;
-    margin-inline: -16px;
-    width: calc(100% + 32px);
+    margin-inline: -12px;
+    width: calc(100% + 24px);
     gap: 8px;
   }
 

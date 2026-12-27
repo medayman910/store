@@ -385,9 +385,9 @@
                 </div>
                 @endif
 
-                <!-- Crisp Architectural Accordions -->
+                <!-- Crisp Architectural Accordions (Description Open by Default) -->
                 <div class="apdp-accordions">
-                    <details>
+                    <details open>
                         <summary>
                             <span>{{ $isRtl ? 'التفاصيل والأبعاد' : 'Détails & Dimensions' }}</span>
                             <span class="apdp-acc-plus"></span>
@@ -436,51 +436,53 @@
         </div>
     </section>
 
-    <!-- DRAMATIC OBSIDIAN SECTION: « POURQUOI ADRIN » / « لماذا ADRIN » WITH EDITORIAL PHOTOS -->
-    <section class="apdp-why-section">
+    <!-- RELATED PRODUCTS FROM SAME CATEGORY (HORIZONTAL CAROUSEL) -->
+    @if($related->isNotEmpty())
+    <section class="apdp-related" id="pdpRelated" aria-labelledby="apdpRelatedTitle">
         <div class="container">
-            <div class="apdp-why-head">
+            <div class="apdp-rel-head">
                 <div>
-                    <span class="apdp-why-kicker">{{ $isRtl ? 'توقيع الدار · المغرب' : 'MANIFESTE · MAISON ADRIN' }}</span>
-                    <h2 class="apdp-why-title">{{ $isRtl ? 'لماذا تختار النساء ADRIN' : 'Pourquoi ADRIN' }}</h2>
+                    <span class="apdp-collection-kicker" style="display:block;margin-bottom:0.35rem;">
+                        {{ $product->collection ? strtoupper($product->collection->getName($locale)) : ($isRtl ? 'نفس الفئة' : 'MÊME CATÉGORIE') }}
+                    </span>
+                    <h2 class="apdp-reviews-title" id="apdpRelatedTitle">
+                        {{ $isRtl ? 'منتجات مشابهة من نفس الفئة' : 'Produits similaires' }}
+                    </h2>
                 </div>
-                <p class="apdp-why-lead">
-                    {{ $isRtl ? 'حقائب معمارية بتفاصيل دقيقة، صُمّمت لتمنحكِ حضوراً لافتاً وراحة يومية حقيقية دون مبالغة.' : 'Une maroquinerie contemporaine pensée pour l’allure et le quotidien : lignes franches, volume maîtrisé, finitions atelier.' }}
-                </p>
+                <div class="apdp-rel-controls" aria-label="{{ $isRtl ? 'التنقل بين المنتجات' : 'Navigation carrousel' }}">
+                    <button type="button" class="apdp-rel-nav" id="apdpRelPrev" aria-label="{{ $isRtl ? 'السابق' : 'Précédent' }}">‹</button>
+                    <button type="button" class="apdp-rel-nav" id="apdpRelNext" aria-label="{{ $isRtl ? 'التالي' : 'Suivant' }}">›</button>
+                </div>
             </div>
 
-            <div class="apdp-why-grid">
-                <article class="apdp-why-card">
-                    <div class="apdp-why-photo">
-                        <img src="{{ asset('images/adrin/adrin-atelier.jpg') }}" alt="Atelier ADRIN Maroc" loading="lazy" />
-                        <span class="apdp-why-num">01</span>
-                    </div>
-                    <h3>{{ $isRtl ? 'حِرفة مغربية في سلاسل محدودة' : 'Façonné en série limitée' }}</h3>
-                    <p>{{ $isRtl ? 'كل حقيبة تُقصّ وتُخاط بعناية داخل مشغلنا بالمغرب لضمان ثبات الشكل وجودة الخياطة.' : 'Chaque pièce est montée à la main dans notre atelier marocain avec un contrôle finition avant expédition.' }}</p>
-                </article>
-
-                <article class="apdp-why-card">
-                    <div class="apdp-why-photo">
-                        <img src="{{ asset('images/adrin/hero-campaign-1.jpg') }}" alt="Volume ADRIN 14 pouces" loading="lazy" />
-                        <span class="apdp-why-num">02</span>
-                    </div>
-                    <h3>{{ $isRtl ? 'حجم ذكي لحاسوبكِ ويومكِ' : 'Volume 14" & ligne sculpturale' }}</h3>
-                    <p>{{ $isRtl ? 'يتسع لحاسوب 14 بوصة ومستلزماتكِ اليومية مع سحاب علوي محكم دون أن يفقد أناقته.' : 'Calibré pour accueillir un ordinateur 14 pouces et vos essentiels tout en conservant sa tenue architecturale.' }}</p>
-                </article>
-
-                <article class="apdp-why-card">
-                    <div class="apdp-why-photo">
-                        <img src="{{ asset('images/adrin/adrin-hero.jpg') }}" alt="Livraison et vérification ADRIN" loading="lazy" />
-                        <span class="apdp-why-num">03</span>
-                    </div>
-                    <h3>{{ $isRtl ? 'ثقة تامة · افحصي قبل الدفع' : 'Zéro risque à la livraison' }}</h3>
-                    <p>{{ $isRtl ? 'تصل حقيبتكِ في كيس الحماية الفاخر، تفحصينها بنفسكِ ثم تدفعين نقداً عند الاستلام.' : 'Livrée dans son pochon de protection ADRIN : contrôlez la pièce à l’arrivée avant de régler en espèces.' }}</p>
-                </article>
+            <div class="apdp-rel-track" id="apdpRelTrack">
+                @foreach($related as $rel)
+                    @php
+                        $relImg = $rel->imageUrl($rel->primary_image);
+                        $relName = $rel->localized('name', $locale);
+                        $relPrice = number_format((float) $rel->price, 0, ',', ' ') . ' MAD';
+                    @endphp
+                    <article class="apdp-rel-card">
+                        <a href="{{ route('product.show', $rel->slug) }}" class="apdp-rel-media" aria-label="{{ $relName }}">
+                            <img src="{{ $relImg }}" alt="{{ $relName }}" loading="lazy" decoding="async" />
+                        </a>
+                        <a href="{{ route('product.show', $rel->slug) }}" class="apdp-rel-meta">
+                            @if($rel->collection)
+                                <span class="apdp-rel-cat">{{ strtoupper($rel->collection->getName($locale)) }}</span>
+                            @endif
+                            <div class="apdp-rel-row">
+                                <h3>{{ $relName }}</h3>
+                                <span class="apdp-rel-price">{{ $relPrice }}</span>
+                            </div>
+                        </a>
+                    </article>
+                @endforeach
             </div>
         </div>
     </section>
+    @endif
 
-    <!-- MODERATED CUSTOMER REVIEWS (APPROVED BY ADMIN ONLY) -->
+    <!-- MODERATED CUSTOMER REVIEWS (APPROVED BY ADMIN ONLY — FINAL SECTION) -->
     <section class="apdp-reviews-section" id="pdpReviews">
         <div class="container">
             <div class="apdp-reviews-head">
@@ -564,23 +566,6 @@
                     {{ $isRtl ? 'لا توجد تقييمات منشورة بعد. كوني أول من يشارك تجربته!' : 'Aucun avis publié pour le moment. Soyez la première à partager votre expérience.' }}
                 </p>
             @endif
-        </div>
-    </section>
-
-    <!-- RELATED CREATIONS -->
-    <section class="apdp-related">
-        <div class="container">
-            <div class="editorial-head-row">
-                <div>
-                    <span class="apdp-collection-kicker" style="display:block;margin-bottom:0.35rem;">{{ $isRtl ? 'اكتشفي أيضاً' : 'CONTINUITÉ' }}</span>
-                    <h2 class="apdp-reviews-title">{{ $isRtl ? 'تصاميم أخرى من ADRIN' : 'Autres silhouettes ADRIN' }}</h2>
-                </div>
-            </div>
-            <div class="signature-grid">
-                @foreach($related as $rel)
-                    @include('storefront._product-card', ['product' => $rel])
-                @endforeach
-            </div>
         </div>
     </section>
 

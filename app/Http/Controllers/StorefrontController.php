@@ -99,12 +99,26 @@ class StorefrontController extends Controller
             $loaded = Product::with(['collection', 'variants.color', 'reviews'])
                 ->findOrFail($product->id);
 
-            $related = Product::with(['collection', 'variants.color'])
+            $sameCategory = Product::with(['collection', 'variants.color'])
                 ->where('is_active', true)
                 ->where('id', '!=', $product->id)
+                ->when($product->collection_id, fn ($q) => $q->where('collection_id', $product->collection_id))
                 ->orderBy('sort_order')
-                ->take(3)
+                ->take(8)
                 ->get();
+
+            if ($sameCategory->count() >= 3) {
+                $related = $sameCategory;
+            } else {
+                $excludeIds = $sameCategory->pluck('id')->push($product->id)->all();
+                $fillers = Product::with(['collection', 'variants.color'])
+                    ->where('is_active', true)
+                    ->whereNotIn('id', $excludeIds)
+                    ->orderBy('sort_order')
+                    ->take(max(0, 6 - $sameCategory->count()))
+                    ->get();
+                $related = $sameCategory->concat($fillers)->values();
+            }
 
             return compact('loaded', 'related');
         });

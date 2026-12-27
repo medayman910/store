@@ -280,5 +280,16 @@
     }
   });
 
+  // 6. Related Products Horizontal Carousel Arrows (Desktop)
+  const relTrack = document.getElementById("apdpRelTrack");
+  const scrollRel = (dir) => {
+    if (!relTrack) return;
+    const card = relTrack.querySelector(".apdp-rel-card");
+    const step = (card ? card.getBoundingClientRect().width + 20 : relTrack.clientWidth * 0.75) * dir;
+    relTrack.scrollBy({ left: isRtl ? -step : step, behavior: "smooth" });
+  };
+  document.getElementById("apdpRelPrev")?.addEventListener("click", () => scrollRel(-1));
+  document.getElementById("apdpRelNext")?.addEventListener("click", () => scrollRel(1));
+
   syncConversionUI();
 })();

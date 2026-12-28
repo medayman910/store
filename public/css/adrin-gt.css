@@ -860,6 +860,38 @@ select {
   color: #52525B;
 }
 
+/* Unified Pure-White 4:5 Portrait Product Cards on /collections (Matches Home & PDP) */
+.product-tile {
+  background: #FFFFFF;
+  border: none;
+  box-shadow: none;
+}
+
+.product-tile .tile-media {
+  aspect-ratio: 4 / 5;
+  background: #FFFFFF;
+}
+
+.product-tile .tile-media img {
+  object-fit: contain;
+  object-position: bottom center;
+  background: #FFFFFF;
+}
+
+.product-tile .tile-media:hover .img-primary {
+  opacity: 0;
+  transform: none;
+}
+
+.product-tile .tile-media:hover .img-secondary {
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+.product-tile .tile-avail:not(.out):not(.preorder) {
+  display: none;
+}
+
 /* Respect prefers-reduced-motion globally */
 @media (prefers-reduced-motion: reduce) {
   .cod-v2-submit,

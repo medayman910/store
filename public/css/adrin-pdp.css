@@ -932,7 +932,7 @@ body.lang-ar .apdp-accordions summary {
 
 .apdp-rel-media {
   display: block;
-  aspect-ratio: 4 / 3.2;
+  aspect-ratio: 4 / 5;
   background: var(--apdp-surface);
   overflow: hidden;
 }
@@ -940,7 +940,8 @@ body.lang-ar .apdp-accordions summary {
 .apdp-rel-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: bottom center;
   display: block;
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1321,10 +1322,10 @@ body.lang-ar .apdp-sticky-cta {
   }
 }
 
-/* ── FLUSH TOP RIBBON ABOVE PHOTO (ZERO DEAD GAP ON MOBILE & DESKTOP) ── */
+/* ── FLUSH TOP RIBBON ABOVE PHOTO (PURE WHITE MONOCHROME CONTINUITY) ── */
 .apdp-top-ribbon {
   margin-top: 0;
-  background: var(--apdp-stone);
+  background: var(--apdp-surface);
   border-top: 1px solid var(--apdp-line);
   border-bottom: 1px solid var(--apdp-line);
 }
@@ -1386,18 +1387,18 @@ body.lang-ar .apdp-sticky-cta {
   cursor: default;
 }
 
-/* ── UNIFIED INTERACTIVE CINEMA GALLERY (STAGE + ARROWS + THUMBNAIL STRIP) ── */
+/* ── UNIFIED PURE-WHITE PORTRAIT GALLERY (MATCHES HOMEPAGE 4:5 CUT-OUT DNA) ── */
 .apdp-cinema-gallery {
   position: sticky;
   top: 5.5rem;
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .apdp-stage-frame {
   position: relative;
-  aspect-ratio: 4 / 4.45;
-  background: var(--apdp-stone);
+  aspect-ratio: 4 / 5;
+  background: var(--apdp-surface);
   overflow: hidden;
   cursor: zoom-in;
 }
@@ -1405,52 +1406,44 @@ body.lang-ar .apdp-sticky-cta {
 .apdp-stage-frame img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: bottom center;
   display: block;
-  transition: opacity 0.2s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.22s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .apdp-stage-frame img.is-fading {
-  opacity: 0.32;
+  opacity: 0.25;
 }
 
 .apdp-stage-frame:hover img {
-  transform: scale(1.03);
+  transform: scale(1.02);
 }
 
 .apdp-stage-top {
   position: absolute;
-  top: 0.9rem;
-  inset-inline: 0.9rem;
+  top: 0.75rem;
+  inset-inline: 0.75rem;
   z-index: 4;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.5rem;
   pointer-events: none;
 }
 
 .apdp-stage-tag {
-  background: var(--apdp-ink);
-  color: #ffffff;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 0.34rem 0.75rem;
-}
-
-.apdp-stage-tag.is-free {
-  background: var(--apdp-free);
+  display: none;
 }
 
 .apdp-stage-counter {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--apdp-line);
   color: var(--apdp-ink);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  padding: 0.28rem 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 0.26rem 0.62rem;
   direction: ltr;
 }
 
@@ -1459,21 +1452,22 @@ body.lang-ar .apdp-sticky-cta {
   top: 50%;
   transform: translateY(-50%);
   z-index: 5;
-  width: 40px;
-  height: 40px;
-  border: none;
-  background: rgba(255, 255, 255, 0.9);
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--apdp-line);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--apdp-ink);
-  font-size: 1.45rem;
+  font-size: 1.35rem;
   line-height: 1;
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .apdp-arrow:hover {
   background: var(--apdp-ink);
+  border-color: var(--apdp-ink);
   color: #ffffff;
 }
 
@@ -1494,20 +1488,17 @@ body.lang-ar .apdp-arrow {
   bottom: 0;
   inset-inline: 0;
   z-index: 4;
-  padding: 1.5rem 0.95rem 0.85rem;
-  background: linear-gradient(to top, rgba(10, 10, 10, 0.72) 0%, rgba(10, 10, 10, 0) 100%);
+  padding: 0.75rem;
+  background: transparent;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.75rem;
   pointer-events: none;
 }
 
 .apdp-stage-caption {
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: #ffffff;
+  display: none;
 }
 
 .apdp-stage-zoom-btn {
@@ -1515,31 +1506,32 @@ body.lang-ar .apdp-arrow {
   align-items: center;
   gap: 0.35rem;
   background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--apdp-line);
   color: var(--apdp-ink);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 0.28rem 0.65rem;
 }
 
-/* Interactive Thumbnail Strip */
+/* Interactive Thumbnail Strip (Pure White 4:5 Matching Main Stage) */
 .apdp-thumb-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 110px));
+  gap: 10px;
 }
 
 .apdp-thumb-btn {
   position: relative;
   padding: 0;
-  border: 2px solid transparent;
-  background: var(--apdp-stone);
-  aspect-ratio: 4 / 3.4;
+  border: 1px solid var(--apdp-line);
+  background: var(--apdp-surface);
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   cursor: pointer;
-  opacity: 0.65;
-  transition: opacity 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  opacity: 0.62;
+  transition: opacity 0.18s ease, border-color 0.18s ease;
 }
 
 .apdp-thumb-btn:hover,
@@ -1551,20 +1543,13 @@ body.lang-ar .apdp-arrow {
 .apdp-thumb-btn img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: bottom center;
   display: block;
 }
 
 .apdp-thumb-idx {
-  position: absolute;
-  bottom: 0.3rem;
-  inset-inline-start: 0.35rem;
-  background: rgba(10, 10, 10, 0.75);
-  color: #ffffff;
-  font-size: 0.6rem;
-  font-weight: 700;
-  padding: 0.1rem 0.32rem;
-  direction: ltr;
+  display: none;
 }
 
 @media (max-width: 960px) {
@@ -1574,18 +1559,19 @@ body.lang-ar .apdp-arrow {
 
   .apdp-cinema-gallery {
     position: static;
-    margin-inline: -12px;
-    width: calc(100% + 24px);
-    gap: 8px;
+    margin-inline: 0;
+    width: 100%;
+    gap: 10px;
   }
 
   .apdp-stage-frame {
-    aspect-ratio: 4 / 4.4;
+    aspect-ratio: 4 / 5;
   }
 
   .apdp-thumb-strip {
-    padding-inline: 12px;
-    gap: 6px;
+    grid-template-columns: repeat(auto-fit, minmax(64px, 84px));
+    padding-inline: 0;
+    gap: 8px;
   }
 
   .apdp-arrow {

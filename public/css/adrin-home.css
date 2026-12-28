@@ -595,21 +595,28 @@ body.is-adrin-home .mobile-drawer-foot {
   color: var(--bm-black);
 }
 
-/* Uniform Baseline Stage: Pure White Canvas, Zero Borders, Zero Badges */
+/* Uniform Baseline Stage: Pure White Canvas, Zero Borders, Zero Badges (4:5 Fashion Portrait Standard) */
 .adrin-home .bm-drop-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
   background: var(--bm-white);
   overflow: hidden;
 }
 
-/* Cut-Out 3:4 Portrait Baseline Mode (Add class .bm-drop-grid--cutout when 3:4 model cut-outs are uploaded) */
+/* Ready-Made White-Background / Cut-Out Portrait Mode:
+   Zero cropping · All models stand on the exact same invisible bottom baseline */
 .adrin-home .bm-drop-grid--cutout .bm-drop-stage {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 5;
+  background: var(--bm-white);
 }
 
-.adrin-home .bm-drop-grid--cutout .bm-drop-slide img {
+.adrin-home .bm-drop-grid--cutout .bm-drop-slide {
+  background: var(--bm-white);
+}
+
+.adrin-home .bm-drop-grid--cutout .bm-drop-slide--primary img,
+.adrin-home .bm-drop-grid--cutout .bm-drop-slide--secondary img {
   object-fit: contain;
   object-position: bottom center;
 }
@@ -625,45 +632,56 @@ body.is-adrin-home .mobile-drawer-foot {
   width: 100%;
   height: 100%;
   text-decoration: none;
+  background: var(--bm-white);
 }
 
 .adrin-home .bm-drop-slide img {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
-  object-position: 50% 42%;
-  transition: transform 0.72s var(--bm-ease), opacity 0.38s var(--bm-ease);
+  object-fit: contain;
+  object-position: bottom center;
+  transition: transform 0.65s var(--bm-ease), opacity 0.36s var(--bm-ease);
 }
 
-/* Desktop Hover Swap: Crossfade seamlessly to close-up material detail */
+/* Desktop Hover Swap: Clean zero-ghost crossfade between Model Portrait & Bag Detail */
 @media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
   .adrin-home .bm-drop-slide--primary,
   .adrin-home .bm-drop-slide--secondary {
     position: absolute;
     inset: 0;
+    transition: opacity 0.36s var(--bm-ease);
+  }
+
+  .adrin-home .bm-drop-slide--primary {
+    opacity: 1;
   }
 
   .adrin-home .bm-drop-slide--secondary {
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.4s var(--bm-ease);
   }
 
-  .adrin-home .bm-drop-card:hover .bm-drop-slide--primary img {
-    transform: scale(1.025);
+  .adrin-home .bm-drop-card:hover .bm-drop-slide--primary {
+    opacity: 0;
   }
 
   .adrin-home .bm-drop-card:hover .bm-drop-slide--secondary {
     opacity: 1;
   }
 
+  .adrin-home .bm-drop-card:hover .bm-drop-slide--secondary img {
+    transform: scale(1.02);
+  }
+
   .adrin-home .bm-drop-card:hover .bm-drop-dot[data-drop-dot="0"] {
     background: rgba(10, 10, 10, 0.2);
+    width: 18px;
   }
 
   .adrin-home .bm-drop-card:hover .bm-drop-dot[data-drop-dot="1"] {
     background: var(--bm-black);
+    width: 26px;
   }
 }
 
@@ -727,7 +745,7 @@ body.is-adrin-home .mobile-drawer-foot {
 .adrin-home .bm-drop-desc {
   margin: 0.32rem 0 0;
   font-size: 0.8rem;
-  color: #666666;
+  color: #52525B;
   line-height: 1.45;
 }
 

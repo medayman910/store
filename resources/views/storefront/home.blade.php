@@ -223,7 +223,7 @@
                 ];
             @endphp
 
-            <div class="bm-drop-grid" data-cutout-ready="true">
+            <div class="bm-drop-grid bm-drop-grid--cutout" data-cutout-ready="true">
                 @foreach($products as $idx => $product)
                     @php
                         $primaryImg = $product->imageUrl($product->primary_image);

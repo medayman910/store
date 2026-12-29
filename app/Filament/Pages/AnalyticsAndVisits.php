@@ -53,7 +53,7 @@ class AnalyticsAndVisits extends Page
         }
 
         $host = strtolower((string) parse_url($referrer, PHP_URL_HOST));
-        if ($host === '' || str_contains($host, 'adrin.store') || str_contains($host, '127.0.0.1') || str_contains($host, 'localhost')) {
+        if ($host === '' || str_contains($host, 'adrin.ma') || str_contains($host, 'adrin.store') || str_contains($host, '127.0.0.1') || str_contains($host, 'localhost')) {
             return 'Accès Direct / Interne';
         }
         if (str_contains($host, 'instagram')) {

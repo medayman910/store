@@ -39,6 +39,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>@yield('title', $settings['seo_title'] ?? 'ADRIN — GRAND TOURING · Sculpted for Movement. | Designed & Crafted in Morocco')</title>
     <meta name="description" content="@yield('meta_description', $settings['seo_description'] ?? 'ADRIN GRAND TOURING — Maison marocaine de bagagerie de déplacement et de voyage court, sculptée pour le mouvement.')" />
+    <link rel="canonical" href="{{ url()->current() }}" />
     <meta property="og:title" content="@yield('title', $settings['seo_title'] ?? 'ADRIN')" />
     <meta property="og:description" content="@yield('meta_description', $settings['seo_description'] ?? '')" />
     <meta property="og:type" content="@yield('og_type', 'website')" />

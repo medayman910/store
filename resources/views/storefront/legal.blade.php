@@ -7,7 +7,7 @@
     $whatsapp = preg_replace('/[^0-9]/', '', $settings['whatsapp_number'] ?? '212600000000');
     $brandName = $settings['brand_name'] ?? 'ADRIN';
     $instagramUrl = $settings['instagram_url'] ?? 'https://instagram.com/adrin.maison';
-    $contactEmail = $settings['contact_email'] ?? 'contact@adrin.store';
+    $contactEmail = $settings['contact_email'] ?? 'contact@adrin.ma';
 
     $pages = [
         'privacy' => [
@@ -25,11 +25,11 @@
                     'title_fr' => '1. Données collectées lors de votre commande',
                     'title_ar' => '1. البيانات التي نجمعها عند إتمام الطلب',
                     'body_fr' => [
-                        'Lorsque vous passez une commande en paiement à la livraison (COD) sur adrin.store, nous collectons uniquement les informations indispensables à la préparation et à l’acheminement de votre colis : nom complet, numéro de téléphone marocain, ville, adresse de livraison et éventuelle remarque pour le livreur.',
+                        'Lorsque vous passez une commande en paiement à la livraison (COD) sur adrin.ma, nous collectons uniquement les informations indispensables à la préparation et à l’acheminement de votre colis : nom complet, numéro de téléphone marocain, ville, adresse de livraison et éventuelle remarque pour le livreur.',
                         'Nous ne collectons ni ne stockons aucune donnée de carte bancaire sur notre site.',
                     ],
                     'body_ar' => [
-                        'عند تسجيل طلبية بخدمة الدفع عند الاستلام (COD) على موقع adrin.store، نجمع فقط المعلومات الضرورية لتجهيز وتوصيل طلبك: الاسم الكامل، رقم الهاتف المغربي، المدينة، عنوان التوصيل وأي ملاحظة اختيارية للموزع.',
+                        'عند تسجيل طلبية بخدمة الدفع عند الاستلام (COD) على موقع adrin.ma، نجمع فقط المعلومات الضرورية لتجهيز وتوصيل طلبك: الاسم الكامل، رقم الهاتف المغربي، المدينة، عنوان التوصيل وأي ملاحظة اختيارية للموزع.',
                         'نحن لا نطلب ولا نخزّن أي معلومات متعلقة بالبطاقات البنكية نهائياً.',
                     ],
                 ],
@@ -142,19 +142,19 @@
             'nav_ar' => 'الشروط والأحكام',
             'title_fr' => 'Conditions Générales de Vente',
             'title_ar' => 'الشروط والأحكام العامة للبيع',
-            'lead_fr' => "Les présentes conditions régissent l'ensemble des ventes de pièces de maroquinerie réalisées sur la boutique officielle {$brandName} (adrin.store).",
-            'lead_ar' => "تنظم هذه الشروط جميع عمليات الشراء والبيع التي تتم عبر المتجر الرسمي لدار {$brandName} (adrin.store).",
+            'lead_fr' => "Les présentes conditions régissent l'ensemble des ventes de pièces de maroquinerie réalisées sur la boutique officielle {$brandName} (adrin.ma).",
+            'lead_ar' => "تنظم هذه الشروط جميع عمليات الشراء والبيع التي تتم عبر المتجر الرسمي لدار {$brandName} (adrin.ma).",
             'sections' => [
                 [
                     'title_fr' => '1. Produits, tarifs & offres spéciales',
                     'title_ar' => '1. المنتجات والأسعار والعروض الخاصة',
                     'body_fr' => [
-                        'Tous les prix affichés sur adrin.store sont indiqués en Dirhams Marocains (MAD), toutes taxes comprises.',
+                        'Tous les prix affichés sur adrin.ma sont indiqués en Dirhams Marocains (MAD), toutes taxes comprises.',
                         'Les offres promotionnelles (telles que les offres Duo ou codes privilèges) s’appliquent automatiquement dans les conditions indiquées sur la fiche produit concernée.',
                         'Les photographies des pièces sont réalisées avec le plus grand soin ; de légères nuances de teinte peuvent exister selon le calibrage de votre écran.',
                     ],
                     'body_ar' => [
-                        'جميع الأسعار المعروضة على موقع adrin.store هي بالدرهم المغربي (MAD) وشاملة لجميع الرسوم.',
+                        'جميع الأسعار المعروضة على موقع adrin.ma هي بالدرهم المغربي (MAD) وشاملة لجميع الرسوم.',
                         'العروض الترويجية (مثل عروض القطعتين Duo أو أكواد التخفيض) تُطبق تلقائياً وفق الشروط الموضحة في صفحة كل منتج.',
                         'نحرص على تصوير الحقائب بأعلى دقة ممكنة؛ وقد يظهر اختلاف طفيف جداً في درجة اللون حسب إعدادات شاشة الهاتف.',
                     ],
@@ -177,10 +177,10 @@
                     'title_fr' => '3. Propriété intellectuelle',
                     'title_ar' => '3. حقوق الملكية الفكرية',
                     'body_fr' => [
-                        'L’ensemble des modèles, photographies, visuels, textes, logos et éléments graphiques présents sur adrin.store sont la propriété exclusive de Maison ADRIN. Toute reproduction totale ou partielle sans autorisation écrite est strictement interdite.',
+                        'L’ensemble des modèles, photographies, visuels, textes, logos et éléments graphiques présents sur adrin.ma sont la propriété exclusive de Maison ADRIN. Toute reproduction totale ou partielle sans autorisation écrite est strictement interdite.',
                     ],
                     'body_ar' => [
-                        'جميع التصاميم والصور والنصوص والشعارات والعناصر البصرية المنشورة على adrin.store هي ملكية حصرية لدار ADRIN، ويُمنع نسخها أو إعادة استخدامها دون إذن كتابي مسبق.',
+                        'جميع التصاميم والصور والنصوص والشعارات والعناصر البصرية المنشورة على adrin.ma هي ملكية حصرية لدار ADRIN، ويُمنع نسخها أو إعادة استخدامها دون إذن كتابي مسبق.',
                     ],
                 ],
                 [
@@ -203,21 +203,21 @@
             'nav_ar' => 'البيانات القانونية',
             'title_fr' => 'Mentions Légales & Contact',
             'title_ar' => 'البيانات القانونية والتواصل الرسمي',
-            'lead_fr' => "Informations légales relatives à l'éditeur de la boutique officielle {$brandName} (adrin.store).",
-            'lead_ar' => "المعلومات القانونية والرسمية الخاصة بإدارة المتجر الإلكتروني {$brandName} (adrin.store).",
+            'lead_fr' => "Informations légales relatives à l'éditeur de la boutique officielle {$brandName} (adrin.ma).",
+            'lead_ar' => "المعلومات القانونية والرسمية الخاصة بإدارة المتجر الإلكتروني {$brandName} (adrin.ma).",
             'sections' => [
                 [
                     'title_fr' => '1. Éditeur du site',
                     'title_ar' => '1. الجهة المشغلة للموقع',
                     'body_fr' => [
                         "Marque & Maison : {$brandName} — Maroquinerie contemporaine, Designed & Crafted in Morocco.",
-                        'Domaine officiel : https://adrin.store',
+                        'Domaine officiel : https://adrin.ma',
                         "Contact Conciergerie WhatsApp : +{$whatsapp}",
                         "Email de contact : {$contactEmail}",
                     ],
                     'body_ar' => [
                         "العلامة التجارية: {$brandName} — دار مغربية للحقائب المعاصرة، مصممة ومصنوعة في المغرب.",
-                        'الموقع الرسمي: https://adrin.store',
+                        'الموقع الرسمي: https://adrin.ma',
                         "واتساب خدمة الزبناء: +{$whatsapp}",
                         "البريد الإلكتروني الرسمي: {$contactEmail}",
                     ],
@@ -226,10 +226,10 @@
                     'title_fr' => '2. Hébergement & sécurité',
                     'title_ar' => '2. الاستضافة والأمان',
                     'body_fr' => [
-                        'Le site adrin.store est hébergé sur une infrastructure cloud sécurisée (Hostinger International Ltd.) protégée par chiffrement SSL/TLS HTTPS permanent.',
+                        'Le site adrin.ma est hébergé sur une infrastructure cloud sécurisée (Hostinger International Ltd.) protégée par chiffrement SSL/TLS HTTPS permanent.',
                     ],
                     'body_ar' => [
-                        'موقع adrin.store مستضاف على خوادم سحابية مؤمّنة بالكامل (Hostinger International Ltd.) ومحمية بشهادة تشفير SSL/TLS HTTPS على جميع الصفحات.',
+                        'موقع adrin.ma مستضاف على خوادم سحابية مؤمّنة بالكامل (Hostinger International Ltd.) ومحمية بشهادة تشفير SSL/TLS HTTPS على جميع الصفحات.',
                     ],
                 ],
                 [

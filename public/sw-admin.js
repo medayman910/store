@@ -1,4 +1,4 @@
-const CACHE_NAME = 'adrin-admin-pwa-v1';
+const CACHE_NAME = 'adrin-admin-pwa-v2';
 
 self.addEventListener('install', (event) => {
     self.skipWaiting();
@@ -35,7 +35,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
     let data = {
         title: '🛍 Nouvelle commande ADRIN',
-        body: 'Une nouvelle commande vient d’arriver sur adrin.store.',
+        body: 'Une nouvelle commande vient d’arriver sur adrin.ma.',
         url: '/admin/orders',
         tag: 'adrin-order',
         icon: '/images/admin-pwa-icon-192.png',

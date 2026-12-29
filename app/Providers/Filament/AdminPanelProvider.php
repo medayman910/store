@@ -31,7 +31,7 @@ class AdminPanelProvider extends PanelProvider
             fn (): HtmlString => new HtmlString(
                 '<link rel="stylesheet" href="' . asset('css/adrin-admin.css') . '?v=' . (@filemtime(public_path('css/adrin-admin.css')) ?: 1) . '" />'
                 . '<link rel="manifest" href="' . asset('manifest-admin.webmanifest') . '?v=' . (@filemtime(public_path('manifest-admin.webmanifest')) ?: 1) . '" />'
-                . '<meta name="theme-color" content="#0F0F0E" />'
+                . '<meta name="theme-color" content="#0A0A0A" />'
                 . '<meta name="apple-mobile-web-app-capable" content="yes" />'
                 . '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />'
                 . '<meta name="apple-mobile-web-app-title" content="ADRIN Admin" />'
@@ -48,7 +48,8 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->brandName('ADRIN · ATELIER')
+            ->brandName('ADRIN')
+            ->favicon(fn () => asset('favicon.svg') . '?v=' . (@filemtime(public_path('favicon.svg')) ?: 1))
             ->brandLogo(fn () => asset('images/adrin/adrin-logo-dark.png') . '?v=' . (@filemtime(public_path('images/adrin/adrin-logo-dark.png')) ?: 1))
             ->darkModeBrandLogo(fn () => asset('images/adrin/adrin-logo-light.png') . '?v=' . (@filemtime(public_path('images/adrin/adrin-logo-light.png')) ?: 1))
             ->brandLogoHeight('1.3rem')

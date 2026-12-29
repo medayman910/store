@@ -307,15 +307,16 @@ class AdrinSeeder extends Seeder
             'is_active' => true,
             'content' => [
                 'messages_fr' => [
-                    'A D R I N · GRAND TOURING COLLECTION 001',
-                    'Sculpted for Movement.',
-                    'DESIGN · CHARACTER · CRAFTSMANSHIP',
-                    'Designed & Crafted in Morocco',
-                    'Livraison Maroc · Paiement à la livraison',
+                    'ADRIN · BLACK ACTIVE LUXURY',
+                    'FASHION · FUNCTION · FREEDOM',
+                    'DESIGNED & CRAFTED IN MOROCCO',
+                    'LIVRAISON MAROC · PAIEMENT À LA LIVRAISON',
                 ],
                 'messages_ar' => [
-                    'A D R I N · GRAND TOURING COLLECTION 001',
-                    'Sculpted for Movement.',
+                    'ADRIN · BLACK ACTIVE LUXURY',
+                    'FASHION · FUNCTION · FREEDOM',
+                    'صُممت وصُنعت في المغرب',
+                    'التوصيل لجميع مدن المغرب · الدفع عند الاستلام',
                 ],
             ],
         ]);
@@ -367,8 +368,8 @@ class AdrinSeeder extends Seeder
             ['telegram_enabled', 'notifications', '0'],
             ['telegram_bot_token', 'notifications', ''],
             ['telegram_chat_id', 'notifications', ''],
-            ['seo_title', 'seo', 'ADRIN — GRAND TOURING COLLECTION 001 · Sculpted for Movement. | Designed & Crafted in Morocco'],
-            ['seo_description', 'seo', 'ADRIN GRAND TOURING COLLECTION 001 — Controlled Luxury. Sacs de déplacement et de voyage court conçus au Maroc : SCULPT GT, GRAND TOURER, AERO, VECTOR, HERITAGE & TURISMO.'],
+            ['seo_title', 'seo', 'ADRIN — Black Active Luxury | Sacs & Bagagerie Maroc'],
+            ['seo_description', 'seo', 'ADRIN — Maison marocaine de sacs contemporains. Black Active Luxury : Fashion, Function, Freedom. Livraison partout au Maroc, paiement à la livraison.'],
             ['policy_delivery', 'policies', 'Livraison partout au Maroc sous 24h à 72h ouvrées. Paiement en espèces à la réception.'],
             ['policy_returns', 'policies', 'Échange ou retour possible sous 7 jours après réception pour toute pièce non portée dans son pochon d’origine.'],
         ];

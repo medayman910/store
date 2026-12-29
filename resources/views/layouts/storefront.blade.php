@@ -6,8 +6,8 @@
     $settings = StoreSetting::allAsMap();
     $annBlock = HomepageSection::getBlock('announcement');
     $annMessages = $isRtl
-        ? ($annBlock['messages_ar'] ?? ['ADRIN · GRAND TOURING', 'منحوتة للحركة', 'DESIGN · CHARACTER · CRAFTSMANSHIP', 'صُممت وصُنعت في المغرب', 'التوصيل لجميع مدن المغرب · الدفع عند الاستلام'])
-        : ($annBlock['messages_fr'] ?? ['ADRIN · GRAND TOURING', 'Sculpted for Movement.', 'DESIGN · CHARACTER · CRAFTSMANSHIP', 'Designed & Crafted in Morocco', 'Livraison Maroc · Paiement à la livraison']);
+        ? ($annBlock['messages_ar'] ?? ['ADRIN · BLACK ACTIVE LUXURY', 'FASHION · FUNCTION · FREEDOM', 'صُممت وصُنعت في المغرب', 'التوصيل لجميع مدن المغرب · الدفع عند الاستلام'])
+        : ($annBlock['messages_fr'] ?? ['ADRIN · BLACK ACTIVE LUXURY', 'FASHION · FUNCTION · FREEDOM', 'DESIGNED & CRAFTED IN MOROCCO', 'LIVRAISON MAROC · PAIEMENT À LA LIVRAISON']);
     $whatsapp = preg_replace('/[^0-9]/', '', $settings['whatsapp_number'] ?? '212600000000');
     $metaEnabled = ($settings['meta_pixel_enabled'] ?? '0') === '1' && filled($settings['meta_pixel_id'] ?? '');
     $tiktokEnabled = ($settings['tiktok_pixel_enabled'] ?? '0') === '1' && filled($settings['tiktok_pixel_id'] ?? '');
@@ -37,13 +37,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <title>@yield('title', $settings['seo_title'] ?? 'ADRIN — GRAND TOURING · Sculpted for Movement. | Designed & Crafted in Morocco')</title>
-    <meta name="description" content="@yield('meta_description', $settings['seo_description'] ?? 'ADRIN GRAND TOURING — Maison marocaine de bagagerie de déplacement et de voyage court, sculptée pour le mouvement.')" />
+    @php
+        $favVer = @filemtime(public_path('favicon.ico')) ?: 1;
+        $defaultSeoTitle = 'ADRIN — Black Active Luxury | Sacs & Bagagerie Maroc';
+        $defaultSeoDesc = 'ADRIN — Maison marocaine de sacs contemporains. Black Active Luxury : Fashion, Function, Freedom. Livraison partout au Maroc, paiement à la livraison.';
+    @endphp
+    <title>@yield('title', $settings['seo_title'] ?? $defaultSeoTitle)</title>
+    <meta name="description" content="@yield('meta_description', $settings['seo_description'] ?? $defaultSeoDesc)" />
     <link rel="canonical" href="{{ url()->current() }}" />
-    <meta property="og:title" content="@yield('title', $settings['seo_title'] ?? 'ADRIN')" />
-    <meta property="og:description" content="@yield('meta_description', $settings['seo_description'] ?? '')" />
+    <meta name="theme-color" content="#0A0A0A" />
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v={{ $favVer }}" />
+    <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}?v={{ $favVer }}" />
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v={{ $favVer }}" />
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v={{ $favVer }}" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v={{ $favVer }}" />
+    <meta property="og:site_name" content="ADRIN" />
+    <meta property="og:title" content="@yield('title', $settings['seo_title'] ?? $defaultSeoTitle)" />
+    <meta property="og:description" content="@yield('meta_description', $settings['seo_description'] ?? $defaultSeoDesc)" />
     <meta property="og:type" content="@yield('og_type', 'website')" />
-    <meta property="og:image" content="@yield('og_image', asset('images/adrin/adrin-hero.jpg'))" />
+    <meta property="og:image" content="@yield('og_image', asset('images/adrin/bm-motion-cabin.webp'))" />
     @stack('structured_data')
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -237,10 +249,10 @@
             <div class="footer-top-statement">
                 <div class="footer-wordmark">
                     <img src="{{ $brandLogoDarkUrl }}" alt="{{ $brandName }}" style="height:clamp(24px, 3.1vw, 36px);width:auto;display:block;" />
-                    <span class="footer-gt-sub">GRAND TOURING · SCULPTED FOR MOVEMENT.</span>
+                    <span class="footer-gt-sub">BLACK ACTIVE LUXURY · MOVE YOUR OWN WAY.</span>
                 </div>
                 <p class="footer-tagline">
-                    {{ $isRtl ? 'دار مغربية متخصصة في تصميم وصناعة حقائب التنقل والسفر القصير، بلغة تصميمية مستوحاة من عالم السيارات الفاخرة.' : 'Maison marocaine dédiée aux sacs de déplacement et de voyage court, guidée par le langage sculptural du Grand Tourisme.' }}
+                    {{ $isRtl ? 'دار مغربية متخصصة في تصميم وصناعة حقائب عصرية فاخرة تجمع بين التصميم والوظيفة والحرية.' : 'Maison marocaine dédiée aux sacs contemporains — entre allure architecturale, mouvement et fonctionnalité.' }}
                 </p>
             </div>
 
@@ -282,8 +294,8 @@
             <div class="footer-giant-mark" aria-hidden="true">ADRIN</div>
 
             <div class="footer-bottom">
-                <span dir="ltr">© {{ date('Y') }} A D R I N · GRAND TOURING. Designed &amp; Crafted in Morocco.</span>
-                <span dir="ltr">DESIGN · CHARACTER · CRAFTSMANSHIP</span>
+                <span dir="ltr">© {{ date('Y') }} ADRIN · Designed &amp; Crafted in Morocco.</span>
+                <span dir="ltr">FASHION · FUNCTION · FREEDOM</span>
             </div>
         </div>
     </footer>

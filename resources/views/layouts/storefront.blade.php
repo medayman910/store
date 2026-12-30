@@ -55,7 +55,7 @@
     <meta property="og:title" content="@yield('title', $settings['seo_title'] ?? $defaultSeoTitle)" />
     <meta property="og:description" content="@yield('meta_description', $settings['seo_description'] ?? $defaultSeoDesc)" />
     <meta property="og:type" content="@yield('og_type', 'website')" />
-    <meta property="og:image" content="@yield('og_image', asset('images/adrin/bm-motion-cabin.webp'))" />
+    <meta property="og:image" content="@yield('og_image', asset('images/adrin/bm-hero-campaign.webp'))" />
     @stack('structured_data')
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -64,8 +64,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
     @if(request()->routeIs('home'))
-        <link rel="preload" as="image" href="{{ asset('images/adrin/bm-hero-bag-cutout.webp') }}" fetchpriority="high" />
-        <link rel="preload" as="image" href="{{ asset('images/adrin/bm-hero-concrete.webp') }}" fetchpriority="high" />
+        <link rel="preload" as="image" href="{{ asset('images/adrin/bm-hero-campaign.webp') }}" imagesrcset="{{ asset('images/adrin/bm-hero-campaign-mobile.webp') }} 780w, {{ asset('images/adrin/bm-hero-campaign.webp') }} 844w" imagesizes="(max-width: 768px) 100vw, 54vw" fetchpriority="high" />
     @endif
     <link rel="stylesheet" href="{{ asset('css/adrin.css') }}?v={{ @filemtime(public_path('css/adrin.css')) ?: 1 }}" />
     <link rel="stylesheet" href="{{ asset('css/adrin-gt.css') }}?v={{ @filemtime(public_path('css/adrin-gt.css')) ?: 1 }}" />

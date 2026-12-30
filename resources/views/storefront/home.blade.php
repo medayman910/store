@@ -103,100 +103,60 @@
 <div class="adrin-home" id="adrinHome">
 
     {{-- ==================================================================
-         SECTION 01 — KINETIC MONUMENTAL HERO (A · D · R · I · N IN MOTION)
-         4-Layer 3D Depth Stack: Concrete Backdrop -> Back Letters (A, D, R)
-         -> Floating Matte x Gloss Bag -> Front Letters (I, N) + Editorial HUD
+         SECTION 01 — CAMPAIGN EDITORIAL HERO (BLACK IN MOTION.)
+         Desktop: 50/50 Architectural Split (Uncropped Portrait + Carbon Black)
+         Mobile:  Full-Bleed Vogue Cover (Sky Typography + Clean Floor CTA)
          ================================================================== --}}
-    <section class="bm-khero" id="hero" aria-label="ADRIN — Black In Motion">
-        <h1 class="bm-sr-only">ADRIN — Black In Motion. The Founding Collection 01. Designed &amp; Crafted in Morocco.</h1>
-
-        {{-- Layer 1: Brutalist Monochrome Concrete Light-Slash Backdrop --}}
-        <div class="bm-khero-bg" aria-hidden="true">
-            <img
-                src="{{ asset('images/adrin/bm-hero-concrete.webp') }}"
-                alt=""
-                fetchpriority="high"
-                decoding="async"
-                data-kdepth="0.14"
-            />
+    <section class="bm-chero" id="hero" aria-label="ADRIN — Black In Motion">
+        <div class="bm-chero-media">
+            <picture>
+                <source media="(max-width: 768px)" srcset="{{ asset('images/adrin/bm-hero-campaign-mobile.webp') }}" type="image/webp" />
+                <img
+                    src="{{ asset('images/adrin/bm-hero-campaign.webp') }}"
+                    alt="ADRIN — Black Active Luxury · Collection 01 Maroc"
+                    fetchpriority="high"
+                    decoding="async"
+                />
+            </picture>
         </div>
 
-        {{-- Layer 2: Back Kinetic Letters (Glide BEHIND the floating ADRIN bag) --}}
-        <div class="bm-khero-letters bm-khero-letters--back" aria-hidden="true">
-            <span class="bm-kletter bm-kletter--a" data-kdepth="0.42" data-kpointer="18">
-                <span class="bm-kletter-glyph">A</span>
-            </span>
-            <span class="bm-kletter bm-kletter--d" data-kdepth="-0.34" data-kpointer="-22">
-                <span class="bm-kletter-glyph">D</span>
-            </span>
-            <span class="bm-kletter bm-kletter--r" data-kdepth="0.48" data-kpointer="15">
-                <span class="bm-kletter-glyph">R</span>
-            </span>
-        </div>
-
-        {{-- Layer 3: Floating Matte x Gloss ADRIN Bag (Focal Hero Plane) --}}
-        <div class="bm-khero-bag-wrap" data-kdepth="0.10" data-kpointer="-10">
-            <img
-                src="{{ asset('images/adrin/bm-hero-bag-cutout.webp') }}"
-                alt="ADRIN — Sac Black Active Luxury Matte × Gloss"
-                class="bm-khero-bag-img"
-                fetchpriority="high"
-                decoding="async"
-            />
-        </div>
-
-        {{-- Layer 4: Front Kinetic Letters (Glide IN FRONT OF strap & concrete ledge) --}}
-        <div class="bm-khero-letters bm-khero-letters--front" aria-hidden="true">
-            <span class="bm-kletter bm-kletter--i" data-kdepth="-0.62" data-kpointer="24">
-                <span class="bm-kletter-glyph">I</span>
-            </span>
-            <span class="bm-kletter bm-kletter--n" data-kdepth="-0.78" data-kpointer="-26">
-                <span class="bm-kletter-glyph">N</span>
-            </span>
-        </div>
-
-        {{-- Layer 5: Swiss Monospace Editorial Captions, Bottom Macro Insets & Minimal CTA --}}
-        <div class="bm-khero-hud">
-            <div class="bm-kcap bm-kcap--tl bm-mono">
-                <span>THE</span>
-                <span>FOUNDING</span>
-                <span>COLLECTION</span>
-                <span>/ 01</span>
-                <i class="bm-krule" aria-hidden="true"></i>
+        <div class="bm-chero-copy">
+            <div class="bm-chero-top">
+                <span class="bm-mono bm-chero-kicker">FOUNDING COLLECTION / 01 · MAROC</span>
+                <h1 class="bm-display bm-chero-title">BLACK<br />IN MOTION.</h1>
+                <p class="bm-chero-lead">
+                    Designed &amp; Crafted in Morocco — une allure contemporaine entre design sculptural, mouvement et fonctionnalité.
+                </p>
             </div>
 
-            <div class="bm-kcap bm-kcap--tr bm-mono">
-                <span>DESIGNED &amp;</span>
-                <span>CRAFTED IN</span>
-                <span>MOROCCO</span>
-                <i class="bm-krule" aria-hidden="true"></i>
-            </div>
-
-            <div class="bm-kcap bm-kcap--bl bm-mono">
-                <span>MATTE</span>
-                <span>GLOSS</span>
-                <span>VOLUME</span>
-                <i class="bm-krule" aria-hidden="true"></i>
-            </div>
-
-            <div class="bm-khero-cta">
-                <a href="#the-black-drop" class="bm-cta bm-cta-light">
+            <div class="bm-chero-foot">
+                <span class="bm-mono bm-chero-pillars">FASHION · FUNCTION · FREEDOM</span>
+                <a href="#the-black-drop" class="bm-cta bm-cta-light bm-chero-cta">
                     <span>DÉCOUVRIR LA COLLECTION</span>
                     <span class="bm-arrow" aria-hidden="true">→</span>
                 </a>
+                <span class="bm-mono bm-chero-meta">MATTE × GLOSS × SOFT VOLUME · COLLECTION 01</span>
             </div>
         </div>
-
-        {{-- Bottom-Left Flush Twin Macro Texture Insets (Matte + Gloss) --}}
-        <div class="bm-khero-insets" aria-label="Détails matières Matte et Gloss">
-            <a href="#materials" class="bm-kinset" title="01 / MATTE">
-                <img src="{{ asset('images/adrin/bm-hero-inset-matte.webp') }}" alt="Texture Matte ADRIN" decoding="async" />
-            </a>
-            <a href="#materials" class="bm-kinset" title="02 / GLOSS">
-                <img src="{{ asset('images/adrin/bm-hero-inset-gloss.webp') }}" alt="Texture Gloss ADRIN" decoding="async" />
-            </a>
-        </div>
     </section>
+
+    {{-- Architectural Monochrome Trust Bar (Instant Moroccan COD Reassurance) --}}
+    <div class="bm-trust-bar" aria-label="Engagements ADRIN Maroc">
+        <div class="bm-wrap bm-trust-grid">
+            <div class="bm-trust-item">
+                <span class="bm-mono">PAIEMENT À LA LIVRAISON</span>
+            </div>
+            <div class="bm-trust-item">
+                <span class="bm-mono">VÉRIFICATION AVANT PAIEMENT</span>
+            </div>
+            <div class="bm-trust-item">
+                <span class="bm-mono">LIVRAISON 24–72H MAROC</span>
+            </div>
+            <div class="bm-trust-item">
+                <span class="bm-mono">ÉCHANGE 7 JOURS</span>
+            </div>
+        </div>
+    </div>
 
     {{-- ==================================================================
          SECTION 02 — THE BLACK DROP (Pure-White Borderless Cut-Out Ready Gallery)
@@ -204,7 +164,7 @@
          ================================================================== --}}
     <section class="bm-drop" id="the-black-drop" aria-labelledby="bmDropTitle">
         <div class="bm-wrap">
-            <header class="bm-section-head bm-reveal">
+            <header class="bm-section-head">
                 <div>
                     <span class="bm-mono">FOUNDING COLLECTION / 01</span>
                     <h2 class="bm-display" id="bmDropTitle">THE BLACK DROP.</h2>
@@ -238,7 +198,7 @@
                         $productName = $product->localized('name', 'fr');
                         $formattedPrice = number_format((float) $product->price, 0, ',', ' ') . ' MAD';
                     @endphp
-                    <article class="bm-drop-card bm-reveal" data-drop-card>
+                    <article class="bm-drop-card" data-drop-card>
                         {{-- Clean Borderless Visual Stage: Zero Badges, Desktop Hover + Mobile Touch Swipe --}}
                         <div class="bm-drop-stage">
                             <div class="bm-drop-track" data-drop-track aria-label="{{ $productName }} — Aperçu">

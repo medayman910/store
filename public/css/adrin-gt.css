@@ -622,8 +622,9 @@ select {
 }
 
 .site-header.solid {
-  background: rgba(255, 255, 255, 0.96);
+  background: #FFFFFF;
   border-bottom: 1px solid #E4E4E7;
+  backdrop-filter: none;
 }
 
 .site-footer .footer-gt-sub {

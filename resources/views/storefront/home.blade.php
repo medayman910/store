@@ -244,13 +244,13 @@
     </section>
 
     {{-- ==================================================================
-         SECTION 02B — RISING CAMPAIGN STATEMENT (EMERGING FROM THE GROUND)
-         Scroll-linked upward reveal anchored to the ground horizon · Zero cropping
+         SECTION 02B — FULL-BLEED SCROLL-SCRUBBED RISING CAMPAIGN (100vw)
+         Emerges from the ground into full-frame cinema & pans smoothly on scroll
          ================================================================== --}}
     <section class="bm-rise" id="campaign-rise" aria-labelledby="bmRiseTitle" data-bm-rise>
-        <div class="bm-wrap bm-rise-grid">
-            <div class="bm-rise-portal">
-                <div class="bm-rise-elevator">
+        <div class="bm-rise-sticky">
+            <div class="bm-rise-stage">
+                <div class="bm-rise-media">
                     <picture>
                         <source media="(max-width: 768px)" srcset="{{ asset('images/adrin/bm-rise-campaign-mobile.webp') }}" type="image/webp" />
                         <img
@@ -261,24 +261,25 @@
                         />
                     </picture>
                 </div>
-                <span class="bm-rise-ground" aria-hidden="true"></span>
-            </div>
 
-            <div class="bm-rise-copy">
-                <div class="bm-rise-copy-top">
-                    <span class="bm-mono bm-rise-kicker">CAMPAIGN 01 // MAROC</span>
-                    <h2 class="bm-display bm-rise-title" id="bmRiseTitle">BUILT TO<br />STAND OUT.</h2>
-                    <p class="bm-rise-lead">
-                        Trois silhouettes. Une signature noire sculptée pour accompagner chaque mouvement au Maroc.
-                    </p>
-                </div>
+                <div class="bm-rise-scrim" aria-hidden="true"></div>
 
-                <div class="bm-rise-copy-foot">
-                    <a href="{{ route('collection.index') }}" class="bm-cta bm-cta-light">
-                        <span>EXPLORER LA COLLECTION</span>
-                        <span class="bm-arrow" aria-hidden="true">→</span>
-                    </a>
-                    <span class="bm-mono bm-rise-meta">MATTE · GLOSS · PUFFY VOLUME</span>
+                <div class="bm-rise-hud">
+                    <div class="bm-wrap bm-rise-hud-top">
+                        <span class="bm-mono">CAMPAIGN 01 // MAROC</span>
+                        <span class="bm-mono">MATTE · GLOSS · VOLUME</span>
+                    </div>
+
+                    <div class="bm-wrap bm-rise-hud-bottom">
+                        <div>
+                            <h2 class="bm-display bm-rise-title" id="bmRiseTitle">BUILT TO<br />STAND OUT.</h2>
+                            <p class="bm-rise-lead">Black Active Luxury — conçu et façonné au Maroc.</p>
+                        </div>
+                        <a href="{{ route('collection.index') }}" class="bm-cta bm-cta-light bm-rise-cta">
+                            <span>EXPLORER LA COLLECTION</span>
+                            <span class="bm-arrow" aria-hidden="true">→</span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

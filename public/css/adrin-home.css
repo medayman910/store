@@ -573,113 +573,130 @@ body.is-adrin-home .mobile-drawer-foot {
 }
 
 /* ==========================================================================
-   SECTION 02B — RISING CAMPAIGN STATEMENT (EMERGING FROM THE GROUND)
-   Scroll-linked 60fps upward rise anchored to ground horizon · Zero cropping
+   SECTION 02B — FULL-BLEED SCROLL-SCRUBBED RISING CAMPAIGN (100vw)
+   --rise (0->1): rises upward out of ground & expands into full-bleed 100vw
+   --pan  (0->1): smooth vertical cinematic camera glide across faces & bags
    ========================================================================== */
 .adrin-home .bm-rise {
   --rise: 1;
+  --pan: 0.45;
   position: relative;
+  width: 100%;
+  height: 175vh;
   background: var(--bm-black);
   color: var(--bm-white);
-  padding-top: clamp(3.5rem, 6.5vw, 5.75rem);
-  padding-bottom: 0;
-  overflow: hidden;
   border-bottom: 1px solid var(--bm-line-light);
 }
 
-.adrin-home .bm-rise-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: clamp(2rem, 5vw, 5rem);
-  align-items: end;
-}
-
-/* Ground-Anchored Portal: Photo literally rises upward out of the bottom floor line */
-.adrin-home .bm-rise-portal {
-  position: relative;
+.adrin-home .bm-rise-sticky {
+  position: sticky;
+  top: 0;
   width: 100%;
-  max-width: 620px;
-  aspect-ratio: 3 / 4;
+  height: 100svh;
   overflow: hidden;
   background: var(--bm-black);
-  justify-self: start;
 }
 
-.adrin-home .bm-rise-elevator {
+/* Rising Aperture: Emerges up from bottom ground & opens to full-bleed 100vw */
+.adrin-home .bm-rise-stage {
+  position: relative;
   width: 100%;
   height: 100%;
-  transform: translate3d(0, calc((1 - var(--rise, 1)) * 28%), 0) scale(calc(1.06 - var(--rise, 1) * 0.06));
-  opacity: calc(0.28 + var(--rise, 1) * 0.72);
-  transform-origin: center bottom;
-  will-change: transform, opacity;
+  overflow: hidden;
+  clip-path: inset(
+    calc((1 - var(--rise, 1)) * 26%)
+    calc((1 - var(--rise, 1)) * 5%)
+    0%
+    calc((1 - var(--rise, 1)) * 5%)
+  );
+  transform: translate3d(0, calc((1 - var(--rise, 1)) * 12%), 0);
+  will-change: transform, clip-path;
 }
 
-.adrin-home .bm-rise-elevator picture,
-.adrin-home .bm-rise-elevator img {
+.adrin-home .bm-rise-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.adrin-home .bm-rise-media picture {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* Tall GPU-transformed full-bleed image: pans smoothly from faces down to all 3 bags */
+.adrin-home .bm-rise-media img {
+  display: block;
+  width: 100%;
+  height: 170%;
   object-fit: cover;
   object-position: center top;
+  transform: translate3d(0, calc(var(--pan, 0.45) * -40%), 0) scale(calc(1.08 - var(--rise, 1) * 0.08));
+  transform-origin: center center;
+  will-change: transform;
 }
 
-.adrin-home .bm-rise-ground {
+/* Subtle Top & Bottom Edge Vignettes Only (Center Faces & Bags Stay 100% Bright & Clear) */
+.adrin-home .bm-rise-scrim {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 100%);
-  transform: scaleX(var(--rise, 1));
-  transform-origin: left center;
+  inset: 0;
   pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(10, 10, 10, 0.48) 0%, rgba(10, 10, 10, 0) 24%),
+    linear-gradient(0deg, rgba(10, 10, 10, 0.82) 0%, rgba(10, 10, 10, 0.34) 28%, rgba(10, 10, 10, 0) 56%);
 }
 
-.adrin-home .bm-rise-copy {
+.adrin-home .bm-rise-hud {
+  position: relative;
+  z-index: 2;
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 2.5rem;
-  padding-bottom: clamp(3rem, 5.5vw, 5rem);
-  transform: translate3d(0, calc((1 - var(--rise, 1)) * 34px), 0);
-  opacity: calc(0.2 + var(--rise, 1) * 0.8);
+  padding-top: calc(72px + 1.5rem);
+  padding-bottom: clamp(1.75rem, 4vh, 3.25rem);
+  pointer-events: none;
+}
+
+.adrin-home .bm-rise-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: rgba(255, 255, 255, 0.86);
+  opacity: var(--rise, 1);
+}
+
+.adrin-home .bm-rise-hud-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  transform: translate3d(0, calc((1 - var(--rise, 1)) * 36px), 0);
+  opacity: var(--rise, 1);
   will-change: transform, opacity;
 }
 
-.adrin-home .bm-rise-kicker {
-  display: block;
-  color: var(--bm-grey);
-  margin-bottom: 0.9rem;
-}
-
 .adrin-home .bm-rise-title {
-  font-size: clamp(2.8rem, 5.6vw, 5.2rem);
-  line-height: 0.9;
+  font-size: clamp(2.6rem, 6vw, 5.4rem);
+  line-height: 0.88;
   color: var(--bm-white);
-  margin-bottom: 1.25rem;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
 }
 
 .adrin-home .bm-rise-lead {
-  margin: 0;
-  font-size: clamp(0.94rem, 1.15vw, 1.05rem);
-  line-height: 1.65;
-  color: rgba(255, 255, 255, 0.74);
-  max-width: 36ch;
+  margin: 0.75rem 0 0;
+  font-size: clamp(0.88rem, 1.1vw, 1rem);
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
 }
 
-.adrin-home .bm-rise-copy-foot {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.35rem;
-}
-
-.adrin-home .bm-rise-meta {
-  font-size: 0.66rem;
-  color: rgba(255, 255, 255, 0.54);
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--bm-line-light);
-  width: 100%;
+.adrin-home .bm-rise-cta {
+  pointer-events: auto;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -1182,32 +1199,43 @@ body.is-adrin-home .site-footer .footer-giant-mark {
     scroll-snap-stop: always;
   }
 
-  /* Section 02B: Mobile Full-Width Rising-from-Ground 3:4 Portrait */
+  /* Section 02B: Mobile Full-Bleed Edge-to-Edge Rising Scroll Cinema */
   .adrin-home .bm-rise {
-    padding-top: 2.25rem;
+    height: 140svh;
   }
 
-  .adrin-home .bm-rise-grid {
-    grid-template-columns: 1fr;
-    gap: 1.85rem;
+  .adrin-home .bm-rise-media img {
+    height: 108%;
+    object-position: center 15%;
+    transform: translate3d(0, calc(var(--pan, 0.45) * -7%), 0) scale(calc(1.08 - var(--rise, 1) * 0.08));
   }
 
-  .adrin-home .bm-rise-portal {
-    max-width: 100%;
-    justify-self: stretch;
+  .adrin-home .bm-rise-hud {
+    padding-top: calc(72px + 1rem);
+    padding-bottom: 1.5rem;
   }
 
-  .adrin-home .bm-rise-copy {
-    gap: 1.5rem;
-    padding-bottom: 2.5rem;
+  .adrin-home .bm-rise-hud-top .bm-mono {
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+  }
+
+  .adrin-home .bm-rise-hud-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
   }
 
   .adrin-home .bm-rise-title {
-    font-size: clamp(2.25rem, 9vw, 3.2rem);
-    margin-bottom: 0.85rem;
+    font-size: clamp(2.2rem, 9.5vw, 3.1rem);
   }
 
-  .adrin-home .bm-rise-copy-foot .bm-cta {
+  .adrin-home .bm-rise-lead {
+    font-size: 0.84rem;
+    margin-top: 0.45rem;
+  }
+
+  .adrin-home .bm-rise-cta {
     width: 100%;
     justify-content: center;
   }

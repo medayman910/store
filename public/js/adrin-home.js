@@ -258,7 +258,7 @@
     });
   });
 
-  // 8. RISING CAMPAIGN STATEMENT — Smooth 60fps Scroll-Driven "Rise From Ground" Reveal
+  // 8. FULL-BLEED RISING CAMPAIGN — Smooth 60fps Scroll-Driven Ground Rise + Camera Pan
   const riseSections = Array.from(root.querySelectorAll("[data-bm-rise]"));
   if (riseSections.length > 0 && !reducedMotion) {
     let riseRaf = false;
@@ -269,10 +269,16 @@
       const vh = window.innerHeight || 900;
       for (const sec of riseSections) {
         const rect = sec.getBoundingClientRect();
-        // Starts rising as section enters bottom of viewport, completes smoothly around upper-mid viewport
-        const raw = (vh - rect.top) / (vh * 0.78);
-        const clamped = Math.max(0, Math.min(1, raw));
-        sec.style.setProperty("--rise", easeOutCubic(clamped).toFixed(4));
+        // Phase 1 (--rise): emerges upward out of the bottom ground & expands to 100vw as section enters
+        const enterRaw = (vh - rect.top) / (vh * 0.85);
+        const riseVal = easeOutCubic(Math.max(0, Math.min(1, enterRaw)));
+        sec.style.setProperty("--rise", riseVal.toFixed(4));
+
+        // Phase 2 (--pan): glides smoothly from top (faces) down across all 3 bags while scrolling through sticky runway
+        const travel = Math.max(1, rect.height - vh);
+        const panRaw = -rect.top / travel;
+        const panVal = Math.max(0, Math.min(1, panRaw));
+        sec.style.setProperty("--pan", panVal.toFixed(4));
       }
     };
 

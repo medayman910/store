@@ -8,6 +8,7 @@ use App\Models\DiscountCode;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PageVisit;
+use App\Models\ProductBundle;
 use App\Models\ProductVariant;
 use App\Models\ShippingZone;
 use App\Services\CartService;
@@ -152,6 +153,9 @@ class CartController extends Controller
             'source_url' => ['nullable', 'string', 'max:255'],
             'direct_variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'direct_quantity' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'bundle_id' => ['nullable', 'integer', 'exists:product_bundles,id'],
+            'bundle_variant_ids' => ['nullable', 'array', 'min:2', 'max:3'],
+            'bundle_variant_ids.*' => ['integer', 'exists:product_variants,id'],
         ]);
 
         $normPhone = AbandonedCheckout::normalizePhone((string) $data['customer_phone']);
@@ -169,7 +173,34 @@ class CartController extends Controller
         $subtotal = 0.0;
         $discount = 0.0;
 
-        if (! empty($data['direct_variant_id'])) {
+        if (! empty($data['bundle_id']) && ! empty($data['bundle_variant_ids'])) {
+            $bundle = ProductBundle::with(['products' => fn ($q) => $q->where('is_active', true)])
+                ->where('is_active', true)
+                ->find($data['bundle_id']);
+            if ($bundle) {
+                $variants = ProductVariant::with(['product', 'color'])
+                    ->whereIn('id', $data['bundle_variant_ids'])
+                    ->where('is_active', true)
+                    ->get();
+                $pricing = $bundle->calculateServerPricing($variants);
+                $subtotal = $pricing['subtotal'];
+                $discount = $pricing['discount_amount'];
+                foreach ($variants as $v) {
+                    if (! $v->product) {
+                        continue;
+                    }
+                    $items[] = [
+                        'variant_id' => $v->id,
+                        'product_id' => $v->product_id,
+                        'name' => $v->product->name_fr,
+                        'color' => $v->color?->name_fr,
+                        'sku' => $v->sku,
+                        'price' => (float) $v->effective_price,
+                        'quantity' => 1,
+                    ];
+                }
+            }
+        } elseif (! empty($data['direct_variant_id'])) {
             $variant = ProductVariant::with(['product', 'color'])->find($data['direct_variant_id']);
             if ($variant && $variant->product) {
                 $qty = max(1, (int) ($data['direct_quantity'] ?? 1));
@@ -268,6 +299,9 @@ class CartController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
             'direct_variant_id' => ['nullable', 'integer', 'exists:product_variants,id'],
             'direct_quantity' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'bundle_id' => ['nullable', 'integer', 'exists:product_bundles,id'],
+            'bundle_variant_ids' => ['nullable', 'array', 'min:2', 'max:3'],
+            'bundle_variant_ids.*' => ['integer', 'exists:product_variants,id'],
         ]);
 
         // Anti-Fake COD Protection: Blacklist + Phone Integrity + Anti-Duplicate + Risk Assessment
@@ -297,9 +331,55 @@ class CartController extends Controller
         $risk = $antiFake->assessOrderRisk($data['customer_phone'], $data['address'], $request->ip());
 
         $orderItemsPayload = [];
-        $isDirect = ! empty($data['direct_variant_id']);
+        $isBundle = ! empty($data['bundle_id']);
+        $isDirect = $isBundle || ! empty($data['direct_variant_id']);
 
-        if ($isDirect) {
+        if ($isBundle) {
+            $bundle = ProductBundle::with(['products' => fn ($q) => $q->where('is_active', true)])
+                ->where('is_active', true)
+                ->find($data['bundle_id']);
+
+            if (! $bundle || $bundle->products->count() < 2) {
+                return response()->json(['ok' => false, 'message' => 'Ce pack n’est plus disponible.'], 422);
+            }
+
+            $variantIds = array_values(array_unique(array_map('intval', $data['bundle_variant_ids'] ?? [])));
+            $variants = ProductVariant::with(['product', 'color'])
+                ->whereIn('id', $variantIds)
+                ->where('is_active', true)
+                ->get();
+
+            $expectedProductIds = $bundle->products->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all();
+            $actualProductIds = $variants->pluck('product_id')->map(fn ($id) => (int) $id)->sort()->values()->all();
+
+            if ($variants->count() !== count($expectedProductIds) || $actualProductIds !== $expectedProductIds) {
+                return response()->json(['ok' => false, 'message' => 'Veuillez sélectionner une teinte valide pour chaque pièce du pack.'], 422);
+            }
+
+            // Preserve bundle display order
+            $variantsByProduct = $variants->keyBy('product_id');
+            $orderedVariants = $bundle->products
+                ->map(fn ($p) => $variantsByProduct->get($p->id))
+                ->filter()
+                ->values();
+
+            foreach ($orderedVariants as $v) {
+                $canPreorder = (bool) ($v->product?->allow_preorder);
+                if ($v->stock_quantity < 1 && ! $canPreorder) {
+                    return response()->json(['ok' => false, 'message' => "Rupture de stock pour {$v->product->name_fr}."], 422);
+                }
+                $orderItemsPayload[] = [
+                    'variant' => $v,
+                    'quantity' => 1,
+                    'is_preorder' => $v->stock_quantity < 1,
+                ];
+            }
+
+            $pricing = $bundle->calculateServerPricing($orderedVariants);
+            $subtotal = $pricing['subtotal'];
+            $discountAmount = $pricing['discount_amount'];
+            $discountCode = $pricing['discount_code'];
+        } elseif (! empty($data['direct_variant_id'])) {
             $variant = ProductVariant::with(['product', 'color'])->findOrFail($data['direct_variant_id']);
             $qty = max(1, (int) ($data['direct_quantity'] ?? 1));
             $canPreorder = (bool) ($variant->product?->allow_preorder);

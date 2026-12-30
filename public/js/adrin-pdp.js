@@ -291,5 +291,48 @@
   document.getElementById("apdpRelPrev")?.addEventListener("click", () => scrollRel(-1));
   document.getElementById("apdpRelNext")?.addEventListener("click", () => scrollRel(1));
 
+  // 7. Packs & Offres Duo (Frequently Bought Together — One-Click COD Modal)
+  document.querySelectorAll("[data-bundle-card]").forEach((card) => {
+    card.querySelectorAll("[data-bundle-variant-select]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const itemEl = sel.closest("[data-bundle-item]");
+        const opt = sel.options[sel.selectedIndex];
+        if (!itemEl || !opt) return;
+        itemEl.dataset.variantId = sel.value;
+        itemEl.dataset.colorName = opt.dataset.color || "";
+        if (opt.dataset.price) itemEl.dataset.itemPrice = opt.dataset.price;
+        if (opt.dataset.img) {
+          itemEl.dataset.itemImage = opt.dataset.img;
+          const img = itemEl.querySelector("[data-bundle-item-img]");
+          if (img) img.src = opt.dataset.img;
+        }
+      });
+    });
+
+    card.querySelector("[data-bundle-buy]")?.addEventListener("click", () => {
+      const bundleId = Number(card.dataset.bundleId || 0);
+      const bundleName = card.dataset.bundleName || "Pack Duo";
+      const bundlePrice = Number(card.dataset.bundlePrice || 0);
+      const items = Array.from(card.querySelectorAll("[data-bundle-item]")).map((el) => ({
+        variant_id: Number(el.dataset.variantId || 0),
+        name: el.dataset.productName || "",
+        color: el.dataset.colorName || "",
+        price: Number(el.dataset.itemPrice || 0),
+        image: el.dataset.itemImage || "",
+        quantity: 1,
+      })).filter((it) => it.variant_id > 0);
+
+      if (!bundleId || items.length < 2) return;
+
+      store.openCodModal?.({
+        mode: "bundle",
+        bundle_id: bundleId,
+        bundle_name: bundleName,
+        bundle_price: bundlePrice,
+        items,
+      });
+    });
+  });
+
   syncConversionUI();
 })();

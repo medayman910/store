@@ -864,6 +864,319 @@ body.lang-ar .apdp-accordions summary {
   color: #52525b;
 }
 
+/* ── PACKS & OFFRES DUO (FREQUENTLY BOUGHT TOGETHER — MONOCHROME LUXURY) ── */
+.apdp-bundles {
+  background: var(--apdp-stone);
+  padding-block: 3.25rem;
+  border-top: 1px solid var(--apdp-line);
+}
+
+.apdp-bundles .container {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.apdp-bundle-card {
+  background: var(--apdp-surface);
+  border: 1.5px solid var(--apdp-ink);
+  padding: clamp(1.25rem, 2.8vw, 2.25rem);
+}
+
+.apdp-bundle-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--apdp-line);
+  margin-bottom: 1.5rem;
+}
+
+.apdp-bundle-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--apdp-muted);
+  margin-bottom: 0.35rem;
+}
+
+.apdp-bundle-title {
+  margin: 0;
+  font-family: var(--apdp-font-display);
+  font-size: clamp(1.3rem, 2.3vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--apdp-ink);
+}
+
+.apdp-bundle-sub {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--apdp-muted);
+}
+
+.apdp-bundle-save-pill {
+  display: inline-flex;
+  align-items: center;
+  background: var(--apdp-ink);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.42rem 0.82rem;
+  white-space: nowrap;
+}
+
+.apdp-bundle-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.72fr);
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  align-items: center;
+}
+
+.apdp-bundle-items {
+  display: flex;
+  align-items: stretch;
+  gap: 0.85rem;
+}
+
+.apdp-bundle-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.apdp-bundle-plus {
+  align-self: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--apdp-line);
+  background: var(--apdp-stone);
+  color: var(--apdp-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 3.2rem;
+}
+
+.apdp-bundle-media {
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: var(--apdp-surface);
+  overflow: hidden;
+  margin-bottom: 0.7rem;
+}
+
+.apdp-bundle-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.apdp-bundle-item:hover .apdp-bundle-media img {
+  transform: scale(1.03);
+}
+
+.apdp-bundle-item-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.apdp-bundle-current {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--apdp-muted);
+}
+
+.apdp-bundle-item-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--apdp-ink);
+  text-decoration: none;
+  line-height: 1.25;
+}
+
+.apdp-bundle-item-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.apdp-bundle-item-price {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--apdp-muted);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.apdp-bundle-select {
+  margin-top: auto;
+  width: 100%;
+  border: 1px solid #d4d4d8;
+  background: var(--apdp-surface);
+  color: var(--apdp-ink);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.44rem 0.6rem;
+  cursor: pointer;
+}
+
+.apdp-bundle-item-price {
+  margin-bottom: 0.35rem;
+}
+
+.apdp-bundle-select:focus-visible {
+  outline: 2px solid var(--apdp-ink);
+  outline-offset: 1px;
+}
+
+.apdp-bundle-single-color {
+  margin-top: 0.25rem;
+  font-size: 0.74rem;
+  color: var(--apdp-muted);
+}
+
+.apdp-bundle-summary {
+  border-inline-start: 1px solid var(--apdp-line);
+  padding-inline-start: clamp(1.25rem, 2.5vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.apdp-bundle-pricing {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.apdp-bundle-was {
+  font-size: 0.92rem;
+  color: var(--apdp-muted);
+  text-decoration: line-through;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.apdp-bundle-now {
+  font-family: var(--apdp-font-display);
+  font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--apdp-ink);
+  line-height: 1.05;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.apdp-bundle-note {
+  font-size: 0.76rem;
+  color: var(--apdp-muted);
+  margin-top: 0.2rem;
+}
+
+.apdp-bundle-cta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1.5px solid var(--apdp-ink);
+  background: var(--apdp-ink);
+  color: #ffffff;
+  font-family: var(--apdp-font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1.02rem 1.2rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+.apdp-bundle-cta:hover {
+  background: var(--apdp-accent-hover);
+  border-color: var(--apdp-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(10, 10, 10, 0.2);
+}
+
+.apdp-bundle-cta-price {
+  font-weight: 800;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 960px) {
+  .apdp-bundles {
+    padding-block: 2.25rem;
+  }
+
+  .apdp-bundle-card {
+    padding: 1.15rem;
+  }
+
+  .apdp-bundle-body {
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+  }
+
+  .apdp-bundle-items {
+    gap: 0.45rem;
+  }
+
+  .apdp-bundle-plus {
+    width: 24px;
+    height: 24px;
+    font-size: 0.9rem;
+    margin-bottom: 4.2rem;
+  }
+
+  .apdp-bundle-item-name {
+    font-size: 0.78rem;
+  }
+
+  .apdp-bundle-item-price {
+    font-size: 0.72rem;
+  }
+
+  .apdp-bundle-select {
+    font-size: 0.72rem;
+    padding: 0.36rem 0.45rem;
+  }
+
+  .apdp-bundle-summary {
+    border-inline-start: none;
+    padding-inline-start: 0;
+    border-top: 1px solid var(--apdp-line);
+    padding-top: 1.15rem;
+  }
+
+  .apdp-bundle-cta {
+    font-size: 0.74rem;
+    padding: 0.96rem 1rem;
+  }
+}
+
 /* ── RELATED PRODUCTS HORIZONTAL CAROUSEL (SAME CATEGORY FIRST) ── */
 .apdp-related {
   background: var(--apdp-surface);

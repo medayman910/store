@@ -436,6 +436,138 @@
         </div>
     </section>
 
+    <!-- PACKS & OFFRES DUO (FREQUENTLY BOUGHT TOGETHER — ONE-CLICK COD) -->
+    @if(isset($productBundles) && $productBundles->isNotEmpty())
+    <section class="apdp-bundles" id="pdpBundles" aria-label="{{ $isRtl ? 'عروض الشراء معاً' : 'Packs & Offres Duo' }}">
+        <div class="container">
+            @foreach($productBundles as $bundle)
+                @php
+                    $bundleProducts = $bundle->products;
+                    $bundleCount = $bundleProducts->count();
+                    $regularTotal = $bundle->regular_total;
+                    $finalPackPrice = (float) $bundle->bundle_price;
+                    $savingsAmt = $bundle->savings_amount;
+                    $savingsPct = $bundle->savings_percent;
+                    $packBadge = filled($bundle->badge_fr)
+                        ? strtoupper($bundle->badge_fr)
+                        : ($bundleCount === 2 ? 'PACK DUO' : 'PACK ' . $bundleCount . ' PIÈCES');
+                    $ctaPrefix = $bundleCount === 2
+                        ? ($isRtl ? 'اطلب الثنائي الآن' : 'Commander le Duo')
+                        : ($isRtl ? 'اطلب الباك الآن' : 'Commander le Pack');
+                @endphp
+                <div
+                    class="apdp-bundle-card"
+                    data-bundle-card
+                    data-bundle-id="{{ $bundle->id }}"
+                    data-bundle-name="{{ $bundle->name_fr }}"
+                    data-bundle-price="{{ $finalPackPrice }}"
+                >
+                    <div class="apdp-bundle-head">
+                        <div>
+                            <span class="apdp-bundle-kicker">{{ $packBadge }} · {{ $isRtl ? 'الشراء معاً' : 'ACHETÉS ENSEMBLE' }}</span>
+                            <h2 class="apdp-bundle-title">{{ $bundle->name_fr }}</h2>
+                            @if(filled($bundle->subtitle_fr))
+                                <p class="apdp-bundle-sub">{{ $bundle->subtitle_fr }}</p>
+                            @endif
+                        </div>
+                        @if($savingsAmt > 0)
+                            <span class="apdp-bundle-save-pill">
+                                {{ $isRtl ? 'وفّر ' : 'ÉCONOMISEZ ' }}{{ number_format($savingsAmt, 0, ',', ' ') }} MAD{{ $savingsPct > 0 ? " · −{$savingsPct}%" : '' }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="apdp-bundle-body">
+                        <div class="apdp-bundle-items apdp-bundle-items--{{ $bundleCount }}">
+                            @foreach($bundleProducts as $bIdx => $bp)
+                                @php
+                                    $bpVars = $bp->variants
+                                        ->where('is_active', true)
+                                        ->filter(fn ($v) => $v->stock_quantity > 0 || (bool) $bp->allow_preorder)
+                                        ->values();
+                                    $bpDefault = $bpVars->firstWhere('stock_quantity', '>', 0) ?? $bpVars->first();
+                                    $bpImg = $bpDefault?->variant_image
+                                        ? $bp->imageUrl($bpDefault->variant_image)
+                                        : $bp->imageUrl($bp->primary_image);
+                                    $bpName = $bp->localized('name', $locale);
+                                    $bpPrice = (float) ($bpDefault?->effective_price ?? $bp->price);
+                                    $isCurrentProduct = $bp->id === $product->id;
+                                @endphp
+                                @if($bIdx > 0)
+                                    <span class="apdp-bundle-plus" aria-hidden="true">+</span>
+                                @endif
+                                <div
+                                    class="apdp-bundle-item"
+                                    data-bundle-item
+                                    data-product-name="{{ $bpName }}"
+                                    data-item-price="{{ $bpPrice }}"
+                                    data-item-image="{{ $bpImg }}"
+                                    data-variant-id="{{ $bpDefault?->id ?? 0 }}"
+                                    data-color-name="{{ $bpDefault?->color?->getName($locale) ?? '' }}"
+                                >
+                                    <a href="{{ route('product.show', $bp->slug) }}" class="apdp-bundle-media" aria-label="{{ $bpName }}">
+                                        <img src="{{ $bpImg }}" alt="{{ $bpName }}" loading="lazy" decoding="async" data-bundle-item-img />
+                                    </a>
+                                    <div class="apdp-bundle-item-meta">
+                                        @if($isCurrentProduct)
+                                            <span class="apdp-bundle-current">{{ $isRtl ? 'المنتج الحالي' : 'Ce modèle' }}</span>
+                                        @endif
+                                        <a href="{{ route('product.show', $bp->slug) }}" class="apdp-bundle-item-name">{{ $bpName }}</a>
+                                        <span class="apdp-bundle-item-price">{{ number_format($bpPrice, 0, ',', ' ') }} MAD</span>
+
+                                        @if($bpVars->count() > 1)
+                                            <select
+                                                class="apdp-bundle-select"
+                                                data-bundle-variant-select
+                                                aria-label="{{ $isRtl ? 'اختر اللون' : 'Choisir la teinte' }} — {{ $bpName }}"
+                                            >
+                                                @foreach($bpVars as $bv)
+                                                    @php
+                                                        $bvColor = $bv->color?->getName($locale) ?? 'Standard';
+                                                        $bvImg = $bv->variant_image ? $bp->imageUrl($bv->variant_image) : $bp->imageUrl($bp->primary_image);
+                                                    @endphp
+                                                    <option
+                                                        value="{{ $bv->id }}"
+                                                        data-color="{{ $bvColor }}"
+                                                        data-price="{{ (float) $bv->effective_price }}"
+                                                        data-img="{{ $bvImg }}"
+                                                        @selected($bpDefault && $bpDefault->id === $bv->id)
+                                                    >
+                                                        {{ $bvColor }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        @elseif($bpDefault?->color)
+                                            <span class="apdp-bundle-single-color">{{ $bpDefault->color->getName($locale) }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div class="apdp-bundle-summary">
+                            <div class="apdp-bundle-pricing">
+                                @if($savingsAmt > 0)
+                                    <span class="apdp-bundle-was">{{ number_format($regularTotal, 0, ',', ' ') }} MAD</span>
+                                @endif
+                                <strong class="apdp-bundle-now">{{ number_format($finalPackPrice, 0, ',', ' ') }} MAD</strong>
+                                <span class="apdp-bundle-note">
+                                    {{ $bundleCount }} {{ $isRtl ? 'قطع معاً · الدفع عند الاستلام' : 'pièces incluses · Paiement à la livraison' }}
+                                </span>
+                            </div>
+
+                            <button type="button" class="apdp-bundle-cta" data-bundle-buy>
+                                <span>{{ $ctaPrefix }}</span>
+                                <span class="apdp-bundle-cta-price">{{ number_format($finalPackPrice, 0, ',', ' ') }} MAD →</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </section>
+    @endif
+
     <!-- RELATED PRODUCTS FROM SAME CATEGORY (HORIZONTAL CAROUSEL) -->
     @if($related->isNotEmpty())
     <section class="apdp-related" id="pdpRelated" aria-labelledby="apdpRelatedTitle">

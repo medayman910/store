@@ -7,6 +7,7 @@ use App\Models\Color;
 use App\Models\HomepageSection;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductBundle;
 use App\Models\Review;
 use App\Models\StoreSetting;
 use Illuminate\Http\Request;
@@ -120,11 +121,14 @@ class StorefrontController extends Controller
                 $related = $sameCategory->concat($fillers)->values();
             }
 
-            return compact('loaded', 'related');
+            $productBundles = ProductBundle::activeForProduct($loaded);
+
+            return compact('loaded', 'related', 'productBundles');
         });
 
         $product = $pdpData['loaded'];
         $related = $pdpData['related'];
+        $productBundles = $pdpData['productBundles'] ?? collect();
 
         $viewContentEventId = 'vc_' . \Illuminate\Support\Str::uuid()->toString();
         app(\App\Services\MetaConversionsService::class)->deferEvent(
@@ -139,7 +143,7 @@ class StorefrontController extends Controller
             request: request()
         );
 
-        return view('storefront.product', compact('product', 'related', 'viewContentEventId'));
+        return view('storefront.product', compact('product', 'related', 'productBundles', 'viewContentEventId'));
     }
 
     public function orderConfirmation(string $reference)

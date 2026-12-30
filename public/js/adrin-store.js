@@ -219,17 +219,26 @@
     const isFree = feeNum <= 0 || shipping.is_free === true;
     const days = shipping.estimated_days || "24–72h";
 
-    const items = directItem ? [directItem] : cartSummary.items || [];
-    const rawSubtotal = directItem
-      ? Number(directItem.price) * Number(directItem.quantity)
-      : Number(cartSummary.subtotal ?? 0);
-    const totalQty = directItem
-      ? Number(directItem.quantity || 1)
-      : Number(cartSummary.count ?? 0);
+    const isBundleMode = directItem?.mode === "bundle" && Array.isArray(directItem.items);
+    const items = isBundleMode
+      ? directItem.items
+      : (directItem ? [directItem] : cartSummary.items || []);
+    const rawSubtotal = isBundleMode
+      ? items.reduce((sum, it) => sum + Number(it.price || 0) * Number(it.quantity || 1), 0)
+      : (directItem
+          ? Number(directItem.price) * Number(directItem.quantity)
+          : Number(cartSummary.subtotal ?? 0));
+    const totalQty = isBundleMode
+      ? items.reduce((sum, it) => sum + Number(it.quantity || 1), 0)
+      : (directItem
+          ? Number(directItem.quantity || 1)
+          : Number(cartSummary.count ?? 0));
     const bundleCfg = directItem?.duo || { enabled: false, min_qty: 2, percent: 0 };
-    const directDiscount = (directItem && bundleCfg.enabled && Number(bundleCfg.percent || 0) > 0 && totalQty >= Number(bundleCfg.min_qty || 2))
-      ? Math.round(rawSubtotal * (Number(bundleCfg.percent) / 100) * 100) / 100
-      : 0;
+    const directDiscount = isBundleMode
+      ? Math.max(0, Math.round((rawSubtotal - Number(directItem.bundle_price || rawSubtotal)) * 100) / 100)
+      : ((directItem && bundleCfg.enabled && Number(bundleCfg.percent || 0) > 0 && totalQty >= Number(bundleCfg.min_qty || 2))
+          ? Math.round(rawSubtotal * (Number(bundleCfg.percent) / 100) * 100) / 100
+          : 0);
     const discountAmount = directItem ? directDiscount : Number(cartSummary.discount_amount ?? 0);
     const grandTotal = Math.max(0, rawSubtotal - discountAmount) + feeNum;
 
@@ -241,9 +250,11 @@
       if (discVal) discVal.textContent = `-${formatMAD(discountAmount)}`;
       if (discLabel) {
         const pct = Number(bundleCfg.percent || 10);
-        discLabel.textContent = directItem
-          ? (isRtl ? `خصم عرض قطعتين (−${pct}%)` : `Offre Duo (−${pct}%)`)
-          : (isRtl ? "الخصم المطبّق" : "Remise appliquée");
+        discLabel.textContent = isBundleMode
+          ? (directItem.bundle_name || (isRtl ? "خصم الباك" : "Remise Pack Duo"))
+          : (directItem
+              ? (isRtl ? `خصم عرض قطعتين (−${pct}%)` : `Offre Duo (−${pct}%)`)
+              : (isRtl ? "الخصم المطبّق" : "Remise appliquée"));
       }
     }
 
@@ -297,7 +308,7 @@
           const thumbHtml = i.image
             ? `<img src="${i.image}" alt="${i.name}" class="cod-item-thumb" />`
             : "";
-          const qtyControl = directItem
+          const qtyControl = (directItem && !isBundleMode)
             ? `<div class="cod-qty-stepper">
                  <button type="button" data-cod-qty="-1" aria-label="Moins">−</button>
                  <span>${i.quantity}</span>
@@ -330,7 +341,9 @@
     document.getElementById("codModal").hidden = false;
     updateCodTotals();
     const icEventId = makeEventId("ic");
-    const icValue = directItem ? Number(directItem.price) * Number(directItem.quantity || 1) : (cartSummary.subtotal || 0);
+    const icValue = directItem?.mode === "bundle"
+      ? Number(directItem.bundle_price || 0)
+      : (directItem ? Number(directItem.price) * Number(directItem.quantity || 1) : (cartSummary.subtotal || 0));
     api(cfg.routes.track, "POST", { event_type: "initiate_checkout", event_id: icEventId, value: icValue }).catch(() => {});
     window.adrinTrack?.("InitiateCheckout", { value: icValue }, icEventId);
   }
@@ -607,7 +620,10 @@
       notes: document.getElementById("codNotes")?.value?.trim() || "",
       source_url: window.location.href
     };
-    if (directItem) {
+    if (directItem?.mode === "bundle" && Array.isArray(directItem.items)) {
+      payload.bundle_id = directItem.bundle_id;
+      payload.bundle_variant_ids = directItem.items.map((it) => it.variant_id);
+    } else if (directItem) {
       payload.direct_variant_id = directItem.variant_id;
       payload.direct_quantity = directItem.quantity || 1;
     }
@@ -662,7 +678,10 @@
         address: document.getElementById("codAddress").value.trim(),
         notes: document.getElementById("codNotes").value.trim()
       };
-      if (directItem) {
+      if (directItem?.mode === "bundle" && Array.isArray(directItem.items)) {
+        payload.bundle_id = directItem.bundle_id;
+        payload.bundle_variant_ids = directItem.items.map((it) => it.variant_id);
+      } else if (directItem) {
         payload.direct_variant_id = directItem.variant_id;
         payload.direct_quantity = directItem.quantity;
       }

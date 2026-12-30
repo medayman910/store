@@ -257,4 +257,34 @@
       });
     });
   });
+
+  // 8. RISING CAMPAIGN STATEMENT — Smooth 60fps Scroll-Driven "Rise From Ground" Reveal
+  const riseSections = Array.from(root.querySelectorAll("[data-bm-rise]"));
+  if (riseSections.length > 0 && !reducedMotion) {
+    let riseRaf = false;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+    const updateRise = () => {
+      riseRaf = false;
+      const vh = window.innerHeight || 900;
+      for (const sec of riseSections) {
+        const rect = sec.getBoundingClientRect();
+        // Starts rising as section enters bottom of viewport, completes smoothly around upper-mid viewport
+        const raw = (vh - rect.top) / (vh * 0.78);
+        const clamped = Math.max(0, Math.min(1, raw));
+        sec.style.setProperty("--rise", easeOutCubic(clamped).toFixed(4));
+      }
+    };
+
+    const kickRise = () => {
+      if (!riseRaf) {
+        riseRaf = true;
+        requestAnimationFrame(updateRise);
+      }
+    };
+
+    window.addEventListener("scroll", kickRise, { passive: true });
+    window.addEventListener("resize", kickRise, { passive: true });
+    updateRise();
+  }
 })();

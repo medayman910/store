@@ -244,6 +244,47 @@
     </section>
 
     {{-- ==================================================================
+         SECTION 02B — RISING CAMPAIGN STATEMENT (EMERGING FROM THE GROUND)
+         Scroll-linked upward reveal anchored to the ground horizon · Zero cropping
+         ================================================================== --}}
+    <section class="bm-rise" id="campaign-rise" aria-labelledby="bmRiseTitle" data-bm-rise>
+        <div class="bm-wrap bm-rise-grid">
+            <div class="bm-rise-portal">
+                <div class="bm-rise-elevator">
+                    <picture>
+                        <source media="(max-width: 768px)" srcset="{{ asset('images/adrin/bm-rise-campaign-mobile.webp') }}" type="image/webp" />
+                        <img
+                            src="{{ asset('images/adrin/bm-rise-campaign.webp') }}"
+                            alt="ADRIN — Campagne Maroc · Trois silhouettes Black Active Luxury"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </picture>
+                </div>
+                <span class="bm-rise-ground" aria-hidden="true"></span>
+            </div>
+
+            <div class="bm-rise-copy">
+                <div class="bm-rise-copy-top">
+                    <span class="bm-mono bm-rise-kicker">CAMPAIGN 01 // MAROC</span>
+                    <h2 class="bm-display bm-rise-title" id="bmRiseTitle">BUILT TO<br />STAND OUT.</h2>
+                    <p class="bm-rise-lead">
+                        Trois silhouettes. Une signature noire sculptée pour accompagner chaque mouvement au Maroc.
+                    </p>
+                </div>
+
+                <div class="bm-rise-copy-foot">
+                    <a href="{{ route('collection.index') }}" class="bm-cta bm-cta-light">
+                        <span>EXPLORER LA COLLECTION</span>
+                        <span class="bm-arrow" aria-hidden="true">→</span>
+                    </a>
+                    <span class="bm-mono bm-rise-meta">MATTE · GLOSS · PUFFY VOLUME</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ==================================================================
          SECTION 03 — WORN IN MOTION (Smart Shop-the-Look Lifestyle Lookbook)
          Admin-manageable photos · Mobile horizontal peek swipe · Direct PDP links
          ================================================================== --}}
